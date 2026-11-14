@@ -1,14 +1,14 @@
 /**
- * Adarsh's Media Player - Service Worker (v2.1.1)
+ * Adarsh's Media Player - Service Worker (v2.1.2)
  * Architecture: 3-Tier Cache Isolation, Chunked Blob-Streaming 206 Synthesizer (Zero-OOM),
  * Direct CDN Precache Resolution & Web Share Target POST Interceptor.
  */
 
 'use strict';
 
-const CACHE_APP_SHELL = 'media-app-shell-v2.1.1';
-const CACHE_THUMBNAILS = 'media-thumbnails-v2.1.1';
-const CACHE_OFFLINE_SUBS = 'media-offline-subs-v2.1.1';
+const CACHE_APP_SHELL = 'media-app-shell-v2.1.2';
+const CACHE_THUMBNAILS = 'media-thumbnails-v2.1.2';
+const CACHE_OFFLINE_SUBS = 'media-offline-subs-v2.1.2';
 
 const ALL_CACHES = [CACHE_APP_SHELL, CACHE_THUMBNAILS, CACHE_OFFLINE_SUBS];
 
@@ -18,6 +18,7 @@ const PRECACHE_ASSETS = [
   './manifest.json',
   './idb-storage.js',
   './vlc-engine.js',
+  './material-symbols-rounded.woff2',
   './am-icon.ico',
   './am-icon.png',
   './am-icon-192.png',

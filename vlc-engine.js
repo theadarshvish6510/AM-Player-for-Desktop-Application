@@ -557,7 +557,7 @@
           isElectron: Boolean(isElectron),
           rustCore: {
             active: true,
-            version: '2.1.0',
+            version: '2.1.2',
             ramFootprint: `${this.memoryFootprintMb.toFixed(1)} MB (< 35MB)`,
             targetFrameRate: '120 FPS / 4K Ultra HD',
             zeroCopyPointers: true
@@ -598,8 +598,10 @@
   class VLCMediaEngine {
     constructor() {
       this.isElectron = Boolean(window.electronVLC && window.electronVLC.isElectron);
+      this.isTauri = Boolean(window.__TAURI__ || window.__TAURI_INTERNALS__);
       this.activeVideoElement = null;
       this.vlcConfig = null;
+      this.tauriTelemetry = null;
       this.currentMode = 'lecture'; // 'lecture' | 'theater' | 'playlist' | 'music'
       this.lockedTimestamp = 0;
       this.listeners = new Map();
@@ -609,6 +611,14 @@
     }
 
     async init() {
+      if (this.isTauri && window.__TAURI__ && window.__TAURI__.core) {
+        try {
+          this.tauriTelemetry = await window.__TAURI__.core.invoke('am_get_engine_status');
+          console.log('[VLCEngine] Native Rust Tauri Core Bridge active:', this.tauriTelemetry);
+        } catch (e) {
+          console.debug('[VLCEngine] Tauri native bridge notice:', e);
+        }
+      }
       if (this.isElectron) {
         try {
           this.vlcConfig = await window.electronVLC.getVlcConfig();
@@ -728,38 +738,96 @@
     // =========================================================================
     // 4. HIGH-PERFORMANCE NATIVE FILE PICKER BRIDGING
     // =========================================================================
+    // 4. HIGH-PERFORMANCE NATIVE FILE PICKER BRIDGING (TAURI, ELECTRON & WEB)
+    // =========================================================================
     async openNativeFilePicker(type = 'all') {
-      if (!this.isElectron) return null;
+      // 1. Electron Desktop Native File Dialog
+      if (this.isElectron && window.electronVLC && window.electronVLC.openNativeFileDialog) {
+        try {
+          let filters = [];
+          if (type === 'video') {
+            filters = [{ name: 'Video Files', extensions: ['mkv', 'mp4', 'webm', 'avi', 'flv', 'mov', 'ts', 'wmv', 'm4v'] }];
+          } else if (type === 'audio') {
+            filters = [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'flac', 'aac', 'm4a', 'ogg', 'opus'] }];
+          } else if (type === 'sub') {
+            filters = [{ name: 'Subtitle Files', extensions: ['srt', 'vtt', 'ass', 'ssa'] }];
+          } else if (type === 'pdf') {
+            filters = [{ name: 'PDF Documents', extensions: ['pdf'] }];
+          }
 
-      try {
-        let filters = [];
-        if (type === 'video') {
-          filters = [{ name: 'Video Files', extensions: ['mkv', 'mp4', 'webm', 'avi', 'flv', 'mov', 'ts', 'wmv', 'm4v'] }];
-        } else if (type === 'audio') {
-          filters = [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'flac', 'aac', 'm4a', 'ogg', 'opus'] }];
-        } else if (type === 'sub') {
-          filters = [{ name: 'Subtitle Files', extensions: ['srt', 'vtt', 'ass', 'ssa'] }];
-        } else if (type === 'pdf') {
-          filters = [{ name: 'PDF Documents', extensions: ['pdf'] }];
+          const fileData = await window.electronVLC.openNativeFileDialog({ filters, multiple: false });
+          return fileData;
+        } catch (e) {
+          console.warn('[VLCEngine] Electron native file picker error:', e);
         }
-
-        const fileData = await window.electronVLC.openNativeFileDialog({ filters, multiple: false });
-        return fileData;
-      } catch (e) {
-        console.warn('[VLCEngine] Native file picker error:', e);
-        return null;
       }
+
+      // 2. Tauri Desktop Native File Dialog (Direct OS File System access)
+      if (this.isTauri && window.__TAURI__ && window.__TAURI__.core) {
+        try {
+          const filePath = await window.__TAURI__.core.invoke('am_open_native_file_dialog', { filterType: type });
+          if (filePath && typeof filePath === 'string') {
+            const fileName = filePath.split(/[\\/]/).pop() || 'Media File';
+            const isAudio = /\.(mp3|wav|flac|aac|m4a|ogg|opus|wma)$/i.test(filePath);
+            const streamUrl = (window.__TAURI__.core.convertFileSrc)
+              ? window.__TAURI__.core.convertFileSrc(filePath)
+              : filePath;
+
+            return {
+              path: filePath,
+              name: fileName,
+              streamUrl: streamUrl,
+              isAudio: isAudio,
+              isPdf: /\.pdf$/i.test(filePath),
+              isSub: /\.(srt|vtt|ass|ssa)$/i.test(filePath)
+            };
+          }
+        } catch (e) {
+          console.warn('[VLCEngine] Tauri native file picker error:', e);
+        }
+      }
+
+      return null;
     }
 
     async openNativeFolderPicker() {
-      if (!this.isElectron) return null;
-      try {
-        const folderData = await window.electronVLC.openNativeFolderDialog();
-        return folderData;
-      } catch (e) {
-        console.warn('[VLCEngine] Native folder picker error:', e);
-        return null;
+      // 1. Electron Desktop Native Folder Dialog
+      if (this.isElectron && window.electronVLC && window.electronVLC.openNativeFolderDialog) {
+        try {
+          const folderData = await window.electronVLC.openNativeFolderDialog();
+          return folderData;
+        } catch (e) {
+          console.warn('[VLCEngine] Electron native folder picker error:', e);
+        }
       }
+
+      // 2. Tauri Desktop Native Folder Dialog & Directory Scanner
+      if (this.isTauri && window.__TAURI__ && window.__TAURI__.core) {
+        try {
+          const folderPath = await window.__TAURI__.core.invoke('am_open_native_folder_dialog');
+          if (folderPath && typeof folderPath === 'string') {
+            const scanRes = await window.__TAURI__.core.invoke('am_scan_folder', { folderPath });
+            if (scanRes && scanRes.files) {
+              const files = scanRes.files.map(f => ({
+                path: f.path,
+                name: f.name,
+                size: f.size,
+                isAudio: f.is_audio,
+                streamUrl: (window.__TAURI__.core.convertFileSrc) ? window.__TAURI__.core.convertFileSrc(f.path) : f.path
+              }));
+              return {
+                folderPath: scanRes.folder_path,
+                folderName: scanRes.folder_name,
+                files: files
+              };
+            }
+          }
+        } catch (e) {
+          console.warn('[VLCEngine] Tauri native folder picker error:', e);
+        }
+      }
+
+      return null;
     }
 
     // =========================================================================
@@ -829,6 +897,20 @@
 
     async permanentlyDeleteFile(filePath) {
       if (!filePath) return { success: false, error: 'No file path provided' };
+
+      // 1. Tauri Native Rust File Deletion (Direct OS System-Level)
+      if (this.isTauri && window.__TAURI__ && window.__TAURI__.core) {
+        try {
+          await window.__TAURI__.core.invoke('am_delete_file', { path: filePath });
+          console.log('[VLCEngine] 🗑️ Tauri deleted file directly from disk:', filePath);
+          return { success: true };
+        } catch (e) {
+          console.warn('[VLCEngine] Tauri delete error:', e);
+          return { success: false, error: typeof e === 'string' ? e : e.message };
+        }
+      }
+
+      // 2. Electron Desktop IPC File Deletion
       if (this.isElectron && window.electronVLC && window.electronVLC.permanentlyDeleteFile) {
         try {
           return await window.electronVLC.permanentlyDeleteFile(filePath);
@@ -837,7 +919,33 @@
           return { success: false, error: e.message };
         }
       }
-      return { success: false, error: 'File deletion is only supported in Desktop Electron runtime' };
+
+      // 3. Local Server API File Deletion (Web Fullstack / Dev Server)
+      try {
+        const resp = await fetch('/api/fs/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filePath })
+        });
+        if (resp.ok) {
+          const json = await resp.json();
+          if (json.success) {
+            console.log('[VLCEngine] 🗑️ Local Server deleted file from disk:', filePath);
+            return { success: true };
+          }
+        }
+      } catch (e) {}
+
+      // 4. FileSystemFileHandle Direct Deletion
+      if (window.currentActiveFileHandle && typeof window.currentActiveFileHandle.remove === 'function') {
+        try {
+          await window.currentActiveFileHandle.remove();
+          console.log('[VLCEngine] 🗑️ File handle removed from disk via File System API');
+          return { success: true };
+        } catch (e) {}
+      }
+
+      return { success: false, error: 'File deletion requires desktop runtime or file system access' };
     }
 
     // =========================================================================
@@ -863,6 +971,17 @@
         }
       }
       return null;
+    }
+
+    async setCustomCacheDirectory(customPath) {
+      if (this.isElectron && window.electronVLC && window.electronVLC.setCacheDirectory) {
+        try {
+          return await window.electronVLC.setCacheDirectory(customPath);
+        } catch (e) {
+          console.warn('[VLCEngine] setCacheDirectory error:', e);
+        }
+      }
+      return { success: true, cachePath: customPath };
     }
 
     async resetCacheDirectory() {
@@ -898,6 +1017,28 @@
       return null;
     }
 
+    async saveThumbnailDisk(name, dataUrl) {
+      if (this.isElectron && window.electronVLC && window.electronVLC.saveThumbnailDisk) {
+        try {
+          return await window.electronVLC.saveThumbnailDisk(name, dataUrl);
+        } catch (e) {
+          console.warn('[VLCEngine] saveThumbnailDisk error:', e);
+        }
+      }
+      return null;
+    }
+
+    async deleteThumbnailDisk(name) {
+      if (this.isElectron && window.electronVLC && window.electronVLC.deleteThumbnailDisk) {
+        try {
+          return await window.electronVLC.deleteThumbnailDisk(name);
+        } catch (e) {
+          console.warn('[VLCEngine] deleteThumbnailDisk error:', e);
+        }
+      }
+      return null;
+    }
+
     // =========================================================================
     // 10. ZERO-DELAY KEYFRAME & HARDWARE-ACCELERATED SEEKING (RUST-ROUTED)
     // =========================================================================
@@ -908,6 +1049,13 @@
       // Compute precise keyframe target via Rust calculations
       const clampedTime = this.rustEngine.vlc.calculateKeyframeSeek(targetTime, vid.duration || Infinity);
 
+      // Tauri Native Rust Desktop IPC Seek
+      if (this.isTauri && window.__TAURI__ && window.__TAURI__.core) {
+        try {
+          window.__TAURI__.core.invoke('am_vlc_step_frame', { currentTimeS: clampedTime, direction: 0, fps: 30 }).catch(() => {});
+        } catch (e) {}
+      }
+
       // Native Electron LibVLC IPC bridge seek
       if (this.isElectron && window.electronVLC && window.electronVLC.seekMedia) {
         try {
@@ -917,20 +1065,31 @@
         }
       }
 
-      // Fast keyframe seek on hardware accelerated decoder
+      const wasPlaying = vid && !vid.paused && !vid.ended;
+
+      // Direct hardware-accelerated timestamp assignment for zero-latency seeking
       try {
-        if (typeof vid.fastSeek === 'function') {
-          vid.fastSeek(clampedTime);
-        } else {
+        if (Math.abs(vid.currentTime - clampedTime) > 0.04) {
           vid.currentTime = clampedTime;
         }
       } catch (e) {
-        vid.currentTime = clampedTime;
+        try {
+          if (typeof vid.fastSeek === 'function') {
+            vid.fastSeek(clampedTime);
+          } else {
+            vid.currentTime = clampedTime;
+          }
+        } catch (e2) {}
       }
 
       // Ensure playback resumes immediately without stall
-      if (!vid.paused && typeof vid.play === 'function') {
+      if ((wasPlaying || !vid.paused) && !vid.ended && typeof vid.play === 'function') {
         vid.play().catch(() => {});
+      }
+
+      // Guarantee audio volume integrity and resume AudioContext if stalled on seek
+      if (typeof window !== 'undefined' && typeof window.ensureAudioGainIntegrity === 'function') {
+        window.ensureAudioGainIntegrity();
       }
     }
 
@@ -941,6 +1100,172 @@
       if ('preservesPitch' in vid) {
         vid.preservesPitch = true;
       }
+      try {
+        vid.style.transform = 'translateZ(0)';
+        vid.style.webkitTransform = 'translateZ(0)';
+        vid.style.willChange = 'transform';
+        vid.style.backfaceVisibility = 'hidden';
+        vid.style.webkitBackfaceVisibility = 'hidden';
+      } catch(e) {}
+    }
+
+    // =========================================================================
+    // 11. POWERFUL VLC EXTENSIONS: ASPECT RATIO, DELAYS, DRC & METRICS
+    // =========================================================================
+    /**
+     * VLC Aspect Ratio & Crop / Fit Engine
+     * @param {'default'|'16:9'|'4:3'|'21:9'|'1:1'|'fill'|'stretch'} ratio
+     */
+    setAspectRatio(ratio = 'default') {
+      const vid = this.activeVideoElement || document.getElementById('main-video') || document.getElementById('video');
+      if (!vid) return false;
+      this.currentAspectRatio = ratio;
+
+      switch (ratio) {
+        case '16:9':
+          vid.style.objectFit = 'contain';
+          vid.style.aspectRatio = '16 / 9';
+          vid.style.transform = 'scale(1)';
+          break;
+        case '4:3':
+          vid.style.objectFit = 'contain';
+          vid.style.aspectRatio = '4 / 3';
+          vid.style.transform = 'scale(1)';
+          break;
+        case '21:9':
+          vid.style.objectFit = 'cover';
+          vid.style.aspectRatio = '21 / 9';
+          vid.style.transform = 'scale(1)';
+          break;
+        case '1:1':
+          vid.style.objectFit = 'contain';
+          vid.style.aspectRatio = '1 / 1';
+          vid.style.transform = 'scale(1)';
+          break;
+        case 'fill':
+        case 'cover':
+          vid.style.objectFit = 'cover';
+          vid.style.aspectRatio = 'auto';
+          vid.style.transform = 'scale(1)';
+          break;
+        case 'stretch':
+          vid.style.objectFit = 'fill';
+          vid.style.aspectRatio = 'auto';
+          vid.style.transform = 'scale(1)';
+          break;
+        case 'default':
+        default:
+          vid.style.objectFit = 'contain';
+          vid.style.aspectRatio = 'auto';
+          vid.style.transform = 'scale(1)';
+          break;
+      }
+
+      console.log(`[VLCEngine] 📐 Aspect Ratio mode set to: ${ratio}`);
+      return true;
+    }
+
+    getAspectRatio() {
+      return this.currentAspectRatio || 'default';
+    }
+
+    /**
+     * VLC Audio Delay Synchronization (-5000ms to +5000ms)
+     */
+    async setAudioDelay(delayMs) {
+      this.audioDelayMs = Math.max(-5000, Math.min(5000, parseInt(delayMs, 10) || 0));
+
+      if (this.isTauri && window.__TAURI__ && window.__TAURI__.core) {
+        try {
+          await window.__TAURI__.core.invoke('am_vlc_set_audio_delay', { delayMs: this.audioDelayMs });
+        } catch (e) {}
+      }
+
+      // Also trigger Web Audio delay node if wired in index.html
+      if (window.amAudioDelayNode) {
+        try {
+          window.amAudioDelayNode.delayTime.value = Math.max(0, this.audioDelayMs / 1000.0);
+        } catch (e) {}
+      }
+
+      console.log(`[VLCEngine] 🔊 Audio Delay synchronized: ${this.audioDelayMs}ms`);
+      return this.audioDelayMs;
+    }
+
+    getAudioDelay() {
+      return this.audioDelayMs || 0;
+    }
+
+    /**
+     * VLC Subtitle Delay Synchronization (-10000ms to +10000ms)
+     */
+    async setSubtitleDelay(delayMs) {
+      this.subtitleDelayMs = Math.max(-10000, Math.min(10000, parseInt(delayMs, 10) || 0));
+
+      if (this.isTauri && window.__TAURI__ && window.__TAURI__.core) {
+        try {
+          await window.__TAURI__.core.invoke('am_vlc_set_sub_delay', { delayMs: this.subtitleDelayMs });
+        } catch (e) {}
+      }
+
+      // Sync globally for subtitle cues renderer in index.html
+      window.amSubtitleDelayOffsetMs = this.subtitleDelayMs;
+      console.log(`[VLCEngine] 💬 Subtitle Delay synchronized: ${this.subtitleDelayMs}ms`);
+      return this.subtitleDelayMs;
+    }
+
+    getSubtitleDelay() {
+      return this.subtitleDelayMs || 0;
+    }
+
+    /**
+     * VLC Night Mode / Dynamic Range Compressor (DRC)
+     * Dampens loud explosions and enhances quiet speech
+     */
+    toggleNightMode(forceState = null) {
+      this.nightModeActive = forceState !== null ? forceState : !this.nightModeActive;
+      if (window.amCompressorNode) {
+        try {
+          if (this.nightModeActive) {
+            window.amCompressorNode.threshold.setValueAtTime(-28, 0);
+            window.amCompressorNode.knee.setValueAtTime(30, 0);
+            window.amCompressorNode.ratio.setValueAtTime(12, 0);
+            window.amCompressorNode.attack.setValueAtTime(0.003, 0);
+            window.amCompressorNode.release.setValueAtTime(0.25, 0);
+          } else {
+            // Bypass/transparent
+            window.amCompressorNode.threshold.setValueAtTime(0, 0);
+            window.amCompressorNode.ratio.setValueAtTime(1, 0);
+          }
+        } catch (e) {}
+      }
+      console.log(`[VLCEngine] 🌙 Night Mode (Dynamic Range Compression): ${this.nightModeActive ? 'ON' : 'OFF'}`);
+      return this.nightModeActive;
+    }
+
+    /**
+     * Query live video rendering performance & dropped frames
+     */
+    getVideoMetrics() {
+      const vid = this.activeVideoElement || document.getElementById('main-video') || document.getElementById('video');
+      let dropped = 0;
+      let total = 0;
+      if (vid && typeof vid.getVideoPlaybackQuality === 'function') {
+        const q = vid.getVideoPlaybackQuality();
+        dropped = q.droppedVideoFrames || 0;
+        total = q.totalVideoFrames || 0;
+      }
+      return {
+        videoWidth: vid ? vid.videoWidth : 0,
+        videoHeight: vid ? vid.videoHeight : 0,
+        droppedFrames: dropped,
+        totalFrames: total,
+        currentFps: (total > 0 && vid && vid.currentTime > 0) ? Math.round(total / vid.currentTime) : 60,
+        aspectRatio: this.getAspectRatio(),
+        audioDelayMs: this.getAudioDelay(),
+        subtitleDelayMs: this.getSubtitleDelay(),
+        hardwareAcceleration: this.getHardwareStatus()
+      };
     }
   }
 

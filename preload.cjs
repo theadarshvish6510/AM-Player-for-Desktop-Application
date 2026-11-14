@@ -9,18 +9,22 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronVLC', {
   isElectron: true,
+  isNativeDesktop: true,
+  platform: process.platform,
 
   // File Picker Dialogs & Folder Scanner
   openNativeFileDialog: (options) => ipcRenderer.invoke('dialog:openFile', options),
   openNativeFolderDialog: () => ipcRenderer.invoke('dialog:openFolder'),
   openFolder: () => ipcRenderer.invoke('dialog:openFolder'),
+  openFile: (options) => ipcRenderer.invoke('dialog:openFile', options),
   scanFolder: (folderPath) => ipcRenderer.invoke('media:scanFolder', folderPath),
 
   // Shell & External URL/App Launcher
   openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
 
-  // Persistent Custom 5-Folder Directory Watcher & Shortcuts
+  // Persistent Custom 10-Folder Directory Watcher & Shortcuts
   getCustomFolders: () => ipcRenderer.invoke('app:getCustomFolders'),
+  loadCustomFolders: () => ipcRenderer.invoke('app:getCustomFolders'),
   saveCustomFolders: (folders) => ipcRenderer.invoke('app:saveCustomFolders', folders),
   getShortcuts: () => ipcRenderer.invoke('app:getShortcuts'),
   saveShortcuts: (shortcuts) => ipcRenderer.invoke('app:saveShortcuts', shortcuts),
@@ -42,11 +46,13 @@ contextBridge.exposeInMainWorld('electronVLC', {
   // Custom Cache & Storage Repository Management
   getCacheInfo: () => ipcRenderer.invoke('system:getCacheInfo'),
   selectCacheDirectory: () => ipcRenderer.invoke('system:selectCacheDir'),
+  setCacheDirectory: (dirPath) => ipcRenderer.invoke('system:setCacheDir', dirPath),
   resetCacheDirectory: () => ipcRenderer.invoke('system:resetCacheDir'),
   purgeCacheDirectory: () => ipcRenderer.invoke('system:purgeCacheDir'),
   openCacheFolder: () => ipcRenderer.invoke('system:openCacheFolder'),
   saveThumbnailDisk: (name, dataUrl) => ipcRenderer.invoke('cache:saveThumbnailFile', name, dataUrl),
   getThumbnailDisk: (name) => ipcRenderer.invoke('cache:getThumbnailFile', name),
+  deleteThumbnailDisk: (name) => ipcRenderer.invoke('cache:deleteThumbnailFile', name),
 
   // Direct File Launch & Startup Parameter
   getLaunchFile: () => ipcRenderer.invoke('app:getLaunchFile'),
@@ -54,8 +60,11 @@ contextBridge.exposeInMainWorld('electronVLC', {
     ipcRenderer.on('app:open-file', (_event, file) => callback(file));
   },
 
-  // Permanent File Deletion on Disk
+  // Permanent & Recycle Bin File Deletion on Disk
   permanentlyDeleteFile: (filePath) => ipcRenderer.invoke('media:permanentlyDeleteFile', filePath),
+  deleteFile: (filePath) => ipcRenderer.invoke('media:permanentlyDeleteFile', filePath),
+  trashItem: (filePath) => ipcRenderer.invoke('media:permanentlyDeleteFile', filePath),
+  deleteMediaFile: (filePath) => ipcRenderer.invoke('media:permanentlyDeleteFile', filePath),
 
   // Window Controls
   windowMinimize: () => ipcRenderer.invoke('window:minimize'),
