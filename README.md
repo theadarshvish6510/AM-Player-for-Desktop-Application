@@ -1,4 +1,4 @@
-# 🎬 Adarsh's Media Player (AM Player) v2.1.3
+# 🎬 Adarsh's Media Player (AM Player) v2.1.3 Alpha
 > **Industrial-grade, high-performance multimedia workstation built with Native LibVLC, Rust Accelerated Core, Direct3D11/DXVA2 hardware decoding, 16D Cinematic Spatial Audio DSP, Split-View Lecture Workstation with KaTeX Math Subtitles, Universal Smart Thumbnail Generation, and Google Material 3 Expressive design.**
 
 [![Version](https://img.shields.io/badge/version-2.1.3-blue.svg)](package.json)
