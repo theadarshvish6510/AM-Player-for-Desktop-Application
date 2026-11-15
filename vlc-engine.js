@@ -750,7 +750,7 @@
           } else if (type === 'audio') {
             filters = [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'flac', 'aac', 'm4a', 'ogg', 'opus'] }];
           } else if (type === 'sub') {
-            filters = [{ name: 'Subtitle Files', extensions: ['srt', 'vtt', 'ass', 'ssa'] }];
+            filters = [{ name: 'Subtitles & Lyrics', extensions: ['srt', 'vtt', 'ass', 'ssa', 'lrc', 'sub', 'sbv', 'smi', 'sami', 'ttml', 'dfxp', 'xml', 'txt', 'json'] }];
           } else if (type === 'pdf') {
             filters = [{ name: 'PDF Documents', extensions: ['pdf'] }];
           }
@@ -779,7 +779,7 @@
               streamUrl: streamUrl,
               isAudio: isAudio,
               isPdf: /\.pdf$/i.test(filePath),
-              isSub: /\.(srt|vtt|ass|ssa)$/i.test(filePath)
+              isSub: /\.(srt|vtt|ass|ssa|lrc|sub|sbv|smi|sami|ttml|dfxp|xml|txt|json)$/i.test(filePath)
             };
           }
         } catch (e) {

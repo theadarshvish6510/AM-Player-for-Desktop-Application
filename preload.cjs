@@ -70,7 +70,16 @@ contextBridge.exposeInMainWorld('electronVLC', {
   windowMinimize: () => ipcRenderer.invoke('window:minimize'),
   windowMaximize: () => ipcRenderer.invoke('window:maximize'),
   windowClose: () => ipcRenderer.invoke('window:close'),
+  quitCompletely: () => ipcRenderer.invoke('window:quitCompletely'),
   isMaximized: () => ipcRenderer.invoke('window:isMaximized'),
+
+  // System Autostart & Close-to-System-Tray Configuration
+  getAutoStartTrayConfig: () => ipcRenderer.invoke('system:getAutoStartTrayConfig'),
+  setAutoStart: (enabled) => ipcRenderer.invoke('system:setAutoStart', enabled),
+  setCloseToTray: (enabled) => ipcRenderer.invoke('system:setCloseToTray', enabled),
+  onSystemConfigUpdated: (callback) => {
+    ipcRenderer.on('system-config-updated', (_event, config) => callback(config));
+  },
 
   // Event Listeners from Main Process
   onTrayMediaAction: (callback) => {
@@ -80,3 +89,4 @@ contextBridge.exposeInMainWorld('electronVLC', {
     ipcRenderer.on('window-state-changed', (_event, state) => callback(state));
   }
 });
+

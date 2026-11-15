@@ -33,26 +33,53 @@ function getDefaultCacheDir() {
 }
 
 function loadAppConfig() {
+  const defaultDir = getDefaultCacheDir();
+  if (!fs.existsSync(defaultDir)) {
+    try { fs.mkdirSync(defaultDir, { recursive: true }); } catch (e) {}
+  }
   try {
     const p = getAppConfigPath();
     if (fs.existsSync(p)) {
       const raw = fs.readFileSync(p, 'utf8');
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.cacheDir === 'string') {
-        if (!fs.existsSync(parsed.cacheDir)) {
-          fs.mkdirSync(parsed.cacheDir, { recursive: true });
+      if (parsed && typeof parsed === 'object') {
+        const cacheDir = (typeof parsed.cacheDir === 'string' && parsed.cacheDir) ? parsed.cacheDir : defaultDir;
+        if (!fs.existsSync(cacheDir)) {
+          try { fs.mkdirSync(cacheDir, { recursive: true }); } catch (e) {}
         }
-        return parsed;
+        return {
+          ...parsed,
+          cacheDir,
+          autoStart: parsed.autoStart !== false,
+          closeToTray: parsed.closeToTray !== false
+        };
       }
     }
   } catch (e) {
     console.warn('[Config] Notice reading app-config.json:', e);
   }
-  const defaultDir = getDefaultCacheDir();
-  if (!fs.existsSync(defaultDir)) {
-    try { fs.mkdirSync(defaultDir, { recursive: true }); } catch (e) {}
+  return {
+    cacheDir: defaultDir,
+    autoStart: true,
+    closeToTray: true
+  };
+}
+
+function applyAutoStartSetting(enable) {
+  try {
+    if (app && typeof app.setLoginItemSettings === 'function') {
+      app.setLoginItemSettings({
+        openAtLogin: Boolean(enable),
+        openAsHidden: false,
+        path: process.execPath,
+        args: ['--autostart']
+      });
+    }
+    return true;
+  } catch (e) {
+    console.warn('[AutoStart] Could not set login item settings:', e);
+    return false;
   }
-  return { cacheDir: defaultDir };
 }
 
 function saveAppConfig(cfg) {
@@ -180,7 +207,7 @@ function parseMediaArg(argv) {
   const mediaExtensions = new Set([
     '.mp4', '.mkv', '.webm', '.avi', '.flv', '.mov', '.ts', '.m2ts', '.wmv', '.m4v', '.3gp', '.vob', '.ogv',
     '.mp3', '.wav', '.flac', '.aac', '.m4a', '.ogg', '.opus', '.wma',
-    '.pdf', '.srt', '.vtt', '.ass', '.ssa'
+    '.pdf', '.srt', '.vtt', '.ass', '.ssa', '.lrc', '.sub', '.sbv', '.smi', '.sami', '.ttml', '.dfxp', '.xml', '.txt'
   ]);
 
   for (const arg of argv) {
@@ -198,7 +225,7 @@ function parseMediaArg(argv) {
           if (mediaExtensions.has(ext)) {
             const isAudio = ['.mp3', '.wav', '.flac', '.aac', '.m4a', '.ogg', '.opus', '.wma'].includes(ext);
             const isPdf = ext === '.pdf';
-            const isSub = ['.srt', '.vtt', '.ass', '.ssa'].includes(ext);
+            const isSub = ['.srt', '.vtt', '.ass', '.ssa', '.lrc', '.sub', '.sbv', '.smi', '.sami', '.ttml', '.dfxp', '.xml', '.txt'].includes(ext);
             return {
               path: resolved,
               name: path.basename(resolved),
@@ -564,16 +591,21 @@ async function createMainWindow() {
     }
   } catch (e) {}
 
-  // Handle minimize to system tray for Music Mode
+  // Handle close to system tray (when closeToTray is enabled or Music Mode is active)
   mainWindow.on('close', (event) => {
-    if (!isQuitting && musicBackgroundMode) {
+    const cfg = loadAppConfig();
+    const keepInTray = (cfg.closeToTray !== false) || musicBackgroundMode;
+    if (!isQuitting && keepInTray) {
       event.preventDefault();
+      setupSystemTray();
       mainWindow.hide();
       if (tray) {
-        tray.displayBalloon?.({
-          title: "AM Player Running in Background",
-          content: "Music playback is continuing in system tray."
-        });
+        try {
+          tray.displayBalloon?.({
+            title: "AM Player Minimized to System Tray",
+            content: "AM Player is still running in the system tray. Click the tray icon to restore."
+          });
+        } catch (e) {}
       }
     }
   });
@@ -590,8 +622,89 @@ async function createMainWindow() {
 // ============================================================================
 // 4. SYSTEM TRAY & MUSIC BACKGROUND PLAYBACK
 // ============================================================================
+function updateTrayContextMenu() {
+  if (!tray) return;
+  const cfg = loadAppConfig();
+  const restoreWindow = () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      if (!mainWindow.isVisible()) mainWindow.show();
+      mainWindow.focus();
+    }
+  };
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: "Open / Restore AM Player",
+      click: restoreWindow
+    },
+    { type: 'separator' },
+    {
+      label: "Play / Pause",
+      click: () => {
+        mainWindow?.webContents.send('tray-media-action', 'toggle-play');
+      }
+    },
+    {
+      label: "Next Track",
+      click: () => {
+        mainWindow?.webContents.send('tray-media-action', 'next');
+      }
+    },
+    {
+      label: "Previous Track",
+      click: () => {
+        mainWindow?.webContents.send('tray-media-action', 'prev');
+      }
+    },
+    { type: 'separator' },
+    {
+      label: "Launch at System Startup (Autostart)",
+      type: 'checkbox',
+      checked: cfg.autoStart !== false,
+      click: (menuItem) => {
+        const updated = loadAppConfig();
+        updated.autoStart = Boolean(menuItem.checked);
+        saveAppConfig(updated);
+        applyAutoStartSetting(updated.autoStart);
+        mainWindow?.webContents.send('system-config-updated', {
+          autoStart: updated.autoStart,
+          closeToTray: updated.closeToTray !== false
+        });
+      }
+    },
+    {
+      label: "Keep in System Tray on Close",
+      type: 'checkbox',
+      checked: cfg.closeToTray !== false,
+      click: (menuItem) => {
+        const updated = loadAppConfig();
+        updated.closeToTray = Boolean(menuItem.checked);
+        saveAppConfig(updated);
+        mainWindow?.webContents.send('system-config-updated', {
+          autoStart: updated.autoStart !== false,
+          closeToTray: updated.closeToTray
+        });
+      }
+    },
+    { type: 'separator' },
+    {
+      label: "Quit AM Player Completely",
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      }
+    }
+  ]);
+
+  tray.setContextMenu(contextMenu);
+}
+
 function setupSystemTray() {
-  if (tray) return;
+  if (tray) {
+    updateTrayContextMenu();
+    return;
+  }
 
   let iconPath = path.join(__dirname, process.platform === 'win32' ? 'am-icon.ico' : 'am-icon.png');
   if (!fs.existsSync(iconPath)) {
@@ -616,40 +729,7 @@ function setupSystemTray() {
     }
   };
 
-  const contextMenu = Menu.buildFromTemplate([
-    {
-      label: "Show Player",
-      click: restoreWindow
-    },
-    {
-      label: "Play / Pause",
-      click: () => {
-        mainWindow?.webContents.send('tray-media-action', 'toggle-play');
-      }
-    },
-    {
-      label: "Next Track",
-      click: () => {
-        mainWindow?.webContents.send('tray-media-action', 'next');
-      }
-    },
-    {
-      label: "Previous Track",
-      click: () => {
-        mainWindow?.webContents.send('tray-media-action', 'prev');
-      }
-    },
-    { type: 'separator' },
-    {
-      label: "Exit AM Player",
-      click: () => {
-        isQuitting = true;
-        app.quit();
-      }
-    }
-  ]);
-
-  tray.setContextMenu(contextMenu);
+  updateTrayContextMenu();
   tray.on('click', restoreWindow);
   tray.on('double-click', restoreWindow);
 }
@@ -1239,7 +1319,7 @@ function setupIpcHandlers() {
 
       const ext = path.extname(filePath);
       const baseName = path.basename(filePath, ext);
-      const subExts = ['.srt', '.vtt', '.ass', '.ssa'];
+      const subExts = ['.lrc', '.srt', '.vtt', '.ass', '.ssa', '.sub', '.sbv', '.smi', '.sami', '.ttml', '.dfxp', '.xml', '.txt', '.json'];
       const dirFiles = fs.readdirSync(dir);
 
       const candidates = [];
@@ -1508,16 +1588,60 @@ function setupIpcHandlers() {
   });
 
   ipcMain.handle('window:close', () => {
-    if (musicBackgroundMode) {
+    const cfg = loadAppConfig();
+    if ((cfg.closeToTray !== false) || musicBackgroundMode) {
+      setupSystemTray();
       mainWindow?.hide();
+      return { minimizedToTray: true };
     } else {
       isQuitting = true;
       app.quit();
+      return { minimizedToTray: false };
     }
+  });
+
+  ipcMain.handle('window:quitCompletely', () => {
+    isQuitting = true;
+    app.quit();
   });
 
   ipcMain.handle('window:isMaximized', () => {
     return mainWindow?.isMaximized() || false;
+  });
+
+  // System Autostart & System Tray Settings IPC
+  ipcMain.handle('system:getAutoStartTrayConfig', () => {
+    const cfg = loadAppConfig();
+    return {
+      autoStart: cfg.autoStart !== false,
+      closeToTray: cfg.closeToTray !== false
+    };
+  });
+
+  ipcMain.handle('system:setAutoStart', (event, enabled) => {
+    const cfg = loadAppConfig();
+    cfg.autoStart = Boolean(enabled);
+    saveAppConfig(cfg);
+    applyAutoStartSetting(cfg.autoStart);
+    updateTrayContextMenu();
+    return {
+      success: true,
+      autoStart: cfg.autoStart,
+      closeToTray: cfg.closeToTray !== false
+    };
+  });
+
+  ipcMain.handle('system:setCloseToTray', (event, enabled) => {
+    const cfg = loadAppConfig();
+    cfg.closeToTray = Boolean(enabled);
+    saveAppConfig(cfg);
+    setupSystemTray();
+    updateTrayContextMenu();
+    return {
+      success: true,
+      autoStart: cfg.autoStart !== false,
+      closeToTray: cfg.closeToTray
+    };
   });
 
   // Permanent Media File Deletion on Disk
@@ -1554,14 +1678,21 @@ function setupIpcHandlers() {
 // 6. APP LIFECYCLE
 // ============================================================================
 app.whenReady().then(async () => {
+  const initialCfg = loadAppConfig();
+  applyAutoStartSetting(initialCfg.autoStart !== false);
+
   setupIpcHandlers();
   await createMainWindow();
   setupSystemTray();
 
+  // If launched silently via --autostart flag, keep ready or show window smoothly
+  if (process.argv.includes('--hidden-autostart') && mainWindow) {
+    mainWindow.hide();
+  }
+
   // Run 6-Hour Auto Purge on app startup and every 30 minutes
   try {
-    const cfg = loadAppConfig();
-    purgeCacheOlderThan(cfg.cacheDir);
+    purgeCacheOlderThan(initialCfg.cacheDir);
     setInterval(() => {
       try {
         const currentCfg = loadAppConfig();
@@ -1575,6 +1706,9 @@ app.whenReady().then(async () => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createMainWindow();
+    } else if (mainWindow) {
+      mainWindow.show();
+      mainWindow.focus();
     }
   });
 });
@@ -1589,7 +1723,8 @@ app.on('before-quit', () => {
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin' && !musicBackgroundMode) {
+  const cfg = loadAppConfig();
+  if (process.platform !== 'darwin' && !musicBackgroundMode && cfg.closeToTray === false) {
     app.quit();
   }
 });

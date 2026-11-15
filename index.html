@@ -73,10 +73,10 @@
     <!-- Local Offline-First Material 3 Icon Font Preload -->
     <link rel="preload" href="./material-symbols-rounded.woff2" as="font" type="font/woff2" crossorigin>
 
-    <!-- Google Fonts (Material 3 Typography Suite) -->
+    <!-- Google Fonts (Material 3 Typography Suite - 100% Rounded Comic Sans Flex Default) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600&family=Comic+Neue:wght@700&family=Fira+Code:wght@500&family=Fredoka:wght@500;600&family=Inter:wght@400;500;700&family=Kalam:wght@400;700&family=Montserrat:wght@500;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600&family=Roboto+Flex:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600&family=Comic+Neue:ital,wght@0,400;0,700;1,400;1,700&family=Fira+Code:wght@500&family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;700&family=Kalam:wght@400;700&family=Montserrat:wght@500;700&family=Nunito:wght@400;600;700;800&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600&family=Roboto+Flex:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet" />
 
     <!-- IndexedDB Storage Engine -->
     <script src="./idb-storage.js"></script>
@@ -271,8 +271,24 @@
         /* ==========================================================================
            1. MATERIAL DESIGN 3 COLOR SYSTEM & DYNAMIC GLOW TOKENS
            ========================================================================== */
+        /* 100% Rounded Default Font Family: Comic Sans Flex (Normal & Bold) */
+        @font-face {
+            font-family: 'Comic Sans Flex';
+            font-style: normal;
+            font-weight: 100 500;
+            font-display: swap;
+            src: local('Comic Sans MS'), local('Comic Sans'), local('Comic Neue Regular'), local('Comic Neue'), local('Fredoka Regular'), local('Fredoka'), local('Nunito Regular'), local('Nunito');
+        }
+        @font-face {
+            font-family: 'Comic Sans Flex';
+            font-style: normal;
+            font-weight: 600 900;
+            font-display: swap;
+            src: local('Comic Sans MS Bold'), local('Comic Sans Bold'), local('Comic Neue Bold'), local('Fredoka Bold'), local('Fredoka SemiBold'), local('Nunito Bold'), local('Comic Sans MS'), local('Comic Neue');
+        }
+
         :root {
-            --md-sys-font-family: 'Roboto Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --md-sys-font-family: 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', 'Nunito', cursive, sans-serif;
             --md-sys-motion-standard: cubic-bezier(0.2, 0, 0, 1);
             --md-sys-motion-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
             --md-sys-shape-corner-full: 9999px;
@@ -283,7 +299,7 @@
             --sub-color: #00FF66;
             --sub-bg: rgba(0, 0, 0, 0.90);
             --sub-font-size: 22px;
-            --sub-font-family: 'Comic Neue', 'Comic Sans MS', 'Kalam', cursive, sans-serif;
+            --sub-font-family: 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', 'Kalam', cursive, sans-serif;
             --sub-font-weight: 700;
             --sub-box-shadow: 0 8px 24px rgba(0,0,0,0.4), 0 0 15px var(--glow-primary);
             --sub-text-shadow: 0 2px 10px rgba(0,0,0,0.95);
@@ -567,6 +583,11 @@
         body {
             background-color: var(--md-sys-color-background);
             color: var(--md-sys-color-on-background);
+            font-family: var(--md-sys-font-family);
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -575,6 +596,45 @@
             overflow: hidden;
             position: relative;
             transition: background-color 0.35s var(--md-sys-motion-standard), color 0.35s var(--md-sys-motion-standard);
+        }
+
+        /* 100% Rounded Font Hierarchy: Bold for Headings & Key Titles, Normal for Body & Descriptions */
+        h1, h2, h3, h4, h5, h6,
+        .brand-badge,
+        .sheet-title,
+        .library-view-heading,
+        .m3-dialog-title,
+        .m3-modal-title,
+        .completion-hud-title,
+        .square-mode-title,
+        .settings-label > span:first-child,
+        .explorer-item-title,
+        .mini-title,
+        .shortcut-title,
+        .m3-shortcuts-table th,
+        .smart-resume-title,
+        .m3-btn-filled,
+        .segmented-btn.active,
+        .settings-tab-btn.active,
+        strong, b {
+            font-family: var(--md-sys-font-family);
+            font-weight: 700;
+        }
+
+        p, input, textarea, select,
+        .square-mode-subtitle,
+        .settings-label > span:last-child,
+        .explorer-item-meta,
+        .mini-subtitle,
+        .m3-dialog-subtitle,
+        .m3-modal-subtitle,
+        .m3-modal-desc,
+        .completion-hud-subtitle,
+        .shortcut-desc,
+        .shortcut-url,
+        .note-text {
+            font-family: var(--md-sys-font-family);
+            font-weight: 400;
         }
 
         #custom-bg-layer {
@@ -1457,102 +1517,14 @@
         }
 
         /* ==========================================================================
-           WORKSPACE LAYOUT MODES: DEFAULT VIEW vs MATERIAL 3 TABLET VIEW
+           WORKSPACE LAYOUT: MATERIAL 3 TABLET VIEW (DEFAULT & PERMANENT)
            ========================================================================== */
 
-        /* --- 1. DEFAULT VIEW (Clean, Perfectly Centered, Smooth Native Scroll) --- */
-        body {
-            overflow: hidden !important;
-        }
-        body:not(.material-workspace-layout) {
-            overflow: hidden !important;
-        }
-        body:not(.material-workspace-layout) #start-screen {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            inset: 0;
-            padding: 30px 20px 60px 20px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            box-sizing: border-box;
-            z-index: 20;
-            scroll-behavior: smooth;
-        }
-        body:not(.material-workspace-layout) .home-top-bar {
-            display: flex !important;
-            width: 100% !important;
-            max-width: 950px !important;
-            margin: 0 auto 24px auto !important;
-            flex-shrink: 0 !important;
-        }
-        body:not(.material-workspace-layout) .material-workspace-body {
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            width: 100% !important;
-            max-width: 950px !important;
-            margin: 0 auto !important;
-            overflow: visible !important;
-            height: auto !important;
-            flex: none !important;
-        }
-        body:not(.material-workspace-layout) .start-screen-content-wrapper {
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            width: 100% !important;
-            max-width: 950px !important;
-            margin: 0 auto !important;
-            gap: 24px !important;
-            height: auto !important;
-            overflow: visible !important;
-        }
-        body:not(.material-workspace-layout) #workspace-column-left,
-        body:not(.material-workspace-layout) #workspace-column-right {
-            display: contents !important;
-        }
-        body:not(.material-workspace-layout) #mode-panel,
-        body:not(.material-workspace-layout) #library-panel {
-            display: flex !important;
-            flex-direction: column !important;
-            width: 100% !important;
-            max-width: 950px !important;
-            margin: 0 auto 24px auto !important;
-            border-radius: 28px !important;
-            padding: 34px !important;
-            background: var(--md-sys-color-surface) !important;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18), 0 0 35px var(--glow-primary) !important;
-            border: 1px solid var(--md-sys-color-outline) !important;
-            overflow: visible !important;
-            height: auto !important;
-            box-sizing: border-box !important;
-        }
-        body:not(.material-workspace-layout) .upload-options {
-            display: grid !important;
-            grid-template-columns: repeat(4, 1fr) !important;
-            gap: 16px !important;
-            width: 100% !important;
-        }
-        body:not(.material-workspace-layout) .btn-mode-desc {
-            display: none !important;
-        }
-        body:not(.material-workspace-layout) .material-status-header,
-        body:not(.material-workspace-layout) .material-nav-rail,
-        body:not(.material-workspace-layout) .material-fab-btn,
-        body:not(.material-workspace-layout) #material-search-card,
-        body:not(.material-workspace-layout) #material-shortcuts-banner {
-            display: none !important;
-        }
-
-        /* --- 2. MATERIAL VIEW (Dual-Surface Tablet Workspace & Nav Rail) --- */
+        body,
         body.material-workspace-layout {
             overflow: hidden !important;
         }
+        #start-screen,
         body.material-workspace-layout #start-screen {
             display: flex;
             flex-direction: row;
@@ -1567,10 +1539,13 @@
             inset: 0;
             z-index: 20;
         }
+        .home-top-bar,
+        .material-status-header,
         body.material-workspace-layout .home-top-bar,
         body.material-workspace-layout .material-status-header {
-            display: none !important; /* Top bar removed per user instructions */
+            display: none !important;
         }
+        .material-workspace-body,
         body.material-workspace-layout .material-workspace-body {
             display: flex !important;
             flex-direction: row !important;
@@ -1580,6 +1555,7 @@
         }
 
         /* Material Nav Rail */
+        .material-nav-rail,
         body.material-workspace-layout .material-nav-rail {
             display: flex !important;
             width: 76px !important;
@@ -2630,13 +2606,13 @@
             width: 36%;
             height: 36%;
             border-radius: 50%;
-            background: var(--md-sys-color-primary, #00FF66);
+            background: rgb(0, 30, 255);
             border: 3px solid #141414;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--md-sys-color-on-primary, #003913);
-            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5), 0 0 12px var(--glow-primary);
+            color: #ffffff;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5), 0 0 12px rgba(0, 30, 255, 0.55);
         }
         @keyframes spinVinyl {
             from { transform: rotate(0deg); }
@@ -3885,7 +3861,7 @@
         }
 
         .color-hex-tag {
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-family: var(--md-sys-font-family);
             font-size: 12px;
             font-weight: 700;
             padding: 4px 10px;
@@ -4043,7 +4019,7 @@
             border: 1px solid var(--md-sys-color-outline-variant);
             border-radius: 9999px !important; /* Material 3 Expressive Pill Shape */
             color: var(--md-sys-color-primary);
-            font-family: 'Fira Code', ui-monospace, monospace;
+            font-family: var(--md-sys-font-family);
             font-size: 11.5px;
             font-weight: 700;
             letter-spacing: 0.3px;
@@ -4365,27 +4341,36 @@
             opacity: 1;
             transform: scale(1) translateY(0) !important;
         }
-        #folder-mode-dialog-overlay {
+        #folder-mode-dialog-overlay,
+        #watermark-preview-dialog-overlay {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 100050 !important;
             display: none;
             align-items: center;
             justify-content: center;
         }
-        #folder-mode-dialog-overlay.open {
+        #folder-mode-dialog-overlay.open,
+        #watermark-preview-dialog-overlay.open {
             display: flex !important;
             opacity: 1 !important;
             visibility: visible !important;
             pointer-events: auto !important;
         }
-        #folder-mode-dialog-card {
+        #folder-mode-dialog-card,
+        #watermark-preview-dialog-card {
             position: relative !important;
             top: auto !important;
             left: auto !important;
+            right: auto !important;
+            bottom: auto !important;
             margin: auto !important;
             max-height: 90vh;
             overflow-y: auto;
             transform: scale(0.9) translateY(0);
         }
-        #folder-mode-dialog-overlay.open #folder-mode-dialog-card {
+        #folder-mode-dialog-overlay.open #folder-mode-dialog-card,
+        #watermark-preview-dialog-overlay.open #watermark-preview-dialog-card {
             opacity: 1 !important;
             transform: scale(1) translateY(0) !important;
         }
@@ -4638,6 +4623,67 @@
                 max-width: 92%;
                 padding: 8px 16px;
             }
+        }
+
+        /* Ensure Subtitles & Synchronized Song Lyrics Render Prominently in Audio / Music Mode */
+        .music-mode #custom-subtitle-render {
+            z-index: 28 !important;
+            bottom: 112px;
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            padding: 12px 26px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px var(--glow-primary);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        /* 2-Second Continuous Hold Button Details Popover (Matching Reference Screenshot) */
+        #am-hold-details-popover {
+            position: fixed;
+            z-index: 200000;
+            background: #FFFFFF;
+            color: #1E2430;
+            border-radius: 12px;
+            padding: 10px 16px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.10);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(4px) scale(0.97);
+            transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.18s cubic-bezier(0.2, 0, 0, 1), visibility 0.18s;
+            max-width: min(92vw, 560px);
+            font-family: var(--md-sys-font-family);
+            line-height: 1.35;
+        }
+        #am-hold-details-popover.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        #am-hold-details-popover .am-hold-tooltip-text {
+            font-weight: 700;
+            font-size: 13.5px;
+            color: #1E2430;
+            letter-spacing: 0.1px;
+            white-space: normal;
+        }
+        #am-hold-details-popover .am-hold-tooltip-kbd {
+            background: #F1F3F6;
+            color: #374151;
+            border: 1px solid #D5D9E0;
+            border-radius: 7px;
+            padding: 3px 9px;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: var(--md-sys-font-family);
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
         }
 
         #eye-care-overlay {
@@ -5822,7 +5868,7 @@
         })();
     </script>
 </head>
-<body>
+<body class="material-workspace-layout">
     <div class="ambient-mesh"></div>
     <div id="custom-bg-layer"></div>
 
@@ -5836,7 +5882,7 @@
         <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
             <div style="display:flex; align-items:center; gap:10px;">
                 <img src="./am-icon.png" alt="AM Player" style="width:28px; height:28px; border-radius:7px; object-fit:cover;" onerror="this.style.display='none'">
-                <span style="font-size:20px; font-weight:800; color:#F4FBF5; letter-spacing:-0.2px; font-family:'Plus Jakarta Sans', sans-serif;">Adarsh's Media Player</span>
+                <span style="font-size:20px; font-weight:800; color:#F4FBF5; letter-spacing:-0.2px; font-family:var(--md-sys-font-family);">Adarsh's Media Player</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
                 <span style="font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:12px; background:rgba(0,255,102,0.14); color:var(--md-sys-color-primary, #00FF66); border:1px solid rgba(0,255,102,0.3);">v2.1.3 Production Stable</span>
@@ -5858,30 +5904,9 @@
     </svg>
 
     <!-- ==========================================================================
-       START SCREEN
+       START SCREEN (MATERIAL VIEW ONLY)
        ========================================================================== -->
     <div id="start-screen">
-        <!-- Default Home Top Bar (visible only in Default View) -->
-        <div class="home-top-bar">
-            <div class="brand-badge">
-                <img src="./am-icon.png" class="brand-logo-icon" alt="AM Player" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" style="object-fit:cover;" />
-                <svg class="brand-logo-icon" viewBox="0 0 100 100" style="display:none;">
-                    <rect width="100" height="100" rx="28" fill="#1f2425"/>
-                    <path d="M38 27 C38 24.2 41.1 22.5 43.5 23.9 L75.5 46.9 C77.8 48.3 77.8 51.7 75.5 53.1 L43.5 76.1 C41.1 77.5 38 75.8 38 73 Z" fill="var(--md-sys-color-primary, #00FF66)" stroke="var(--md-sys-color-primary, #00FF66)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-                </svg>
-                <span>Adarsh's Media Player</span>
-            </div>
-            <div class="search-container">
-                <span class="material-symbols-rounded" style="color:var(--md-sys-color-secondary); font-size:20px;">search</span>
-                <input type="text" id="library-search-input" placeholder="Search library, files or streams...">
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <button class="icon-btn" id="open-settings-btn" title="Settings">
-                    <span class="material-symbols-rounded">settings</span>
-                </button>
-            </div>
-        </div>
-
         <div class="material-workspace-body" id="material-workspace-body">
             <!-- Material Navigation Rail -->
             <nav class="material-nav-rail" id="material-nav-rail" aria-label="Main Navigation Rail">
@@ -5933,7 +5958,7 @@
                 <div class="modes-top-section" id="modes-top-section">
                     <!-- Square Rounded Mode Cards -->
                     <div class="upload-options square-modes-group" id="upload-options-grid">
-                        <label for="audio-upload" class="big-upload-btn square-mode-card btn-music" title="Play Audio">
+                        <label for="audio-upload" class="big-upload-btn square-mode-card btn-music" id="card-audio-upload" title="Play Audio">
                             <div class="square-mode-icon-wrap">
                                 <span class="material-symbols-rounded">music_note</span>
                             </div>
@@ -5942,7 +5967,7 @@
                         </label>
                         <input type="file" id="audio-upload" accept=".mp3,.m4a,.flac,.aac,.wav,.ogg,.alac,.aiff,.opus,.wma,audio/mp3,audio/mpeg,audio/mp4,audio/aac,audio/flac,audio/wav,audio/ogg,audio/x-m4a">
 
-                        <label for="video-upload" class="big-upload-btn square-mode-card btn-video" title="Lecture Mode">
+                        <label for="video-upload" class="big-upload-btn square-mode-card btn-video" id="card-video-upload" title="Lecture Mode">
                             <div class="square-mode-icon-wrap">
                                 <span class="material-symbols-rounded">school</span>
                             </div>
@@ -5951,7 +5976,7 @@
                         </label>
                         <input type="file" id="video-upload" accept="video/mp4, video/x-matroska, video/webm, video/hevc, video/*">
 
-                        <label for="theater-upload" class="big-upload-btn square-mode-card btn-theater" title="Cinema Mode">
+                        <label for="theater-upload" class="big-upload-btn square-mode-card btn-theater" id="card-theater-upload" title="Cinema Mode">
                             <div class="square-mode-icon-wrap">
                                 <span class="material-symbols-rounded">movie</span>
                             </div>
@@ -6194,17 +6219,6 @@
                     <md-switch id="blur-mode-toggle" icons show-only-selected-icon aria-label="Ultra Blurry Frosted Glass"></md-switch>
                 </div>
 
-                <div class="settings-row" id="setting-row-workspace-layout">
-                    <div class="settings-label">
-                        <span>Workspace Layout View</span>
-                        <span>Switch between Default View and Material View (Dual-Surface tablet workspace)</span>
-                    </div>
-                    <div class="segmented-button-group" id="workspace-layout-segmented">
-                        <button class="segmented-btn active" data-layout="default">📱 Default View</button>
-                        <button class="segmented-btn" data-layout="material">✨ Material View</button>
-                    </div>
-                </div>
-
                 <div class="settings-row" id="setting-row-mode">
                     <div class="settings-label">
                         <span>Appearance Mode</span>
@@ -6282,12 +6296,12 @@
                     </div>
                 </div>
 
-                <div class="settings-row" id="setting-row-dynamic-color">
+                <div class="settings-row" id="setting-row-dynamic-color" style="display:none;">
                     <div class="settings-label">
                         <span>Dynamic Color Theme</span>
                         <span>Material You extraction from media cover art</span>
                     </div>
-                    <md-switch id="dynamic-color-toggle" selected icons show-only-selected-icon aria-label="Dynamic Color Theme"></md-switch>
+                    <md-switch id="dynamic-color-toggle" icons show-only-selected-icon aria-label="Dynamic Color Theme"></md-switch>
                 </div>
 
                 <div class="settings-row" id="setting-row-anim">
@@ -6308,9 +6322,12 @@
                         <span>Select interface font</span>
                     </div>
                     <select class="m3-select" id="font-select">
-                        <option value="'Roboto Flex', sans-serif">Roboto Flex</option>
+                        <option value="'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', 'Nunito', cursive, sans-serif" selected>Comic Sans Flex (100% Rounded Default)</option>
+                        <option value="'Fredoka', 'Comic Neue', cursive, sans-serif">Fredoka Rounded</option>
+                        <option value="'Nunito', 'Comic Neue', sans-serif">Nunito Rounded</option>
+                        <option value="'Comic Neue', 'Comic Sans MS', cursive">Comic Sans MS (Comic Neue)</option>
                         <option value="'Kalam', cursive">Kalam</option>
-                        <option value="'Comic Neue', cursive">Comic Sans MS (Comic Neue)</option>
+                        <option value="'Roboto Flex', sans-serif">Roboto Flex</option>
                         <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
                         <option value="'Outfit', sans-serif">Outfit</option>
                         <option value="'Inter', sans-serif">Inter</option>
@@ -6318,7 +6335,6 @@
                         <option value="'Montserrat', sans-serif">Montserrat</option>
                         <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
                         <option value="'Syne', sans-serif">Syne</option>
-                        <option value="'Fredoka', cursive">Fredoka</option>
                         <option value="'Playfair Display', serif">Playfair Display</option>
                         <option value="'Cinzel', serif">Cinzel</option>
                         <option value="'Fira Code', monospace">Fira Code</option>
@@ -6369,7 +6385,7 @@
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <input type="text" id="lib-custom-cache-path-input" placeholder="Enter path e.g. D:\AMPlayer_Cache or C:\MediaCache..." style="flex:1; height:36px; padding:0 12px; border-radius:10px; background:var(--md-sys-color-surface-container-low); border:1px solid var(--md-sys-color-outline-variant); color:var(--md-sys-color-on-surface); font-family:'Fira Code', monospace; font-size:11.5px;">
+                        <input type="text" id="lib-custom-cache-path-input" placeholder="Enter path e.g. D:\AMPlayer_Cache or C:\MediaCache..." style="flex:1; height:36px; padding:0 12px; border-radius:10px; background:var(--md-sys-color-surface-container-low); border:1px solid var(--md-sys-color-outline-variant); color:var(--md-sys-color-on-surface); font-family:var(--md-sys-font-family); font-size:11.5px;">
                         <button class="icon-btn" id="lib-save-custom-cache-path-btn" style="width:auto; padding:0 14px; height:36px; border-radius:18px; background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); font-weight:700; font-size:12px; border:none; cursor:pointer;" title="Apply Custom Path">
                             <span>Set Path</span>
                         </button>
@@ -6730,7 +6746,9 @@
                         <span>Subtitle typography</span>
                     </div>
                     <select class="m3-select" id="sub-font-select">
-                        <option value="'Comic Neue', 'Comic Sans MS', 'Kalam', cursive" selected>Comic Sans (Comic Neue) & Kalam</option>
+                        <option value="'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', 'Kalam', cursive, sans-serif" selected>Comic Sans Flex (100% Rounded Default)</option>
+                        <option value="'Comic Neue', 'Comic Sans MS', 'Kalam', cursive">Comic Sans (Comic Neue) & Kalam</option>
+                        <option value="'Fredoka', 'Comic Neue', cursive, sans-serif">Fredoka Rounded</option>
                         <option value="'Roboto Flex', sans-serif">Roboto Flex</option>
                         <option value="'Inter', sans-serif">Inter</option>
                         <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
@@ -6807,6 +6825,23 @@
 
             <!-- 7. 🛠️ GENERAL SYSTEM TAB -->
             <div class="settings-tab-content" id="tab-general">
+                <!-- Autostart & System Tray Background Persistence Controls -->
+                <div class="settings-row" id="setting-row-autostart">
+                    <div class="settings-label">
+                        <span>Launch at System Startup (Autostart)</span>
+                        <span>Automatically start AM Player when you turn on and log into your computer</span>
+                    </div>
+                    <md-switch id="autostart-toggle" selected aria-label="Launch at System Startup"></md-switch>
+                </div>
+
+                <div class="settings-row" id="setting-row-close-to-tray">
+                    <div class="settings-label">
+                        <span>Minimize to System Tray on Close</span>
+                        <span>Keep AM Player active in the system tray icon when closing the window</span>
+                    </div>
+                    <md-switch id="close-to-tray-toggle" selected aria-label="Minimize to System Tray on Close"></md-switch>
+                </div>
+
                 <!-- Custom Storage & Cache Location -->
                 <div class="settings-row" id="setting-row-storage-location" style="background:var(--md-sys-color-surface-container); border:1px solid var(--md-sys-color-outline-variant); border-radius:var(--md-sys-shape-corner-medium); padding:14px; flex-direction:column; align-items:stretch; gap:10px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
@@ -6823,7 +6858,7 @@
                         </div>
                     </div>
 
-                    <div id="cache-path-box" style="display:flex; align-items:center; background:var(--md-sys-color-surface-container-low); border:1px solid var(--md-sys-color-outline-variant); border-radius:8px; padding:8px 12px; gap:8px; font-family:'Fira Code', monospace; font-size:11px; color:var(--md-sys-color-on-surface); word-break:break-all;">
+                    <div id="cache-path-box" style="display:flex; align-items:center; background:var(--md-sys-color-surface-container-low); border:1px solid var(--md-sys-color-outline-variant); border-radius:8px; padding:8px 12px; gap:8px; font-family:var(--md-sys-font-family); font-size:11px; color:var(--md-sys-color-on-surface); word-break:break-all;">
                         <span class="material-symbols-rounded" style="font-size:16px; opacity:0.6; flex-shrink:0;">folder</span>
                         <span id="cache-path-display" style="flex:1; user-select:text;">Loading storage path...</span>
                         <button class="icon-btn" id="open-cache-folder-btn" style="width:28px; height:28px; flex-shrink:0;" title="Open in Windows Explorer">
@@ -6834,7 +6869,7 @@
                     <div style="display:flex; flex-direction:column; gap:6px; margin-top:2px;">
                         <span style="font-size:11.5px; font-weight:700; color:var(--md-sys-color-on-surface);">Custom Path Selector / डायरेक्टरी सेलेक्टर इनपुट:</span>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <input type="text" id="custom-cache-path-input" placeholder="Enter path e.g. D:\AMPlayer_Cache or C:\Media..." style="flex:1; height:36px; padding:0 12px; border-radius:10px; background:var(--md-sys-color-surface-container-low); border:1px solid var(--md-sys-color-outline-variant); color:var(--md-sys-color-on-surface); font-family:'Fira Code', monospace; font-size:11.5px;">
+                            <input type="text" id="custom-cache-path-input" placeholder="Enter path e.g. D:\AMPlayer_Cache or C:\Media..." style="flex:1; height:36px; padding:0 12px; border-radius:10px; background:var(--md-sys-color-surface-container-low); border:1px solid var(--md-sys-color-outline-variant); color:var(--md-sys-color-on-surface); font-family:var(--md-sys-font-family); font-size:11.5px;">
                             <button class="icon-btn" id="save-custom-cache-path-btn" style="width:auto; padding:0 14px; height:36px; border-radius:18px; background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); font-weight:700; font-size:12px; border:none; cursor:pointer;" title="Apply Custom Path">
                                 <span>Set Path</span>
                             </button>
@@ -7170,22 +7205,48 @@
                     </label>
                     <input type="file" id="pdf-file-upload" accept=".pdf,application/pdf" style="display:none;">
 
+                    <!-- Page Navigation -->
+                    <button class="pdf-tool-btn" id="pdf-prev-page-btn" title="Previous Page"><span class="material-symbols-rounded" style="font-size:16px;">chevron_left</span></button>
+                    <span class="pdf-tool-btn" style="padding:0 6px; gap:3px; cursor:default;">
+                        <input type="number" id="pdf-page-input" min="1" value="1" style="width:34px; background:transparent; border:none; color:inherit; font:inherit; font-weight:700; text-align:center; outline:none;" title="Jump to Page">
+                        <span style="opacity:0.65;">/</span>
+                        <span id="pdf-total-pages-span">1</span>
+                    </span>
+                    <button class="pdf-tool-btn" id="pdf-next-page-btn" title="Next Page"><span class="material-symbols-rounded" style="font-size:16px;">chevron_right</span></button>
+
                     <!-- Zoom Controls -->
                     <button class="pdf-tool-btn" id="pdf-zoom-out-btn" title="Zoom Out"><span class="material-symbols-rounded" style="font-size:16px;">zoom_out</span></button>
                     <span class="pdf-tool-btn" id="pdf-zoom-level-text" style="cursor:default; min-width:38px; font-weight:700;" title="Current Zoom">100%</span>
                     <button class="pdf-tool-btn" id="pdf-zoom-in-btn" title="Zoom In"><span class="material-symbols-rounded" style="font-size:16px;">zoom_in</span></button>
-                    <button class="pdf-tool-btn" id="pdf-zoom-auto-fit-btn" title="Fit Screen"><span class="material-symbols-rounded" style="font-size:16px;">fit_screen</span></button>
+                    <button class="pdf-tool-btn" id="pdf-zoom-auto-fit-btn" title="Adjust Width: Match PDF Width directly to Screen Width (Ctrl+9)"><span class="material-symbols-rounded" style="font-size:16px;">fit_screen</span></button>
 
-                    <!-- Theme Toggler (Dark/Light/Sepia) -->
+                    <!-- Rotate, Theme, Search, Thumbnails, Pin, Download, Fullscreen -->
+                    <button class="pdf-tool-btn" id="pdf-rotate-btn" title="Rotate PDF 90°"><span class="material-symbols-rounded" style="font-size:16px;">rotate_right</span></button>
                     <button class="pdf-tool-btn" id="pdf-theme-btn" title="Theme"><span class="material-symbols-rounded" style="font-size:16px;">palette</span></button>
+                    <button class="pdf-tool-btn" id="pdf-search-toggle-btn" title="Search in PDF"><span class="material-symbols-rounded" style="font-size:16px;">search</span></button>
+                    <button class="pdf-tool-btn" id="pdf-thumbnails-toggle-btn" title="Toggle Page Thumbnails"><span class="material-symbols-rounded" style="font-size:16px;">grid_view</span></button>
+                    <button class="pdf-tool-btn" id="pdf-pin-note-btn" title="Pin Slide to Lecture Notes"><span class="material-symbols-rounded" style="font-size:16px;">bookmark_add</span></button>
+                    <button class="pdf-tool-btn" id="pdf-download-btn" title="Download PDF"><span class="material-symbols-rounded" style="font-size:16px;">download</span></button>
+                    <button class="pdf-tool-btn" id="pdf-fullscreen-btn" title="Toggle Fullscreen PDF"><span class="material-symbols-rounded" id="pdf-fullscreen-icon" style="font-size:16px;">fullscreen</span></button>
 
                     <!-- Minimize Panel Button -->
                     <button class="pdf-tool-btn" id="pdf-toggle-hide-btn" title="Close"><span class="material-symbols-rounded" style="font-size:16px;">close</span></button>
                 </div>
             </div>
 
-            <!-- Main PDF Body Layout (Continuous Scroll Viewport) -->
+            <!-- In-PDF Search Bar -->
+            <div class="pdf-search-bar" id="pdf-search-bar">
+                <span class="material-symbols-rounded" style="font-size:16px; opacity:0.7;">search</span>
+                <input type="text" id="pdf-search-input" placeholder="Search text in PDF..." autocomplete="off">
+                <span id="pdf-search-count" style="font-size:11px; opacity:0.75; white-space:nowrap;">0 / 0</span>
+                <button class="pdf-tool-btn" id="pdf-search-prev-btn" title="Previous Match"><span class="material-symbols-rounded" style="font-size:15px;">keyboard_arrow_up</span></button>
+                <button class="pdf-tool-btn" id="pdf-search-next-btn" title="Next Match"><span class="material-symbols-rounded" style="font-size:15px;">keyboard_arrow_down</span></button>
+                <button class="pdf-tool-btn" id="pdf-search-close-btn" title="Close Search"><span class="material-symbols-rounded" style="font-size:15px;">close</span></button>
+            </div>
+
+            <!-- Main PDF Body Layout (Continuous Scroll Viewport + Thumbnails Drawer) -->
             <div class="pdf-body-layout">
+                <div class="pdf-thumbnails-drawer" id="pdf-thumbnails-drawer"></div>
 
                 <div id="pdf-scroll-viewport" class="pdf-theme-normal">
                     <div class="pdf-empty-placeholder" id="pdf-empty-placeholder">
@@ -7259,8 +7320,6 @@
                 <source src="am-loading-video.webm" type="video/webm">
             </video>
         </div>
-
-        <div id="toast">Message</div>
 
         <div id="resume-snackbar">
             <span>Playback paused when tab switched</span>
@@ -7376,31 +7435,6 @@
                         <span>Delete Permanently</span>
                     </button>
                 </div>
-            </div>
-        </div>
-
-        <!-- Material 3 Video Deleted Success Confirmation Modal -->
-        <div id="video-deleted-backdrop" class="playback-completion-backdrop"></div>
-        <div id="video-deleted-dialog" class="m3-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="deleted-modal-title">
-            <div class="m3-modal-icon-badge success">
-                <span class="material-symbols-rounded">check_circle</span>
-            </div>
-            <div class="m3-modal-title" id="deleted-modal-title">वीडियो डिलीट हो चुकी है!</div>
-            <div class="m3-modal-subtitle">Video Successfully Deleted</div>
-            <div class="m3-modal-card">
-                <span class="material-symbols-rounded" style="color:#10B981; font-size:22px; flex-shrink:0;">movie</span>
-                <span class="m3-modal-filename" id="deleted-dialog-filename">Video File</span>
-            </div>
-            <div class="m3-modal-desc">यह वीडियो आपके सिस्टम और लाइब्रेरी रिकॉर्ड्स से सफलतापूर्वक हटा दी गई है।</div>
-            <div class="m3-modal-actions">
-                <button type="button" class="hud-action-btn primary" id="deleted-dialog-next-btn" style="display:none;">
-                    <span class="material-symbols-rounded" style="font-size:18px;">skip_next</span>
-                    <span>अगला वीडियो चलाएं (Play Next)</span>
-                </button>
-                <button type="button" class="hud-action-btn" id="deleted-dialog-ok-btn">
-                    <span class="material-symbols-rounded" style="font-size:18px;">check</span>
-                    <span>ठीक है / लाइब्रेरी पर जाएं (OK)</span>
-                </button>
             </div>
         </div>
 
@@ -7540,14 +7574,21 @@
                 </div>
             </div>
             
-            <label for="sub-upload" class="menu-item" id="menu-upload-sub">
+            <label for="sub-upload" class="menu-item" id="menu-upload-sub" title="Load Subtitles or Song Lyrics (.SRT, .VTT, .LRC, .ASS, .SUB, .TXT, All)">
                 <div class="menu-item-left">
                     <span class="material-symbols-rounded">subtitles</span>
-                    <span>Load Subtitles</span>
+                    <span>Load Subtitles / Lyrics</span>
                 </div>
                 <span class="tool-status-badge" id="sub-file-status"></span>
             </label>
-            <input type="file" id="sub-upload" accept=".srt,.vtt,.ass,.ssa">
+            <input type="file" id="sub-upload" accept=".srt,.vtt,.ass,.ssa,.lrc,.sub,.sbv,.smi,.sami,.ttml,.dfxp,.xml,.txt,.json">
+
+            <div class="menu-item" id="menu-delete-current-video" title="Delete Current Video & Return to Home Screen">
+                <div class="menu-item-left">
+                    <span class="material-symbols-rounded" style="color:#ff6b6b;">delete_forever</span>
+                    <span style="color:#ff6b6b;">Delete Current Media</span>
+                </div>
+            </div>
             
             <div class="menu-item" id="sync-btn">
                 <div class="menu-item-left">
@@ -7649,99 +7690,6 @@
             </div>
         </div>
 
-        <!-- Material 3 Folder Default Mode Selection Dialog (28dp Corner Radius) -->
-        <div class="m3-select-dialog-overlay" id="folder-mode-dialog-overlay" style="display: none;">
-            <div class="m3-select-dialog-backdrop" id="folder-mode-dialog-backdrop"></div>
-            <div class="m3-select-dialog-card" id="folder-mode-dialog-card" style="width: 440px; max-width: calc(100vw - 32px); border-radius: 28px !important; padding: 24px; gap: 16px;">
-                <div class="m3-dialog-header" style="padding: 0; border: none; margin-bottom: 2px;">
-                    <div class="m3-dialog-icon-badge" style="background: var(--md-sys-color-primary-container);">
-                        <span class="material-symbols-rounded">folder</span>
-                    </div>
-                    <div class="m3-dialog-title-box">
-                        <h4 class="m3-dialog-title" id="folder-mode-dialog-title">Folder Mode</h4>
-                        <p class="m3-dialog-subtitle" id="folder-mode-dialog-sub">Choose default playback mode for this folder</p>
-                    </div>
-                    <button class="m3-dialog-close-btn" id="folder-mode-dialog-close" title="Close">
-                        <span class="material-symbols-rounded" style="font-size: 18px;">close</span>
-                    </button>
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
-                    <!-- Cinema Ultra 4K Option -->
-                    <div class="folder-mode-option selected" data-mode="theater" id="folder-opt-theater">
-                        <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(239, 68, 68, 0.15); color: #ef4444; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <span class="material-symbols-rounded" style="font-size: 22px;">movie</span>
-                        </div>
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="font-weight: 700; font-size: 14px; color: var(--md-sys-color-on-surface);">Cinema</div>
-                            <div class="folder-mode-opt-desc" style="font-size: 11.5px; color: var(--md-sys-color-secondary);">Theater cinema mode with ambilight</div>
-                        </div>
-                        <span class="material-symbols-rounded folder-mode-radio" style="color: var(--md-sys-color-primary); font-size: 22px;">radio_button_checked</span>
-                    </div>
-
-                    <!-- Lecture Pro Option -->
-                    <div class="folder-mode-option" data-mode="lecture" id="folder-opt-lecture">
-                        <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(59, 130, 246, 0.15); color: #3b82f6; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <span class="material-symbols-rounded" style="font-size: 22px;">school</span>
-                        </div>
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="font-weight: 700; font-size: 14px; color: var(--md-sys-color-on-surface);">Lecture</div>
-                            <div class="folder-mode-opt-desc" style="font-size: 11.5px; color: var(--md-sys-color-secondary);">Lecture mode with notes and PDF viewer</div>
-                        </div>
-                        <span class="material-symbols-rounded folder-mode-radio" style="color: var(--md-sys-color-outline); font-size: 22px;">radio_button_unchecked</span>
-                    </div>
-
-                    <!-- Studio Hi-Fi Option -->
-                    <div class="folder-mode-option" data-mode="music" id="folder-opt-music">
-                        <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(34, 197, 94, 0.15); color: #22c55e; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <span class="material-symbols-rounded" style="font-size: 22px;">music_note</span>
-                        </div>
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="font-weight: 700; font-size: 14px; color: var(--md-sys-color-on-surface);">Audio</div>
-                            <div class="folder-mode-opt-desc" style="font-size: 11.5px; color: var(--md-sys-color-secondary);">Audio playback with music visualizer</div>
-                        </div>
-                        <span class="material-symbols-rounded folder-mode-radio" style="color: var(--md-sys-color-outline); font-size: 22px;">radio_button_unchecked</span>
-                    </div>
-                </div>
-
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
-                    <button class="m3-dialog-action-btn" id="folder-mode-cancel-btn" style="background: transparent; color: var(--md-sys-color-on-surface-variant); border: 1px solid var(--md-sys-color-outline-variant);">Cancel</button>
-                    <button class="m3-dialog-action-btn" id="folder-mode-confirm-btn" style="background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);">Apply</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Material 3 Watermark Live Preview Modal Dialog (28dp Corner Radius) -->
-        <div class="m3-select-dialog-overlay" id="watermark-preview-dialog-overlay">
-            <div class="m3-select-dialog-backdrop" id="watermark-preview-dialog-backdrop"></div>
-            <div class="m3-select-dialog-card" id="watermark-preview-dialog-card" style="width: 460px; max-width: calc(100vw - 32px); border-radius: 28px !important; padding: 22px; gap: 14px;">
-                <div class="m3-dialog-header" style="padding: 0; border: none; margin-bottom: 2px;">
-                    <div class="m3-dialog-icon-badge" style="background: var(--md-sys-color-primary-container);">
-                        <span class="material-symbols-rounded">branding_watermark</span>
-                    </div>
-                    <div class="m3-dialog-title-box">
-                        <h4 class="m3-dialog-title">Watermark Live Preview</h4>
-                        <p class="m3-dialog-subtitle" id="watermark-preview-dialog-sub">Real-time canvas render with selected corner & border</p>
-                    </div>
-                    <button class="m3-dialog-close-btn" id="watermark-preview-dialog-close" title="Close">
-                        <span class="material-symbols-rounded" style="font-size: 18px;">close</span>
-                    </button>
-                </div>
-
-                <div style="width: 100%; border-radius: 16px; overflow: hidden; background: #000; border: 1px solid var(--md-sys-color-outline-variant); box-shadow: inset 0 0 20px rgba(0,0,0,0.8); position: relative; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center;">
-                    <canvas id="watermark-live-preview-canvas" style="width: 100%; height: 100%; object-fit: contain;"></canvas>
-                </div>
-
-                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--md-sys-color-secondary); padding: 0 4px;">
-                    <span id="watermark-preview-info-text">Position: Bottom Right • Border: Accent Theme</span>
-                    <button class="shortcut-action-btn" id="watermark-preview-refresh-btn" style="padding: 4px 12px; font-size: 11.5px;">
-                        <span class="material-symbols-rounded" style="font-size: 14px;">refresh</span>
-                        <span>Refresh</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
         <!-- Clean Floating Recording Indicator Pill -->
         <div class="recording-pill-indicator" id="recording-pill-indicator">
             <span class="material-symbols-rounded" style="font-size: 18px; color: #ffffff;">fiber_manual_record</span>
@@ -7812,10 +7760,140 @@
                     </button>
                     <button class="icon-btn" id="pip-btn" title="Picture in Picture"><span class="material-symbols-rounded">picture_in_picture_alt</span></button>
                     <button class="icon-btn" id="speed-btn" title="Playback Speed"><span class="material-symbols-rounded">speed</span><span id="speed-text" style="font-size:10px; position:absolute; bottom:4px;">1x</span></button>
+                    <button class="icon-btn" id="fullscreen-btn" title="Fullscreen (F)"><span class="material-symbols-rounded">fullscreen</span></button>
                     <button class="icon-btn" id="more-toggle-btn" title="More Options"><span class="material-symbols-rounded">more_vert</span></button>
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- ==========================================================================
+         GLOBAL TOP-LEVEL OVERLAYS & MODALS (VISIBLE ON HOME SCREEN, SETTINGS & PLAYER)
+         ========================================================================== -->
+    <div id="toast">Message</div>
+
+    <!-- Material 3 Video Deleted Success Confirmation Modal -->
+    <div id="video-deleted-backdrop" class="playback-completion-backdrop"></div>
+    <div id="video-deleted-dialog" class="m3-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="deleted-modal-title">
+        <div class="m3-modal-icon-badge success">
+            <span class="material-symbols-rounded">check_circle</span>
+        </div>
+        <div class="m3-modal-title" id="deleted-modal-title">वीडियो डिलीट हो चुकी है!</div>
+        <div class="m3-modal-subtitle">Video Successfully Deleted</div>
+        <div class="m3-modal-card">
+            <span class="material-symbols-rounded" style="color:#10B981; font-size:22px; flex-shrink:0;">movie</span>
+            <span class="m3-modal-filename" id="deleted-dialog-filename">Video File</span>
+        </div>
+        <div class="m3-modal-desc">यह वीडियो आपके सिस्टम और लाइब्रेरी रिकॉर्ड्स से सफलतापूर्वक हटा दी गई है।</div>
+        <div class="m3-modal-actions">
+            <button type="button" class="hud-action-btn primary" id="deleted-dialog-next-btn" style="display:none;">
+                <span class="material-symbols-rounded" style="font-size:18px;">skip_next</span>
+                <span>अगला वीडियो चलाएं (Play Next)</span>
+            </button>
+            <button type="button" class="hud-action-btn" id="deleted-dialog-ok-btn">
+                <span class="material-symbols-rounded" style="font-size:18px;">check</span>
+                <span>ठीक है / लाइब्रेरी पर जाएं (OK)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Material 3 Folder Default Mode Selection Dialog (28dp Corner Radius) -->
+    <div class="m3-select-dialog-overlay" id="folder-mode-dialog-overlay" style="display: none;">
+        <div class="m3-select-dialog-backdrop" id="folder-mode-dialog-backdrop"></div>
+        <div class="m3-select-dialog-card" id="folder-mode-dialog-card" style="width: 440px; max-width: calc(100vw - 32px); border-radius: 28px !important; padding: 24px; gap: 16px;">
+            <div class="m3-dialog-header" style="padding: 0; border: none; margin-bottom: 2px;">
+                <div class="m3-dialog-icon-badge" style="background: var(--md-sys-color-primary-container);">
+                    <span class="material-symbols-rounded">folder</span>
+                </div>
+                <div class="m3-dialog-title-box">
+                    <h4 class="m3-dialog-title" id="folder-mode-dialog-title">Folder Mode</h4>
+                    <p class="m3-dialog-subtitle" id="folder-mode-dialog-sub">Choose default playback mode for this folder</p>
+                </div>
+                <button class="m3-dialog-close-btn" id="folder-mode-dialog-close" title="Close">
+                    <span class="material-symbols-rounded" style="font-size: 18px;">close</span>
+                </button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
+                <!-- Cinema Ultra 4K Option -->
+                <div class="folder-mode-option selected" data-mode="theater" id="folder-opt-theater">
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(239, 68, 68, 0.15); color: #ef4444; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="material-symbols-rounded" style="font-size: 22px;">movie</span>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-weight: 700; font-size: 14px; color: var(--md-sys-color-on-surface);">Cinema</div>
+                        <div class="folder-mode-opt-desc" style="font-size: 11.5px; color: var(--md-sys-color-secondary);">Theater cinema mode with ambilight</div>
+                    </div>
+                    <span class="material-symbols-rounded folder-mode-radio" style="color: var(--md-sys-color-primary); font-size: 22px;">radio_button_checked</span>
+                </div>
+
+                <!-- Lecture Pro Option -->
+                <div class="folder-mode-option" data-mode="lecture" id="folder-opt-lecture">
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(59, 130, 246, 0.15); color: #3b82f6; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="material-symbols-rounded" style="font-size: 22px;">school</span>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-weight: 700; font-size: 14px; color: var(--md-sys-color-on-surface);">Lecture</div>
+                        <div class="folder-mode-opt-desc" style="font-size: 11.5px; color: var(--md-sys-color-secondary);">Lecture mode with notes and PDF viewer</div>
+                    </div>
+                    <span class="material-symbols-rounded folder-mode-radio" style="color: var(--md-sys-color-outline); font-size: 22px;">radio_button_unchecked</span>
+                </div>
+
+                <!-- Studio Hi-Fi Option -->
+                <div class="folder-mode-option" data-mode="music" id="folder-opt-music">
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(34, 197, 94, 0.15); color: #22c55e; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="material-symbols-rounded" style="font-size: 22px;">music_note</span>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-weight: 700; font-size: 14px; color: var(--md-sys-color-on-surface);">Audio</div>
+                        <div class="folder-mode-opt-desc" style="font-size: 11.5px; color: var(--md-sys-color-secondary);">Audio playback with music visualizer</div>
+                    </div>
+                    <span class="material-symbols-rounded folder-mode-radio" style="color: var(--md-sys-color-outline); font-size: 22px;">radio_button_unchecked</span>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
+                <button class="m3-dialog-action-btn" id="folder-mode-cancel-btn" style="background: transparent; color: var(--md-sys-color-on-surface-variant); border: 1px solid var(--md-sys-color-outline-variant);">Cancel</button>
+                <button class="m3-dialog-action-btn" id="folder-mode-confirm-btn" style="background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Material 3 Watermark Live Preview Modal Dialog (28dp Corner Radius) -->
+    <div class="m3-select-dialog-overlay" id="watermark-preview-dialog-overlay" style="display: none;">
+        <div class="m3-select-dialog-backdrop" id="watermark-preview-dialog-backdrop"></div>
+        <div class="m3-select-dialog-card" id="watermark-preview-dialog-card" style="width: 460px; max-width: calc(100vw - 32px); border-radius: 28px !important; padding: 22px; gap: 14px;">
+            <div class="m3-dialog-header" style="padding: 0; border: none; margin-bottom: 2px;">
+                <div class="m3-dialog-icon-badge" style="background: var(--md-sys-color-primary-container);">
+                    <span class="material-symbols-rounded">branding_watermark</span>
+                </div>
+                <div class="m3-dialog-title-box">
+                    <h4 class="m3-dialog-title">Watermark Live Preview</h4>
+                    <p class="m3-dialog-subtitle" id="watermark-preview-dialog-sub">Real-time canvas render with selected corner & border</p>
+                </div>
+                <button class="m3-dialog-close-btn" id="watermark-preview-dialog-close" title="Close">
+                    <span class="material-symbols-rounded" style="font-size: 18px;">close</span>
+                </button>
+            </div>
+
+            <div style="width: 100%; border-radius: 16px; overflow: hidden; background: #000; border: 1px solid var(--md-sys-color-outline-variant); box-shadow: inset 0 0 20px rgba(0,0,0,0.8); position: relative; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center;">
+                <canvas id="watermark-live-preview-canvas" style="width: 100%; height: 100%; object-fit: contain;"></canvas>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--md-sys-color-secondary); padding: 0 4px;">
+                <span id="watermark-preview-info-text">Position: Bottom Right • Border: Accent Theme</span>
+                <button class="shortcut-action-btn" id="watermark-preview-refresh-btn" style="padding: 4px 12px; font-size: 11.5px;">
+                    <span class="material-symbols-rounded" style="font-size: 14px;">refresh</span>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2-Second Continuous Hold Button Details Popover -->
+    <div id="am-hold-details-popover" role="tooltip" aria-hidden="true">
+        <span class="am-hold-tooltip-text" id="am-hold-tooltip-text"></span>
+        <kbd class="am-hold-tooltip-kbd" id="am-hold-tooltip-kbd" style="display:none;"></kbd>
     </div>
 
     <!-- ==========================================================================
@@ -8012,6 +8090,13 @@
         });
 
         // Master Settings State with Uniform Key Consistency
+        const DEFAULT_ROUNDED_FONT = "'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', 'Nunito', cursive, sans-serif";
+        const DEFAULT_SUB_FONT = "'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', 'Kalam', cursive, sans-serif";
+        if (localStorage.getItem('np_font') === "'Roboto Flex', sans-serif" && !localStorage.getItem('np_font_migrated_v2')) {
+            localStorage.setItem('np_font', DEFAULT_ROUNDED_FONT);
+            localStorage.setItem('np_font_migrated_v2', 'true');
+        }
+
         const AppState = {
             theme: localStorage.getItem('np_theme') || 'neongreen',
             mode: localStorage.getItem('np_mode') || 'dark',
@@ -8021,9 +8106,9 @@
             customColor: localStorage.getItem('np_customColor') || '#00FF66',
             secondaryColor: localStorage.getItem('np_secondaryColor') || '#00E5FF',
             tertiaryColor: localStorage.getItem('np_tertiaryColor') || '#FF2A85',
-            font: localStorage.getItem('np_font') || "'Roboto Flex', sans-serif",
+            font: localStorage.getItem('np_font') || DEFAULT_ROUNDED_FONT,
             anim: localStorage.getItem('np_anim') || 'swirly',
-            dynamicColor: localStorage.getItem('np_dynamicColor') !== 'false',
+            dynamicColor: false,
             visualizer: localStorage.getItem('np_visualizer') !== 'false',
             visColorMode: localStorage.getItem('np_visColorMode') || 'rainbow',
             visCustomColor: localStorage.getItem('np_visCustomColor') || '#00FF66',
@@ -8032,7 +8117,7 @@
             subTransparent: localStorage.getItem('np_subTransparent') === 'true',
             subBgOpacity: parseFloat(localStorage.getItem('np_subBgOpacity') !== null ? localStorage.getItem('np_subBgOpacity') : '0.90'),
             subSize: localStorage.getItem('np_subSize') || '22px',
-            subFont: localStorage.getItem('np_subFont') || "'Comic Neue', 'Comic Sans MS', 'Kalam', cursive",
+            subFont: localStorage.getItem('np_subFont') || DEFAULT_SUB_FONT,
             subBold: localStorage.getItem('np_subBold') !== 'false',
             subLang: localStorage.getItem('np_subLang') || 'en',
             subEncoding: localStorage.getItem('np_subEncoding') || 'UTF-8',
@@ -8069,7 +8154,9 @@
             viewMode: localStorage.getItem('np_viewMode') || 'grid',
             captureWatermark: localStorage.getItem('np_captureWatermark') !== 'false',
             watermarkPos: localStorage.getItem('np_watermarkPos') || 'bottom-right',
-            watermarkBorder: localStorage.getItem('np_watermarkBorder') || 'accent'
+            watermarkBorder: localStorage.getItem('np_watermarkBorder') || 'accent',
+            autoStart: localStorage.getItem('np_autoStart') !== 'false',
+            closeToTray: localStorage.getItem('np_closeToTray') !== 'false'
         };
 
         // Core Global State Variables
@@ -8079,6 +8166,14 @@
         function triggerHaptic(duration = 15) {
             if ('vibrate' in navigator) {
                 try { navigator.vibrate(duration); } catch(e){}
+            }
+        }
+
+        function setToggleState(id, val) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.selected = !!val;
+                el.checked = !!val;
             }
         }
 
@@ -8189,14 +8284,6 @@
                 }
             }
 
-            const setToggleState = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.selected = !!val;
-                    el.checked = !!val;
-                }
-            };
-
             // Sync Tab 1: Appearance Controls
             document.querySelectorAll('#theme-segmented .segmented-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.theme === AppState.theme));
             document.querySelectorAll('#mode-segmented .segmented-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === AppState.mode));
@@ -8206,6 +8293,8 @@
             setToggleState('high-contrast-toggle', AppState.highContrast);
             setToggleState('blur-mode-toggle', AppState.blurMode);
             setToggleState('dynamic-color-toggle', AppState.dynamicColor);
+            setToggleState('autostart-toggle', AppState.autoStart);
+            setToggleState('close-to-tray-toggle', AppState.closeToTray);
             
             const pInput = document.getElementById('primary-color-picker');
             const pHex = document.getElementById('primary-color-hex');
@@ -9279,13 +9368,80 @@
             renderRecents();
             showToast("🗑️ Recently Played Videos Deleted!");
         });
+        let resetConfirmArmed = false;
+        let resetConfirmTimer = null;
         document.getElementById('reset-all-settings-btn')?.addEventListener('click', () => {
-            if(confirm("Are you sure you want to restore all settings to default?")) {
-                localStorage.clear();
-                showToast("Restoring default factory settings...");
-                setTimeout(() => location.reload(), 600);
+            if (!resetConfirmArmed) {
+                resetConfirmArmed = true;
+                showToast("⚠️ Tap 'Restore Default Settings' again within 4s to confirm reset");
+                clearTimeout(resetConfirmTimer);
+                resetConfirmTimer = setTimeout(() => { resetConfirmArmed = false; }, 4000);
+                return;
             }
+            resetConfirmArmed = false;
+            localStorage.clear();
+            showToast("Restoring default factory settings...");
+            setTimeout(() => location.reload(), 500);
         });
+
+        // System Autostart & Close-to-System-Tray Settings Synchronization
+        (function initAutoStartAndTraySettings() {
+            const autostartSwitch = document.getElementById('autostart-toggle');
+            const closeToTraySwitch = document.getElementById('close-to-tray-toggle');
+
+            if (autostartSwitch) {
+                autostartSwitch.selected = Boolean(AppState.autoStart);
+                autostartSwitch.addEventListener('change', async () => {
+                    AppState.autoStart = Boolean(autostartSwitch.selected);
+                    localStorage.setItem('np_autoStart', String(AppState.autoStart));
+                    if (window.electronVLC && typeof window.electronVLC.setAutoStart === 'function') {
+                        try { await window.electronVLC.setAutoStart(AppState.autoStart); } catch(e) {}
+                    }
+                    showToast(AppState.autoStart ? "🚀 Autostart on System Boot: Enabled" : "Autostart on System Boot: Disabled");
+                });
+            }
+
+            if (closeToTraySwitch) {
+                closeToTraySwitch.selected = Boolean(AppState.closeToTray);
+                closeToTraySwitch.addEventListener('change', async () => {
+                    AppState.closeToTray = Boolean(closeToTraySwitch.selected);
+                    localStorage.setItem('np_closeToTray', String(AppState.closeToTray));
+                    if (window.electronVLC && typeof window.electronVLC.setCloseToTray === 'function') {
+                        try { await window.electronVLC.setCloseToTray(AppState.closeToTray); } catch(e) {}
+                    }
+                    showToast(AppState.closeToTray ? "📥 Minimize to System Tray on Close: Enabled" : "Minimize to System Tray on Close: Disabled");
+                });
+            }
+
+            if (window.electronVLC && typeof window.electronVLC.getAutoStartTrayConfig === 'function') {
+                window.electronVLC.getAutoStartTrayConfig().then((cfg) => {
+                    if (cfg) {
+                        AppState.autoStart = cfg.autoStart !== false;
+                        AppState.closeToTray = cfg.closeToTray !== false;
+                        localStorage.setItem('np_autoStart', String(AppState.autoStart));
+                        localStorage.setItem('np_closeToTray', String(AppState.closeToTray));
+                        if (autostartSwitch) autostartSwitch.selected = AppState.autoStart;
+                        if (closeToTraySwitch) closeToTraySwitch.selected = AppState.closeToTray;
+                    }
+                }).catch(() => {});
+            }
+
+            if (window.electronVLC && typeof window.electronVLC.onSystemConfigUpdated === 'function') {
+                window.electronVLC.onSystemConfigUpdated((cfg) => {
+                    if (!cfg) return;
+                    if (cfg.autoStart !== undefined) {
+                        AppState.autoStart = Boolean(cfg.autoStart);
+                        localStorage.setItem('np_autoStart', String(AppState.autoStart));
+                        if (autostartSwitch) autostartSwitch.selected = AppState.autoStart;
+                    }
+                    if (cfg.closeToTray !== undefined) {
+                        AppState.closeToTray = Boolean(cfg.closeToTray);
+                        localStorage.setItem('np_closeToTray', String(AppState.closeToTray));
+                        if (closeToTraySwitch) closeToTraySwitch.selected = AppState.closeToTray;
+                    }
+                });
+            }
+        })();
 
         // Tab 7 & Library Tab: Custom Storage & Cache Repository Management
         async function updateCacheRepositoryUI() {
@@ -9408,17 +9564,6 @@
         });
         setTimeout(updateCacheRepositoryUI, 1000);
 
-        // Headphone Disconnect & Audio Output Handler
-        if ('navigator' in window && 'mediaDevices' in navigator) {
-            navigator.mediaDevices.ondevicechange = () => {
-                const vid = document.getElementById('main-video');
-                if (AppState.disconnectPause && vid && !vid.paused) {
-                    vid.pause();
-                    showToast("🎧 Audio Device Changed: Playback Paused");
-                }
-            };
-        }
-
         /* --- NEXT PLAYER FILE EXPLORER, LIBRARY & RECENTS ENGINE (IDB INTEGRATED) --- */
         let mediaLibrary = [];
         let recentHistory = [];
@@ -9426,6 +9571,18 @@
         async function initPersistentStorage() {
             if (window.IDBStorage) {
                 try {
+                    // One-time migration: wipe old green procedural fallback thumbnails so they regenerate in rgb(0, 30, 255)
+                    const needsThumbMigration = !localStorage.getItem('am_thumb_rgb_0_30_255_v2');
+                    if (needsThumbMigration) {
+                        if (typeof window.IDBStorage.clearThumbnails === 'function') {
+                            await window.IDBStorage.clearThumbnails().catch(() => {});
+                        }
+                        if (window.VLCEngine && typeof window.VLCEngine.clearAllCache === 'function') {
+                            await window.VLCEngine.clearAllCache().catch(() => {});
+                        }
+                        localStorage.setItem('am_thumb_rgb_0_30_255_v2', 'true');
+                    }
+
                     // First purge any data older than 6 hours
                     await window.IDBStorage.purgeExpiredData(AUTO_PURGE_TTL_MS);
 
@@ -9433,6 +9590,9 @@
                     const threshold = now - AUTO_PURGE_TTL_MS;
 
                     recentHistory = (await window.IDBStorage.getRecents()).filter(r => (r.timestamp || 0) >= threshold);
+                    if (needsThumbMigration) {
+                        recentHistory.forEach(r => { r.thumbUrl = null; r.thumb = null; });
+                    }
                     renderRecents();
 
                     const storedFiles = await window.IDBStorage.getAllMediaFiles();
@@ -10782,7 +10942,14 @@
                 window.electronVLC.openExternal(targetUrl);
                 showToast(`Opening: ${targetUrl}`);
             } else {
-                window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                const extLink = document.createElement('a');
+                extLink.href = targetUrl;
+                extLink.target = '_blank';
+                extLink.rel = 'noopener noreferrer';
+                document.body.appendChild(extLink);
+                extLink.click();
+                extLink.remove();
+                showToast(`Opening: ${targetUrl}`);
             }
         }
 
@@ -10888,22 +11055,12 @@
         });
 
         /* ==========================================================================
-           WORKSPACE LAYOUT VIEW (DEFAULT VIEW vs MATERIAL VIEW)
+           WORKSPACE LAYOUT VIEW (MATERIAL VIEW PERMANENT DEFAULT)
            ========================================================================== */
-        function setWorkspaceLayoutView(view) {
-            AppState.workspaceView = view;
-            localStorage.setItem('am_workspaceView', view);
-
-            if (view === 'material') {
-                document.body.classList.add('material-workspace-layout');
-            } else {
-                document.body.classList.remove('material-workspace-layout');
-            }
-
-            // Sync segmented buttons in Settings
-            document.querySelectorAll('#workspace-layout-segmented .segmented-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.layout === view);
-            });
+        function setWorkspaceLayoutView() {
+            AppState.workspaceView = 'material';
+            localStorage.setItem('am_workspaceView', 'material');
+            document.body.classList.add('material-workspace-layout');
         }
 
         // Live digital clock in Material Nav Rail (Very Sunny Clock) and Status Bar
@@ -10951,7 +11108,13 @@
             const foldersContainer = document.getElementById('custom-folders-container');
             if (foldersContainer) {
                 const libPanel = document.getElementById('library-panel');
-                if (libPanel) libPanel.scrollTo({ top: foldersContainer.offsetTop - 20, behavior: 'smooth' });
+                if (libPanel) {
+                    if (typeof libPanel.scrollTo === 'function') {
+                        libPanel.scrollTo({ top: foldersContainer.offsetTop - 20, behavior: 'smooth' });
+                    } else {
+                        libPanel.scrollTop = Math.max(0, foldersContainer.offsetTop - 20);
+                    }
+                }
                 foldersContainer.style.transition = 'box-shadow 0.3s ease';
                 foldersContainer.style.boxShadow = '0 0 16px var(--glow-primary)';
                 setTimeout(() => { foldersContainer.style.boxShadow = ''; }, 1200);
@@ -10966,7 +11129,13 @@
             const libPanel = document.getElementById('library-panel');
             if (libPanel) {
                 const historyHeader = document.getElementById('explorer-view-title');
-                if (historyHeader) libPanel.scrollTo({ top: historyHeader.offsetTop - 40, behavior: 'smooth' });
+                if (historyHeader) {
+                    if (typeof libPanel.scrollTo === 'function') {
+                        libPanel.scrollTo({ top: historyHeader.offsetTop - 40, behavior: 'smooth' });
+                    } else {
+                        libPanel.scrollTop = Math.max(0, historyHeader.offsetTop - 40);
+                    }
+                }
             }
             showToast("Showing Media History & Recents");
         });
@@ -10993,21 +11162,10 @@
             if (addFolderBtn) addFolderBtn.click();
         });
 
-        // Workspace Layout Segmented Buttons
-        document.querySelectorAll('#workspace-layout-segmented .segmented-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                triggerHaptic(20);
-                const layout = btn.dataset.layout || 'default';
-                setWorkspaceLayoutView(layout);
-                showToast(`Switched to ${layout === 'material' ? 'Material View' : 'Default View'}`);
-            });
-        });
-
-        // Initialize features
+        // Initialize features (Material View only)
         initCustomFolders();
         initShortcuts();
-        const savedLayout = localStorage.getItem('am_workspaceView') || 'default';
-        setWorkspaceLayoutView(savedLayout);
+        setWorkspaceLayoutView('material');
 
         // ==========================================================================
         // MINI PLAYER & NOW-PLAYING TITLE SYNCHRONIZATION ENGINE
@@ -11100,7 +11258,7 @@
         const folderThumbnailQueue = new MediaThumbnailQueue(3);
 
         // ==========================================================================
-        // PROCEDURAL VINYL & AUDIO THUMBNAIL GENERATION
+        // PROCEDURAL VINYL & AUDIO THUMBNAIL GENERATION (RGB 0, 30, 255 ACCENT)
         // ==========================================================================
         function generateProceduralAudioCover(title, artist = '') {
             const canvas = document.createElement('canvas');
@@ -11155,16 +11313,16 @@
             } catch(e) {}
             ctx.restore();
 
-            // 5. Center Disc Label
+            // 5. Center Disc Label (rgb(0, 30, 255))
             const labelR = 85;
             ctx.save();
             ctx.beginPath();
             ctx.arc(cx, cy, labelR, 0, Math.PI * 2);
             const labelGrad = ctx.createLinearGradient(cx - labelR, cy - labelR, cx + labelR, cy + labelR);
-            labelGrad.addColorStop(0, '#00FF66');
-            labelGrad.addColorStop(1, '#00B849');
+            labelGrad.addColorStop(0, 'rgb(0, 30, 255)');
+            labelGrad.addColorStop(1, 'rgb(0, 30, 255)');
             ctx.fillStyle = labelGrad;
-            ctx.shadowColor = 'rgba(0, 255, 102, 0.45)';
+            ctx.shadowColor = 'rgba(0, 30, 255, 0.55)';
             ctx.shadowBlur = 20;
             ctx.fill();
             ctx.restore();
@@ -11201,7 +11359,7 @@
 
             // Title text
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';
+            ctx.font = "bold 18px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif";
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             let displayTitle = title || 'Audio Track';
@@ -11209,8 +11367,8 @@
             ctx.fillText(displayTitle, 256, 430);
 
             // Artist / Subtitle text
-            ctx.fillStyle = '#00FF66';
-            ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+            ctx.fillStyle = 'rgb(0, 30, 255)';
+            ctx.font = "700 12px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif";
             const displaySub = artist ? `ARTIST: ${artist.toUpperCase()}` : 'AM PLAYER • HI-RES AUDIO';
             ctx.fillText(displaySub, 256, 458);
             ctx.restore();
@@ -11363,25 +11521,25 @@
                 
                 // Material 3 dark cinematic surface gradient
                 const grad = ctx.createLinearGradient(0, 0, 240, 135);
-                grad.addColorStop(0, '#131b17');
-                grad.addColorStop(0.5, '#1e2823');
-                grad.addColorStop(1, '#0e1511');
+                grad.addColorStop(0, '#0a0d1a');
+                grad.addColorStop(0.5, '#10172e');
+                grad.addColorStop(1, '#070a14');
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, 240, 135);
                 
-                // Subtle border
-                ctx.strokeStyle = 'rgba(0, 255, 102, 0.22)';
+                // Subtle border (rgb(0, 30, 255))
+                ctx.strokeStyle = 'rgba(0, 30, 255, 0.32)';
                 ctx.lineWidth = 1.5;
                 ctx.strokeRect(1, 1, 238, 133);
                 
-                // Play disc glow
-                ctx.fillStyle = 'rgba(0, 255, 102, 0.15)';
+                // Play disc glow (rgb(0, 30, 255))
+                ctx.fillStyle = 'rgba(0, 30, 255, 0.22)';
                 ctx.beginPath();
                 ctx.arc(120, 52, 24, 0, Math.PI * 2);
                 ctx.fill();
                 
-                // Play arrow
-                ctx.fillStyle = '#00FF66';
+                // Play arrow (rgb(0, 30, 255))
+                ctx.fillStyle = 'rgb(0, 30, 255)';
                 ctx.beginPath();
                 ctx.moveTo(114, 41);
                 ctx.lineTo(130, 52);
@@ -11391,14 +11549,14 @@
                 
                 // Title
                 ctx.fillStyle = '#E1E3DF';
-                ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+                ctx.font = "700 11px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif";
                 ctx.textAlign = 'center';
                 const text = (title || 'Video Media').slice(0, 26);
                 ctx.fillText(text, 120, 98);
 
                 // Small badge
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-                ctx.font = '500 9.5px system-ui, sans-serif';
+                ctx.font = "400 9.5px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif";
                 ctx.fillText('VIDEO', 120, 114);
 
                 return canvas.toDataURL('image/jpeg', 0.85);
@@ -11782,9 +11940,12 @@
                     const itemMode = item.playedMode || item.mode || (isAudio ? 'music' : 'theater');
                     const itemModeTag = `<span class="explorer-item-mode-tag ${itemMode}">${itemMode === 'theater' ? '🎬 Theater' : (itemMode === 'music' ? '🎵 Music' : '📚 Lecture')}</span>`;
 
+                    const cleanItemTitle = (item.name || 'Media').replace(/\.[^/.]+$/, '');
+                    const initialFallbackThumb = item.thumb || (isAudio ? generateProceduralAudioCover(cleanItemTitle) : generateProceduralVideoThumb(cleanItemTitle));
+
                     el.innerHTML = `
                         <div class="explorer-item-thumb">
-                            ${item.thumb ? `<img src="${item.thumb}" alt="${safeName}">` : `<span class="material-symbols-rounded">${isAudio ? 'music_note' : 'movie'}</span>`}
+                            ${initialFallbackThumb ? `<img src="${initialFallbackThumb}" alt="${safeName}">` : `<span class="material-symbols-rounded" style="color:rgb(0, 30, 255);">${isAudio ? 'music_note' : 'movie'}</span>`}
                         </div>
                         <div class="explorer-item-details">
                             <div class="explorer-item-title" title="${safeName}">${safeName}</div>
@@ -11816,7 +11977,7 @@
                             // 2. Wipe from IDB storage & disk thumbnail cache
                             if (window.IDBStorage) {
                                 if (typeof window.IDBStorage.purgeAllDataForMedia === 'function') {
-                                    await window.IDBStorage.purgeAllDataForMedia(item.name, fileKey).catch(() => {});
+                                    await window.IDBStorage.purgeAllDataForMedia(fileKey, item.name).catch(() => {});
                                 }
                                 if (typeof window.IDBStorage.deleteThumbnail === 'function') {
                                     await window.IDBStorage.deleteThumbnail(fileKey).catch(() => {});
@@ -11829,10 +11990,33 @@
                             }
 
                             // 3. Remove from memory arrays
-                            mediaLibrary = mediaLibrary.filter(m => m.name !== item.name);
-                            recentMediaItems = recentMediaItems.filter(m => m.name !== item.name && m.title !== item.name);
+                            mediaLibrary = mediaLibrary.filter(m => m.name !== item.name && m.fileKey !== fileKey);
+                            recentHistory = recentHistory.filter(m => m.name !== item.name && m.title !== item.name && m.fileKey !== fileKey);
                             if (currentBrowsedFolderFiles) {
                                 currentBrowsedFolderFiles = currentBrowsedFolderFiles.filter(m => m.name !== item.name);
+                            }
+                            if (playlistFiles && playlistFiles.length > 0) {
+                                playlistFiles = playlistFiles.filter(f => f.name !== item.name && f.path !== filePath);
+                            }
+                            renderRecents();
+
+                            // If the deleted video was currently loaded in the player or mini-player, unload it and ensure we are on the Home Screen
+                            if (currentFilename === item.name || (filePath && currentLoadedFilePath === filePath)) {
+                                if (video) {
+                                    video.pause();
+                                    video.removeAttribute('src');
+                                    video.load();
+                                }
+                                currentFilename = "";
+                                currentMediaSrc = "";
+                                currentLoadedFilePath = "";
+                                if (playerWrapper) playerWrapper.style.display = 'none';
+                                if (startScreen) startScreen.style.display = 'flex';
+                                if (miniPlayerPill) {
+                                    miniPlayerPill.classList.remove('visible');
+                                    miniPlayerPill.style.display = 'none';
+                                }
+                                if (typeof syncMiniPlayer === 'function') syncMiniPlayer();
                             }
 
                             // 4. Smooth remove animation
@@ -11841,8 +12025,8 @@
                             el.style.transform = 'scale(0.85)';
                             setTimeout(() => {
                                 el.remove();
-                                showToast(`🗑️ Removed: ${safeName}`);
-                            }, 200);
+                                showToast(`🗑️ Deleted: ${safeName}`);
+                            }, 180);
                         });
                     }
 
@@ -12304,8 +12488,8 @@
 
         // When application goes to background or loses focus
         function handleAppHidden() {
-            // Keep playback running in Music Mode or while Screen/Video Recording is active
-            if (isMusicMode || window.isSmartRecordingActive) {
+            // Keep playback running in Music Mode, when Background Playback is enabled, or while Screen/Video Recording is active
+            if (isMusicMode || AppState.bgPlayback || window.isSmartRecordingActive) {
                 return;
             }
             // Auto-pause video playback when window loses focus
@@ -12337,7 +12521,7 @@
         /* --- BLUETOOTH & AUDIO DEVICE CONNECT / DISCONNECT HANDLER --- */
         let lastDeviceChangeTime = 0;
         function handleAudioDeviceChange() {
-            if (window.isSmartRecordingActive) return;
+            if (window.isSmartRecordingActive || !AppState.disconnectPause) return;
             const now = Date.now();
             if (now - lastDeviceChangeTime < 500) return;
             lastDeviceChangeTime = now;
@@ -12354,9 +12538,6 @@
         }
 
         if (navigator.mediaDevices) {
-            if (typeof navigator.mediaDevices.addEventListener === 'function') {
-                navigator.mediaDevices.addEventListener('devicechange', handleAudioDeviceChange);
-            }
             navigator.mediaDevices.ondevicechange = handleAudioDeviceChange;
         }
 
@@ -12717,7 +12898,8 @@
 
             // 1. If parsed cues exist (from uploaded or extracted file)
             if (parsedCues.length > 0) {
-                const cur = video.currentTime - subDelayOffset;
+                const effectiveDelaySec = subDelayOffset || (window.amSubtitleDelayOffsetMs ? window.amSubtitleDelayOffsetMs / 1000 : 0);
+                const cur = video.currentTime - effectiveDelaySec;
                 let currentCueIndex = -1;
                 for (let i = 0; i < parsedCues.length; i++) {
                     if (cur >= parsedCues[i].start && cur <= parsedCues[i].end) {
@@ -12842,7 +13024,7 @@
             }
         }
 
-        if (video && video.textTracks) {
+        if (video && video.textTracks && typeof video.textTracks.addEventListener === 'function') {
             video.textTracks.addEventListener('addtrack', checkAndLoadEmbeddedSubtitles);
         }
 
@@ -13090,6 +13272,7 @@
         });
         subDelaySlider?.addEventListener('input', (e) => {
             subDelayOffset = parseFloat(e.target.value);
+            window.amSubtitleDelayOffsetMs = Math.round(subDelayOffset * 1000);
             const sdv = document.getElementById('sub-delay-val');
             if (sdv) sdv.textContent = `${subDelayOffset > 0 ? '+' : ''}${subDelayOffset.toFixed(1)}s`;
             updateSubtitlesTrack();
@@ -13494,23 +13677,10 @@
         }
 
         function extractDynamicColor(imageElement) {
-            if (!AppState.dynamicColor) return;
-            try {
-                const tempCanvas = document.createElement('canvas');
-                const tCtx = tempCanvas.getContext('2d');
-                tempCanvas.width = 50; tempCanvas.height = 50;
-                tCtx.drawImage(imageElement, 0, 0, 50, 50);
-                const imgData = tCtx.getImageData(0, 0, 50, 50).data;
-                let r = 0, g = 0, b = 0, count = 0;
-                for (let i = 0; i < imgData.length; i += 16) {
-                    r += imgData[i]; g += imgData[i+1]; b += imgData[i+2]; count++;
-                }
-                r = Math.round(r / count); g = Math.round(g / count); b = Math.round(b / count);
-                const hex = '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
-                document.documentElement.style.setProperty('--md-sys-color-primary', hex);
-                document.documentElement.style.setProperty('--md-sys-color-primary-container', 'rgba(' + r + ',' + g + ',' + b + ',0.3)');
-                document.documentElement.style.setProperty('--glow-primary', 'rgba(' + r + ',' + g + ',' + b + ',0.45)');
-            } catch(e) { console.log("Color extraction skipped", e); }
+            // Preserve the user's selected layout & theme colors across the entire app when playing music
+            if (typeof applySettings === 'function') {
+                applySettings();
+            }
         }
 
         /* --- 9. TOAST & AUTO-HIDE CONTROLS --- */
@@ -13891,6 +14061,7 @@
 
                     audioDelayNode = audioCtx.createDelay(5.0);
                     audioDelayNode.delayTime.value = 0.0;
+                    window.amAudioDelayNode = audioDelayNode;
 
                     bassNode = audioCtx.createBiquadFilter(); bassNode.type = "lowshelf"; bassNode.frequency.value = 250;
                     vocalNode = audioCtx.createBiquadFilter(); vocalNode.type = "peaking"; vocalNode.frequency.value = 2200; vocalNode.Q.value = 0.9;
@@ -13903,6 +14074,7 @@
                     compressor.ratio.value = 4;
                     compressor.attack.value = 0.003;
                     compressor.release.value = 0.15;
+                    window.amCompressorNode = compressor;
 
                     effectNode = audioCtx.createBiquadFilter(); effectNode.type = "lowpass"; effectNode.frequency.value = 22050;
                     makeupGain = audioCtx.createGain(); makeupGain.gain.value = 1;
@@ -15276,12 +15448,13 @@
             }
         });
 
-        // Global Auto-Subtitle Detection Helper (Matches same-name subtitle files in playlist or IDB)
+        // Global Auto-Subtitle & Lyrics Detection Helper (Matches same-name subtitle/lyrics files in Video AND Audio/Music Mode)
         function checkAndAutoLoadSameNameSubtitle(mediaFile) {
-            if (!mediaFile || isMusicMode) return;
+            if (!mediaFile) return;
             const mediaName = mediaFile.name || (typeof mediaFile === 'string' ? mediaFile : '');
             if (!mediaName) return;
             const baseName = mediaName.replace(/\.[^/.]+$/, "").trim().toLowerCase();
+            const subAndLyricRegex = /\.(lrc|srt|vtt|ass|ssa|sub|sbv|smi|sami|ttml|dfxp|xml|txt|json)$/i;
 
             // 1. Search in native VLC engine if native path is present
             if (window.VLCEngine && mediaFile.path) {
@@ -15291,7 +15464,7 @@
             // 2. Search in current loaded playlist / sibling dropped files
             if (playlistFiles && playlistFiles.length > 0) {
                 const subMatch = playlistFiles.find(f => {
-                    if (!f.name || !f.name.match(/\.(srt|vtt|ass|ssa)$/i)) return false;
+                    if (!f.name || !subAndLyricRegex.test(f.name)) return false;
                     const subBase = f.name.replace(/\.[^/.]+$/, "").trim().toLowerCase();
                     return subBase === baseName || subBase.startsWith(baseName) || baseName.startsWith(subBase);
                 });
@@ -15308,7 +15481,7 @@
                         if (!items || !items.length) return;
                         const subMatch = items.find(item => {
                             const name = item.name || '';
-                            if (!name.match(/\.(srt|vtt|ass|ssa)$/i)) return false;
+                            if (!subAndLyricRegex.test(name)) return false;
                             const subBase = name.replace(/\.[^/.]+$/, "").trim().toLowerCase();
                             return subBase === baseName || subBase.startsWith(baseName) || baseName.startsWith(subBase);
                         });
@@ -15484,14 +15657,14 @@
         let durationFormatMode = 0;
 
         function playRandomMediaItem() {
-            // Retrieve all songs/media from playlist or mediaLibrary or recentMediaItems
+            // Retrieve all songs/media from playlist or mediaLibrary or recentHistory
             let pool = [];
             if (typeof playlistFiles !== 'undefined' && playlistFiles && playlistFiles.length > 0) {
                 pool = playlistFiles.slice();
             } else if (typeof mediaLibrary !== 'undefined' && mediaLibrary && mediaLibrary.length > 0) {
                 pool = mediaLibrary.slice();
-            } else if (typeof recentMediaItems !== 'undefined' && recentMediaItems && recentMediaItems.length > 0) {
-                pool = recentMediaItems.slice();
+            } else if (typeof recentHistory !== 'undefined' && recentHistory && recentHistory.length > 0) {
+                pool = recentHistory.slice();
             }
 
             if (pool.length === 0) {
@@ -15594,32 +15767,6 @@
                 } catch(e) {}
             }
             saveMediaToRecents(currentFilename, currentMediaSrc, video.duration, video.currentTime);
-        });
-
-        video?.addEventListener('ended', () => {
-            const inMusicMode = isMusicMode || (video && video.classList.contains('music-mode')) || (playerWrapper && playerWrapper.classList.contains('music-mode'));
-
-            if (inMusicMode) {
-                if (musicModePlayCycle === 'loop_song') {
-                    video.currentTime = 0;
-                    safePlay(video);
-                } else if (musicModePlayCycle === 'random') {
-                    if (typeof playRandomMediaItem === 'function') {
-                        playRandomMediaItem();
-                    } else if (playlistFiles && playlistFiles.length > 0) {
-                        const rIdx = Math.floor(Math.random() * playlistFiles.length);
-                        playPlaylistItem(rIdx);
-                    }
-                } else if (isPlaylistMode && playlistFiles.length > 0 && currentPlaylistIndex < playlistFiles.length - 1) {
-                    playPlaylistItem(currentPlaylistIndex + 1);
-                } else {
-                    updatePlayState();
-                }
-                return;
-            }
-
-            // Lecture Mode, Theater Mode, and Playlist Mode: Show Material 3 Playback Completion Modal Dialog
-            showPlaybackCompletionHud();
         });
 
         abBtn?.addEventListener('click', () => {
@@ -15909,57 +16056,253 @@
         const subFileStatus = document.getElementById('sub-file-status');
 
         function parseTime(t) {
-            if(!t) return 0;
-            let p = t.trim().replace(',', '.').split(':');
+            if (!t) return 0;
+            const str = String(t).trim().replace(',', '.');
+            if (/^\d+(\.\d+)?s$/i.test(str)) return parseFloat(str);
+            if (/^\d+(\.\d+)?ms$/i.test(str)) return parseFloat(str) / 1000;
+            const p = str.split(':');
             if (p.length === 2) return parseFloat(p[0]) * 60 + parseFloat(p[1]);
-            if (p.length === 3) return parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60 + parseFloat(p[2]);
-            return 0;
+            if (p.length === 3) {
+                // Support both HH:MM:SS.mmm and LRC MM:SS:xx
+                const first = parseFloat(p[0]);
+                const second = parseFloat(p[1]);
+                const third = parseFloat(p[2]);
+                return first * 3600 + second * 60 + third;
+            }
+            return parseFloat(str) || 0;
         }
 
         let currentSubTrackBlobUrl = null;
+        let activePlainLyricsLines = null;
 
         function loadSubtitleContent(content, filename = "subtitle.srt", isAutoDetected = false) {
             if (!content) return;
             parsedCues = [];
             lastRenderedCueId = -1;
+            activePlainLyricsLines = null;
             const lowerName = (filename || '').toLowerCase();
+            const normalized = String(content).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 
-            if (lowerName.endsWith('.srt') || lowerName.endsWith('.vtt')) {
-                let blocks = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split(/\n\s*\n/);
+            const pushCue = (start, end, rawText, isLyricCue = false) => {
+                if (typeof start !== 'number' || isNaN(start)) return;
+                const cleanText = String(rawText || '').trim();
+                if (!cleanText) return;
+                const safeEnd = (typeof end === 'number' && !isNaN(end) && end > start) ? end : (start + 5);
+                const formattedText = (isMusicMode && isLyricCue) ? `🎵 ${cleanText}` : cleanText;
+                parsedCues.push({
+                    start: Math.max(0, start),
+                    end: safeEnd,
+                    text: formattedText,
+                    renderedHtml: renderLatexInText(formattedText)
+                });
+            };
+
+            // 1. LRC Synchronized Song Lyrics (.lrc or content with [mm:ss.xx] lyric timestamps)
+            const hasLrcTimestamps = /\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/.test(normalized);
+            if (lowerName.endsWith('.lrc') || (hasLrcTimestamps && !normalized.includes('-->'))) {
+                let offsetSec = 0;
+                const offsetMatch = normalized.match(/\[offset:\s*([+-]?\d+)\s*\]/i);
+                if (offsetMatch) {
+                    offsetSec = (parseInt(offsetMatch[1], 10) || 0) / 1000;
+                }
+                const tempLyrics = [];
+                const lines = normalized.split('\n');
+                const timeTagRegex = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+
+                lines.forEach(line => {
+                    const matches = [...line.matchAll(timeTagRegex)];
+                    if (matches.length > 0) {
+                        // Strip timestamp tags and inline word karaoke tags <00:12.34>
+                        const lyricText = line
+                            .replace(timeTagRegex, '')
+                            .replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g, '')
+                            .trim();
+                        matches.forEach(m => {
+                            const mins = parseInt(m[1], 10) || 0;
+                            const secs = parseInt(m[2], 10) || 0;
+                            let frac = 0;
+                            if (m[3]) {
+                                frac = parseInt(m[3], 10) / Math.pow(10, m[3].length);
+                            }
+                            const startTime = Math.max(0, mins * 60 + secs + frac - offsetSec);
+                            if (lyricText) {
+                                tempLyrics.push({ start: startTime, text: lyricText });
+                            }
+                        });
+                    }
+                });
+
+                tempLyrics.sort((a, b) => a.start - b.start);
+                for (let i = 0; i < tempLyrics.length; i++) {
+                    const nextStart = (i + 1 < tempLyrics.length) ? tempLyrics[i + 1].start : (tempLyrics[i].start + 8);
+                    const end = Math.max(tempLyrics[i].start + 1.5, Math.min(nextStart, tempLyrics[i].start + 12));
+                    pushCue(tempLyrics[i].start, end, tempLyrics[i].text, true);
+                }
+            }
+            // 2. SRT & WebVTT (.srt, .vtt, or any file with --> cue arrows)
+            else if (lowerName.endsWith('.srt') || lowerName.endsWith('.vtt') || normalized.includes('-->')) {
+                const blocks = normalized.split(/\n\s*\n/);
                 blocks.forEach(b => {
-                    let lines = b.trim().split('\n');
-                    let timeLine = lines.find(l => l.includes('-->'));
-                    if (timeLine) {
-                        let parts = timeLine.split('-->');
-                        let start = parseTime(parts[0]);
-                        let end = parseTime(parts[1]);
-                        let text = lines.slice(lines.indexOf(timeLine) + 1).join('<br>');
-                        if (text) {
-                            let renderedHtml = renderLatexInText(text);
-                            parsedCues.push({ start, end, text, renderedHtml });
-                        }
+                    const lines = b.trim().split('\n');
+                    const timeLineIdx = lines.findIndex(l => l.includes('-->'));
+                    if (timeLineIdx !== -1) {
+                        const parts = lines[timeLineIdx].split('-->');
+                        const start = parseTime(parts[0]);
+                        const endRaw = (parts[1] || '').trim().split(/\s+/)[0];
+                        const end = parseTime(endRaw);
+                        const text = lines.slice(timeLineIdx + 1).join('<br>');
+                        pushCue(start, end, text, isMusicMode);
                     }
                 });
-            } else if (lowerName.endsWith('.ass') || lowerName.endsWith('.ssa')) {
-                let lines = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
-                lines.filter(l => l.startsWith('Dialogue:')).forEach(ev => {
-                    let parts = ev.split(',');
+            }
+            // 3. ASS & SSA SubStation Alpha (.ass, .ssa)
+            else if (lowerName.endsWith('.ass') || lowerName.endsWith('.ssa') || normalized.includes('Dialogue:')) {
+                const lines = normalized.split('\n');
+                lines.filter(l => l.trim().startsWith('Dialogue:')).forEach(ev => {
+                    const parts = ev.split(',');
                     if (parts.length >= 10) {
-                        let start = parseTime(parts[1]);
-                        let end = parseTime(parts[2]);
-                        let text = parts.slice(9).join(',').replace(/\{[^}]+\}/g, '').replace(/\\N/g, '<br>');
-                        if (text) {
-                            let renderedHtml = renderLatexInText(text);
-                            parsedCues.push({ start, end, text, renderedHtml });
-                        }
+                        const start = parseTime(parts[1]);
+                        const end = parseTime(parts[2]);
+                        const text = parts.slice(9).join(',').replace(/\{[^}]+\}/g, '').replace(/\\[Nn]/g, '<br>');
+                        pushCue(start, end, text, isMusicMode);
                     }
                 });
+            }
+            // 4. MicroDVD & SubViewer (.sub) & YouTube SubViewer (.sbv)
+            else if (lowerName.endsWith('.sub') || lowerName.endsWith('.sbv')) {
+                const lines = normalized.split('\n');
+                // Check MicroDVD format: {startFrame}{endFrame}Text
+                const microDvdLines = lines.filter(l => /^\{\d+\}\{\d+\}/.test(l.trim()));
+                if (microDvdLines.length > 0) {
+                    const fps = 25;
+                    microDvdLines.forEach(l => {
+                        const m = l.trim().match(/^\{(\d+)\}\{(\d+)\}(.*)$/);
+                        if (m) {
+                            const start = parseInt(m[1], 10) / fps;
+                            const end = parseInt(m[2], 10) / fps;
+                            const text = m[3].replace(/\|/g, '<br>');
+                            pushCue(start, end, text, isMusicMode);
+                        }
+                    });
+                } else {
+                    // SubViewer / SBV format: 0:00:01.000,0:00:04.000
+                    const blocks = normalized.split(/\n\s*\n/);
+                    blocks.forEach(b => {
+                        const bLines = b.trim().split('\n');
+                        const timeIdx = bLines.findIndex(l => /^\d{1,2}:\d{2}:\d{2}[.,]\d+\s*,\s*\d{1,2}:\d{2}:\d{2}[.,]\d+/.test(l.trim()));
+                        if (timeIdx !== -1) {
+                            const parts = bLines[timeIdx].split(',');
+                            const start = parseTime(parts[0]);
+                            const end = parseTime(parts[1]);
+                            const text = bLines.slice(timeIdx + 1).join('<br>').replace(/\[br\]/gi, '<br>');
+                            pushCue(start, end, text, isMusicMode);
+                        }
+                    });
+                }
+            }
+            // 5. SAMI (.smi, .sami)
+            else if (lowerName.endsWith('.smi') || lowerName.endsWith('.sami') || /<sync\s+start=/i.test(normalized)) {
+                const syncRegex = /<sync\s+start=["']?(\d+)["']?[^>]*>([\s\S]*?)(?=<sync\s+start=|<\/body>|$)/gi;
+                const syncItems = [];
+                let m;
+                while ((m = syncRegex.exec(normalized)) !== null) {
+                    const startSec = (parseInt(m[1], 10) || 0) / 1000;
+                    const rawHtml = m[2]
+                        .replace(/<br\s*\/?>/gi, '\n')
+                        .replace(/<[^>]+>/g, '')
+                        .replace(/&nbsp;/gi, ' ')
+                        .trim();
+                    syncItems.push({ start: startSec, text: rawHtml.replace(/\n+/g, '<br>') });
+                }
+                for (let i = 0; i < syncItems.length; i++) {
+                    if (!syncItems[i].text) continue;
+                    const nextStart = (i + 1 < syncItems.length) ? syncItems[i + 1].start : (syncItems[i].start + 5);
+                    pushCue(syncItems[i].start, nextStart, syncItems[i].text, isMusicMode);
+                }
+            }
+            // 6. TTML / DFXP / XML Timed Text (.ttml, .dfxp, .xml)
+            else if (lowerName.endsWith('.ttml') || lowerName.endsWith('.dfxp') || lowerName.endsWith('.xml') || /<tt[\s>]/i.test(normalized)) {
+                try {
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(normalized, 'text/xml');
+                    const pNodes = xmlDoc.querySelectorAll('p, span[begin]');
+                    pNodes.forEach(node => {
+                        const beginAttr = node.getAttribute('begin');
+                        const endAttr = node.getAttribute('end');
+                        const durAttr = node.getAttribute('dur');
+                        if (beginAttr) {
+                            const start = parseTime(beginAttr);
+                            const end = endAttr ? parseTime(endAttr) : (durAttr ? start + parseTime(durAttr) : start + 4);
+                            const text = (node.textContent || '').trim().replace(/\n+/g, '<br>');
+                            pushCue(start, end, text, isMusicMode);
+                        }
+                    });
+                } catch (e) {}
+            }
+            // 7. JSON Subtitles / Lyrics (.json)
+            else if (lowerName.endsWith('.json')) {
+                try {
+                    const data = JSON.parse(normalized);
+                    const arr = Array.isArray(data) ? data : (data.cues || data.lyrics || data.events || data.subtitles || []);
+                    if (Array.isArray(arr)) {
+                        arr.forEach((item, idx) => {
+                            const start = typeof item.start === 'number' ? item.start :
+                                          (typeof item.startTime === 'number' ? item.startTime :
+                                          (typeof item.tStartMs === 'number' ? item.tStartMs / 1000 :
+                                          (typeof item.time === 'number' ? item.time : parseTime(item.start || item.time))));
+                            const nextItem = arr[idx + 1];
+                            const fallbackEnd = nextItem && typeof nextItem.start === 'number' ? nextItem.start : start + 4;
+                            const end = typeof item.end === 'number' ? item.end :
+                                        (typeof item.endTime === 'number' ? item.endTime :
+                                        (typeof item.dDurationMs === 'number' ? start + item.dDurationMs / 1000 :
+                                        (typeof item.duration === 'number' ? start + item.duration : fallbackEnd)));
+                            const text = item.text || item.content || item.line || item.words || (Array.isArray(item.segs) ? item.segs.map(s => s.utf8 || '').join('') : '');
+                            pushCue(start, end, text, isMusicMode);
+                        });
+                    }
+                } catch (e) {}
             }
 
-            let vttContent = content;
-            if (!vttContent.trim().startsWith("WEBVTT")) {
-                vttContent = "WEBVTT\n\n" + vttContent;
+            // 8. Plain Text Song Lyrics / Timestamped Text Fallback (.txt or any unparsed lyrics file)
+            if (parsedCues.length === 0) {
+                const rawLines = normalized.split('\n').map(l => l.trim()).filter(l => l && !/^\[(ti|ar|al|by|offset|length):/i.test(l));
+                if (rawLines.length > 0) {
+                    activePlainLyricsLines = rawLines;
+                    const buildPlainLyricCues = () => {
+                        parsedCues = [];
+                        const totalDur = (video && video.duration && isFinite(video.duration) && video.duration > 10) ? video.duration : Math.max(60, rawLines.length * 4);
+                        const step = Math.max(2.0, totalDur / rawLines.length);
+                        rawLines.forEach((line, idx) => {
+                            const s = idx * step;
+                            const e = (idx + 1) * step;
+                            pushCue(s, e, line, true);
+                        });
+                        lastRenderedCueId = -1;
+                        updateSubtitlesTrack();
+                    };
+                    buildPlainLyricCues();
+                    if (video && (!video.duration || !isFinite(video.duration))) {
+                        video.addEventListener('loadedmetadata', () => {
+                            if (activePlainLyricsLines) buildPlainLyricCues();
+                        }, { once: true });
+                    }
+                }
             }
+
+            // Build WebVTT track from parsedCues so native track & custom renderer are both populated
+            const formatVttTime = (sec) => {
+                const s = Math.max(0, sec || 0);
+                const hrs = Math.floor(s / 3600);
+                const mins = Math.floor((s % 3600) / 60);
+                const secs = (s % 60).toFixed(3).padStart(6, '0');
+                return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${secs}`;
+            };
+
+            let vttContent = "WEBVTT\n\n";
+            parsedCues.forEach((cue, i) => {
+                const plainCueText = String(cue.text || '').replace(/<br\s*\/?>/gi, '\n');
+                vttContent += `${i + 1}\n${formatVttTime(cue.start)} --> ${formatVttTime(cue.end)}\n${plainCueText}\n\n`;
+            });
 
             if (currentSubTrackBlobUrl) {
                 URL.revokeObjectURL(currentSubTrackBlobUrl);
@@ -15967,33 +16310,47 @@
 
             const blob = new Blob([vttContent], { type: 'text/vtt' });
             currentSubTrackBlobUrl = URL.createObjectURL(blob);
-            let track = document.createElement('track');
-            track.kind = 'subtitles'; 
-            track.label = filename; 
-            track.srclang = 'en'; 
-            track.src = currentSubTrackBlobUrl; 
+            const track = document.createElement('track');
+            track.kind = 'subtitles';
+            track.label = filename;
+            track.srclang = 'en';
+            track.src = currentSubTrackBlobUrl;
             track.default = true;
 
             if (video) {
-                Array.from(video.textTracks).forEach(t => t.mode = 'disabled');
+                if (video.textTracks) {
+                    Array.from(video.textTracks).forEach(t => { try { t.mode = 'disabled'; } catch(e) {} });
+                }
                 while (video.firstChild) video.removeChild(video.firstChild);
                 video.appendChild(track);
-                track.track.mode = 'showing';
+                // Keep native browser track hidden so #custom-subtitle-render renders cleanly in both Video and Music Mode
+                if (track.track) {
+                    try { track.track.mode = 'hidden'; } catch(e) {}
+                }
             }
 
             if (subFileStatus) {
-                subFileStatus.textContent = isAutoDetected ? `Auto: ${filename}` : "Uploaded";
+                const isLyricFile = lowerName.endsWith('.lrc') || lowerName.endsWith('.txt') || isMusicMode;
+                subFileStatus.textContent = isAutoDetected ? `Auto: ${filename}` : (isLyricFile ? "Lyrics ON" : "Uploaded");
                 subFileStatus.style.display = "inline-block";
             }
 
+            const isLyricToast = lowerName.endsWith('.lrc') || lowerName.endsWith('.txt') || isMusicMode;
             if (isAutoDetected) {
-                showToast(`📝 Subtitle auto-loaded: ${filename}`);
+                showToast(isLyricToast ? `🎵 Lyrics auto-loaded: ${filename}` : `📝 Subtitle auto-loaded: ${filename}`);
             } else {
-                showToast("📝 Subtitles Loaded Instantly!");
+                showToast(isLyricToast ? `🎵 Lyrics / Subtitles Loaded (${parsedCues.length} lines)!` : `📝 Subtitles Loaded (${parsedCues.length} cues)!`);
             }
+            updateSubtitlesTrack();
             startSubtitleSyncLoop();
         }
         window.loadSubtitleContent = loadSubtitleContent;
+
+        if (video) {
+            video.addEventListener('timeupdate', updateSubtitlesTrack);
+            video.addEventListener('seeked', updateSubtitlesTrack);
+            video.addEventListener('play', startSubtitleSyncLoop);
+        }
 
         function handleSubtitleFile(file, isAutoDetected = false) {
             if (!file) return;
@@ -16239,83 +16596,47 @@
         const cancelDeleteBtn = document.getElementById('hud-cancel-delete-btn');
         const confirmDeleteBtn = document.getElementById('hud-confirm-delete-btn');
 
-        deleteVideoBtn?.addEventListener('click', () => {
-            triggerHaptic(15);
-            const targetNameEl = document.getElementById('hud-delete-target-filename');
-            if (targetNameEl && currentFilename) {
-                targetNameEl.textContent = currentFilename;
-            }
-            const warningText = document.querySelector('#hud-delete-confirm-panel .m3-confirm-warning p');
-            if (warningText && currentFilename) {
-                warningText.textContent = `Permanently delete "${currentFilename}" from your computer's hard drive and wipe all records? This cannot be undone.`;
-            }
-            if (deleteSectionEl) deleteSectionEl.style.display = 'none';
-            if (deleteConfirmPanel) deleteConfirmPanel.style.display = 'flex';
-        });
-
-        cancelDeleteBtn?.addEventListener('click', () => {
-            triggerHaptic(10);
-            if (deleteConfirmPanel) deleteConfirmPanel.style.display = 'none';
-            if (deleteSectionEl) deleteSectionEl.style.display = 'flex';
-        });
-
-        confirmDeleteBtn?.addEventListener('click', async () => {
+        async function executeImmediateVideoDeleteAndGoHome() {
             triggerHaptic(25);
             const targetPath = currentLoadedFilePath;
-            const targetTitle = currentFilename;
+            const targetTitle = currentFilename || "Current Video";
             const targetFileKey = window.IDBStorage ? window.IDBStorage.generateFileKey(targetTitle, 0, 0) : targetTitle;
 
-            // 1. Native Desktop File Deletion via VLC / Electron IPC
-            if (window.VLCEngine && targetPath) {
-                try {
-                    const delRes = await window.VLCEngine.permanentlyDeleteFile(targetPath);
-                    if (delRes && delRes.success) {
-                        console.log('[AM Player] Native file deleted successfully:', targetPath);
-                    } else if (delRes && delRes.error) {
-                        console.warn('[AM Player] Native file deletion warning:', delRes.error);
-                    }
-                } catch(e) {
-                    console.warn('[AM Player] Error calling native delete:', e);
-                }
-            }
-
-            // 2. Complete Storage & IDB Purge (mediaFiles, recentHistory, thumbnails, lectureNotes)
-            if (window.IDBStorage && typeof window.IDBStorage.purgeAllDataForMedia === 'function') {
-                try {
-                    await window.IDBStorage.purgeAllDataForMedia(targetFileKey, targetTitle);
-                } catch(e) {
-                    console.warn('[AM Player] Error in purgeAllDataForMedia:', e);
-                }
-            }
-
-            // 3. In-memory arrays cleanup
-            mediaLibrary = mediaLibrary.filter(m => (m.name !== targetTitle && m.fileKey !== targetFileKey && m.path !== targetPath));
-            recentMediaItems = recentMediaItems.filter(r => (r.name !== targetTitle && r.title !== targetTitle && r.fileKey !== targetFileKey && r.path !== targetPath));
-            if (currentBrowsedFolderFiles && currentBrowsedFolderFiles.length > 0) {
-                currentBrowsedFolderFiles = currentBrowsedFolderFiles.filter(m => (m.name !== targetTitle && m.path !== targetPath));
-            }
-            if (playlistFiles && playlistFiles.length > 0) {
-                playlistFiles = playlistFiles.filter(f => (f.name !== targetTitle && f.path !== targetPath));
-            }
-            lectureNotes = lectureNotes.filter(n => (n.mediaTitle !== targetTitle && n.fileKey !== targetFileKey));
-
-            // 4. Update UI displays
-            renderLibraryItems();
-            renderRecentMedia();
-            renderLectureNotes();
-
-            // 5. Immediately return to Home Screen
+            // 1. IMMEDIATELY transition to the Home Screen with zero waiting
             hidePlaybackCompletionHud();
+            hideVideoDeletedSuccessModal();
+            document.querySelectorAll('.popup-menu').forEach(m => m.classList.remove('open'));
+
+            if (document.fullscreenElement) {
+                try { document.exitFullscreen().catch(() => {}); } catch (e) {}
+            }
+            if (document.pictureInPictureElement) {
+                try { document.exitPictureInPicture().catch(() => {}); } catch (e) {}
+            }
+
             if (video) {
                 video.pause();
                 video.removeAttribute('src');
                 video.load();
             }
-            if (playerWrapper) playerWrapper.style.display = 'none';
-            if (startScreen) startScreen.style.display = 'flex';
-            if (miniPlayerPill) miniPlayerPill.classList.remove('visible');
+            currentFilename = "";
+            currentMediaSrc = "";
+            currentLoadedFilePath = "";
+
+            if (playerWrapper) {
+                playerWrapper.style.display = 'none';
+                playerWrapper.classList.remove('music-mode', 'theater-mode', 'has-playlist');
+            }
+            if (startScreen) {
+                startScreen.style.display = 'flex';
+                startScreen.scrollTop = 0;
+            }
+            if (miniPlayerPill) {
+                miniPlayerPill.classList.remove('visible');
+                miniPlayerPill.style.display = 'none';
+            }
             if (typeof syncMiniPlayer === 'function') syncMiniPlayer();
-            document.title = "Adarsh's Media Player (AM Player)";
+            document.title = "Adarsh's Media Player";
 
             // Close any open side panels / PDF split view
             const pdfPanel = document.getElementById('pdf-split-panel');
@@ -16325,51 +16646,64 @@
             const playlistSidebar = document.getElementById('playlist-sidebar');
             if (playlistSidebar) playlistSidebar.style.display = 'none';
 
-            // 6. Show clear Material 3 Deleted Confirmation Modal Popup
-            const nextCandidate = (adjacentEpisodes.hasNext && adjacentEpisodes.next) ? adjacentEpisodes.next : null;
-            showVideoDeletedSuccessModal(targetTitle, nextCandidate);
+            // 2. Immediately clean in-memory arrays and refresh Home Screen UI
+            mediaLibrary = mediaLibrary.filter(m => (m.name !== targetTitle && m.fileKey !== targetFileKey && (!targetPath || m.path !== targetPath)));
+            recentHistory = recentHistory.filter(r => (r.name !== targetTitle && r.title !== targetTitle && r.fileKey !== targetFileKey && (!targetPath || r.path !== targetPath)));
+            if (currentBrowsedFolderFiles && currentBrowsedFolderFiles.length > 0) {
+                currentBrowsedFolderFiles = currentBrowsedFolderFiles.filter(m => (m.name !== targetTitle && (!targetPath || m.path !== targetPath)));
+            }
+            if (playlistFiles && playlistFiles.length > 0) {
+                playlistFiles = playlistFiles.filter(f => (f.name !== targetTitle && (!targetPath || f.path !== targetPath)));
+            }
+            lectureNotes = lectureNotes.filter(n => (n.mediaTitle !== targetTitle && n.fileKey !== targetFileKey));
+
+            renderLibraryItems();
+            renderRecents();
+            renderLectureNotes();
+
+            showToast(`🗑️ Deleted "${targetTitle}" — Returned to Home Screen`);
+
+            // 3. Background Native Disk Deletion & IndexedDB Purge
+            if (window.VLCEngine && targetPath) {
+                try {
+                    await window.VLCEngine.permanentlyDeleteFile(targetPath);
+                } catch (e) {
+                    console.warn('[AM Player] Error calling native delete:', e);
+                }
+            }
+            if (window.IDBStorage && typeof window.IDBStorage.purgeAllDataForMedia === 'function') {
+                try {
+                    await window.IDBStorage.purgeAllDataForMedia(targetFileKey, targetTitle);
+                } catch (e) {
+                    console.warn('[AM Player] Error in purgeAllDataForMedia:', e);
+                }
+            }
+        }
+        window.executeImmediateVideoDeleteAndGoHome = executeImmediateVideoDeleteAndGoHome;
+
+        deleteVideoBtn?.addEventListener('click', () => {
+            executeImmediateVideoDeleteAndGoHome();
+        });
+
+        cancelDeleteBtn?.addEventListener('click', () => {
+            triggerHaptic(10);
+            if (deleteConfirmPanel) deleteConfirmPanel.style.display = 'none';
+            if (deleteSectionEl) deleteSectionEl.style.display = 'flex';
+        });
+
+        confirmDeleteBtn?.addEventListener('click', () => {
+            executeImmediateVideoDeleteAndGoHome();
+        });
+
+        document.getElementById('menu-delete-current-video')?.addEventListener('click', () => {
+            executeImmediateVideoDeleteAndGoHome();
         });
 
         function showVideoDeletedSuccessModal(deletedFilename, nextFileObj) {
-            const dialog = document.getElementById('video-deleted-dialog');
-            const backdrop = document.getElementById('video-deleted-backdrop');
-            const filenameEl = document.getElementById('deleted-dialog-filename');
-            const nextBtn = document.getElementById('deleted-dialog-next-btn');
-            const okBtn = document.getElementById('deleted-dialog-ok-btn');
-
-            if (!dialog) return;
-
-            if (filenameEl) filenameEl.textContent = deletedFilename || "Current Video";
-
-            if (nextBtn) {
-                if (nextFileObj) {
-                    nextBtn.style.display = 'inline-flex';
-                    const nextName = nextFileObj.name || nextFileObj.title || "Next Video";
-                    const labelEl = nextBtn.querySelector('span:not(.material-symbols-rounded)');
-                    if (labelEl) labelEl.textContent = `अगला वीडियो चलाएं (${nextName})`;
-                    nextBtn.onclick = () => {
-                        hideVideoDeletedSuccessModal();
-                        playAdjacentMediaFile(nextFileObj);
-                    };
-                } else {
-                    nextBtn.style.display = 'none';
-                }
-            }
-
-            if (okBtn) {
-                okBtn.onclick = () => {
-                    hideVideoDeletedSuccessModal();
-                };
-            }
-
-            if (backdrop) {
-                backdrop.classList.add('active');
-                backdrop.onclick = hideVideoDeletedSuccessModal;
-            }
-
-            dialog.classList.add('active');
-            triggerHaptic(30);
-            showToast(`✅ "${deletedFilename}" डिलीट हो चुकी है`);
+            hideVideoDeletedSuccessModal();
+            if (startScreen) startScreen.style.display = 'flex';
+            if (playerWrapper) playerWrapper.style.display = 'none';
+            showToast(`🗑️ "${deletedFilename || 'Video'}" deleted`);
         }
 
         function hideVideoDeletedSuccessModal() {
@@ -16440,8 +16774,8 @@
             const droppedFiles = await getFilesFromDataTransfer(e.dataTransfer);
             if (droppedFiles.length === 0) return;
 
-            // Separate subtitle files and media files
-            const subFiles = droppedFiles.filter(f => f.name.match(/\.(srt|vtt|ass|ssa)$/i));
+            // Separate subtitle/lyrics files and media files
+            const subFiles = droppedFiles.filter(f => f.name.match(/\.(lrc|srt|vtt|ass|ssa|sub|sbv|smi|sami|ttml|dfxp|xml|txt)$/i));
             const mediaFiles = droppedFiles.filter(f => f.name.match(/\.(mp4|mkv|webm|avi|flv|mov|ts|wmv|m4v|mp3|wav|flac|aac|m4a|ogg|opus)$/i) || (f.type && (f.type.startsWith('video/') || f.type.startsWith('audio/'))));
 
             // Save all dropped subtitles to IDB storage for instantaneous matching
@@ -17442,17 +17776,17 @@
             ctx.roundRect(16 * pdfScale, 14 * pdfScale, badgeW, badgeH, 4 * pdfScale);
             ctx.fill();
             ctx.fillStyle = "#70FF9C";
-            ctx.font = `bold ${Math.max(9, Math.round(11 * pdfScale))}px 'Roboto Flex', sans-serif`;
+            ctx.font = `bold ${Math.max(9, Math.round(11 * pdfScale))}px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif`;
             ctx.fillText(slide.badge, 24 * pdfScale, (14 + 16) * pdfScale);
 
             // Title
             ctx.fillStyle = "#111827";
-            ctx.font = `bold ${Math.max(13, Math.round(20 * pdfScale))}px 'Roboto Flex', sans-serif`;
+            ctx.font = `bold ${Math.max(13, Math.round(20 * pdfScale))}px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif`;
             ctx.fillText(slide.title, 16 * pdfScale, 64 * pdfScale);
 
             // Subtitle
             ctx.fillStyle = "#059669";
-            ctx.font = `600 ${Math.max(10, Math.round(13 * pdfScale))}px 'Roboto Flex', sans-serif`;
+            ctx.font = `700 ${Math.max(10, Math.round(13 * pdfScale))}px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif`;
             ctx.fillText(slide.subtitle, 16 * pdfScale, 84 * pdfScale);
 
             // Divider line
@@ -17465,7 +17799,7 @@
 
             // Bullet points
             ctx.fillStyle = "#374151";
-            ctx.font = `500 ${Math.max(9, Math.round(12 * pdfScale))}px 'Roboto Flex', sans-serif`;
+            ctx.font = `400 ${Math.max(9, Math.round(12 * pdfScale))}px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif`;
             let startY = 120 * pdfScale;
             const lineHeight = Math.max(18, Math.round(26 * pdfScale));
             slide.points.forEach(pt => {
@@ -17484,7 +17818,7 @@
             ctx.stroke();
 
             ctx.fillStyle = "#065F46";
-            ctx.font = `bold ${Math.max(9, Math.round(11 * pdfScale))}px 'Fira Code', monospace`;
+            ctx.font = `bold ${Math.max(9, Math.round(11 * pdfScale))}px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif`;
             ctx.fillText("FORMULA: " + slide.formula, 26 * pdfScale, formulaBoxY + (25 * pdfScale));
 
             card.dataset.renderedKey = renderKey;
@@ -17530,7 +17864,7 @@
                     ctx.fillStyle = "#004D1B";
                     ctx.fillRect(0, 0, 100, 4);
                     ctx.fillStyle = "#111827";
-                    ctx.font = "bold 8px sans-serif";
+                    ctx.font = "bold 8px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif";
                     ctx.fillText(`Slide ${pageNum}`, 8, 20);
                 }
             }
@@ -17735,31 +18069,55 @@
            13. ZERO-LATENCY CUSTOM SHORTCUT KEY ENGINE & DYNAMIC CONFIGURATION
            ========================================================================== */
         const DEFAULT_SHORTCUTS = {
-            togglePlay: { id: 'togglePlay', name: 'Play / Pause', desc: 'Toggle media playback state instantly', icon: 'play_arrow', defaultKeys: ['Space', 'KeyK'], currentKeys: ['Space', 'KeyK'], locked: false },
-            seekForward: { id: 'seekForward', name: 'Seek Forward', desc: 'Skip forward by seek step (5s/10s)', icon: 'forward_10', defaultKeys: ['ArrowRight', 'KeyL'], currentKeys: ['ArrowRight', 'KeyL'], locked: false },
-            seekBackward: { id: 'seekBackward', name: 'Seek Backward', desc: 'Skip backward by seek step (5s/10s)', icon: 'replay_10', defaultKeys: ['ArrowLeft', 'KeyJ'], currentKeys: ['ArrowLeft', 'KeyJ'], locked: false },
-            volumeUp: { id: 'volumeUp', name: 'Volume Up (+5%)', desc: 'Increase master audio volume', icon: 'volume_up', defaultKeys: ['ArrowUp'], currentKeys: ['ArrowUp'], locked: false },
-            volumeDown: { id: 'volumeDown', name: 'Volume Down (-5%)', desc: 'Decrease master audio volume', icon: 'volume_down', defaultKeys: ['ArrowDown'], currentKeys: ['ArrowDown'], locked: false },
-            brightnessUp: { id: 'brightnessUp', name: 'Brightness Up', desc: 'Increase display brightness (+5%)', icon: 'brightness_high', defaultKeys: ['Ctrl+ArrowUp'], currentKeys: ['Ctrl+ArrowUp'], locked: false },
-            brightnessDown: { id: 'brightnessDown', name: 'Brightness Down', desc: 'Decrease display brightness (-5%)', icon: 'brightness_low', defaultKeys: ['Ctrl+ArrowDown'], currentKeys: ['Ctrl+ArrowDown'], locked: false },
-            toggleLock: { id: 'toggleLock', name: 'Lock / Unlock Screen', desc: 'Lock player screen controls to prevent accidental clicks', icon: 'lock', defaultKeys: ['KeyX'], currentKeys: ['KeyX'], locked: true },
-            fullscreen: { id: 'fullscreen', name: 'Toggle Fullscreen', desc: 'Enter or exit fullscreen video mode', icon: 'fullscreen', defaultKeys: ['KeyF'], currentKeys: ['KeyF'], locked: false },
-            mute: { id: 'mute', name: 'Mute / Unmute', desc: 'Toggle audio sound muting', icon: 'volume_off', defaultKeys: ['KeyM'], currentKeys: ['KeyM'], locked: false },
-            screenshot: { id: 'screenshot', name: 'Capture Snapshot', desc: 'Capture Ultra-HD video snapshot', icon: 'photo_camera', defaultKeys: ['KeyS'], currentKeys: ['KeyS'], locked: false },
-            toggleLoop: { id: 'toggleLoop', name: 'Loop / Random / A-B Mode', desc: 'Cycle Track Loop, Random Shuffle, and A-B Markers', icon: 'repeat', defaultKeys: ['KeyB'], currentKeys: ['KeyB'], locked: false },
-            prevTrack: { id: 'prevTrack', name: 'Previous Media', desc: 'Play previous file in playlist', icon: 'skip_previous', defaultKeys: ['Shift+KeyP'], currentKeys: ['Shift+KeyP'], locked: false },
-            nextTrack: { id: 'nextTrack', name: 'Next Media', desc: 'Play next file in playlist', icon: 'skip_next', defaultKeys: ['Shift+KeyN'], currentKeys: ['Shift+KeyN'], locked: false },
-            stepFrameForward: { id: 'stepFrameForward', name: 'Step +1 Frame Forward', desc: 'Advance video exactly +1 frame (1/30s)', icon: 'redo', defaultKeys: ['Period', 'KeyE'], currentKeys: ['Period', 'KeyE'], locked: false },
-            stepFrameBackward: { id: 'stepFrameBackward', name: 'Step -1 Frame Backward', desc: 'Rewind video exactly -1 frame (1/30s)', icon: 'undo', defaultKeys: ['Comma'], currentKeys: ['Comma'], locked: false },
-            speedUp: { id: 'speedUp', name: 'Speed Up (+0.25x)', desc: 'Increase playback rate', icon: 'fast_forward', defaultKeys: ['BracketRight'], currentKeys: ['BracketRight'], locked: false },
-            speedDown: { id: 'speedDown', name: 'Speed Down (-0.25x)', desc: 'Decrease playback rate', icon: 'fast_rewind', defaultKeys: ['BracketLeft'], currentKeys: ['BracketLeft'], locked: false },
-            speedReset: { id: 'speedReset', name: 'Reset Speed (1.0x)', desc: 'Reset speed back to normal 1x', icon: 'speed', defaultKeys: ['Equal', 'Backspace'], currentKeys: ['Equal', 'Backspace'], locked: false },
-            toggleSubtitles: { id: 'toggleSubtitles', name: 'Toggle Subtitles', desc: 'Turn closed captions / subtitles on or off', icon: 'subtitles', defaultKeys: ['KeyC'], currentKeys: ['KeyC'], locked: false },
-            toggleEq: { id: 'toggleEq', name: 'Equalizer Preset', desc: 'Cycle Normal, Voice Clarity, and Bass Boost', icon: 'equalizer', defaultKeys: ['KeyQ'], currentKeys: ['KeyQ'], locked: false },
-            toggleNorm: { id: 'toggleNorm', name: 'Volume Normalizer', desc: 'Toggle dynamic loudness normalizer', icon: 'graphic_eq', defaultKeys: ['KeyV'], currentKeys: ['KeyV'], locked: false },
-            togglePip: { id: 'togglePip', name: 'Picture-in-Picture', desc: 'Floating desktop overlay window', icon: 'picture_in_picture_alt', defaultKeys: ['KeyI'], currentKeys: ['KeyI'], locked: false },
-            toggleTheater: { id: 'toggleTheater', name: 'Theater Ambilight', desc: 'Toggle theater mode with ambient glow', icon: 'movie', defaultKeys: ['KeyT'], currentKeys: ['KeyT'], locked: false },
-            toggleMusic: { id: 'toggleMusic', name: 'Music Mode', desc: 'Switch player into specialized Music Mode', icon: 'music_note', defaultKeys: ['KeyU'], currentKeys: ['KeyU'], locked: false }
+            togglePlay: { id: 'togglePlay', name: 'Play / Pause', desc: 'Play or pause media', icon: 'play_arrow', defaultKeys: ['Space', 'KeyK'], currentKeys: ['Space', 'KeyK'], locked: false },
+            seekForward: { id: 'seekForward', name: 'Seek Forward', desc: 'Skip forward in media', icon: 'forward_10', defaultKeys: ['ArrowRight', 'KeyL'], currentKeys: ['ArrowRight', 'KeyL'], locked: false },
+            seekBackward: { id: 'seekBackward', name: 'Seek Backward', desc: 'Skip backward in media', icon: 'replay_10', defaultKeys: ['ArrowLeft', 'KeyJ'], currentKeys: ['ArrowLeft', 'KeyJ'], locked: false },
+            volumeUp: { id: 'volumeUp', name: 'Volume Up (+5%)', desc: 'Increase audio volume', icon: 'volume_up', defaultKeys: ['ArrowUp'], currentKeys: ['ArrowUp'], locked: false },
+            volumeDown: { id: 'volumeDown', name: 'Volume Down (-5%)', desc: 'Decrease audio volume', icon: 'volume_down', defaultKeys: ['ArrowDown'], currentKeys: ['ArrowDown'], locked: false },
+            brightnessUp: { id: 'brightnessUp', name: 'Brightness Up', desc: 'Increase screen brightness', icon: 'brightness_high', defaultKeys: ['Ctrl+ArrowUp'], currentKeys: ['Ctrl+ArrowUp'], locked: false },
+            brightnessDown: { id: 'brightnessDown', name: 'Brightness Down', desc: 'Decrease screen brightness', icon: 'brightness_low', defaultKeys: ['Ctrl+ArrowDown'], currentKeys: ['Ctrl+ArrowDown'], locked: false },
+            toggleLock: { id: 'toggleLock', name: 'Screen Lock', desc: 'Lock or unlock controls', icon: 'lock', defaultKeys: ['KeyX'], currentKeys: ['KeyX'], locked: true },
+            fullscreen: { id: 'fullscreen', name: 'Fullscreen', desc: 'Toggle fullscreen view', icon: 'fullscreen', defaultKeys: ['KeyF'], currentKeys: ['KeyF'], locked: false },
+            mute: { id: 'mute', name: 'Mute Audio', desc: 'Mute or unmute sound', icon: 'volume_off', defaultKeys: ['KeyM'], currentKeys: ['KeyM'], locked: false },
+            screenshot: { id: 'screenshot', name: 'Capture & Record', desc: 'Take snapshot or record clip', icon: 'photo_camera', defaultKeys: ['KeyS'], currentKeys: ['KeyS'], locked: false },
+            toggleLoop: { id: 'toggleLoop', name: 'Loop & A-B Repeat', desc: 'Cycle loop, shuffle & A-B repeat', icon: 'repeat', defaultKeys: ['KeyB'], currentKeys: ['KeyB'], locked: false },
+            prevTrack: { id: 'prevTrack', name: 'Previous Track', desc: 'Play previous media file', icon: 'skip_previous', defaultKeys: ['Shift+KeyP'], currentKeys: ['Shift+KeyP'], locked: false },
+            nextTrack: { id: 'nextTrack', name: 'Next Track', desc: 'Play next media file', icon: 'skip_next', defaultKeys: ['Shift+KeyN'], currentKeys: ['Shift+KeyN'], locked: false },
+            stepFrameForward: { id: 'stepFrameForward', name: 'Next Frame', desc: 'Advance 1 video frame', icon: 'redo', defaultKeys: ['Period', 'KeyE'], currentKeys: ['Period', 'KeyE'], locked: false },
+            stepFrameBackward: { id: 'stepFrameBackward', name: 'Previous Frame', desc: 'Rewind 1 video frame', icon: 'undo', defaultKeys: ['Comma'], currentKeys: ['Comma'], locked: false },
+            speedUp: { id: 'speedUp', name: 'Speed Up', desc: 'Increase playback speed', icon: 'fast_forward', defaultKeys: ['BracketRight'], currentKeys: ['BracketRight'], locked: false },
+            speedDown: { id: 'speedDown', name: 'Speed Down', desc: 'Decrease playback speed', icon: 'fast_rewind', defaultKeys: ['BracketLeft'], currentKeys: ['BracketLeft'], locked: false },
+            speedReset: { id: 'speedReset', name: 'Normal Speed (1x)', desc: 'Reset speed to 1.0x', icon: 'speed', defaultKeys: ['Equal', 'Backspace'], currentKeys: ['Equal', 'Backspace'], locked: false },
+            toggleSubtitles: { id: 'toggleSubtitles', name: 'Subtitles / Lyrics', desc: 'Toggle captions or lyrics', icon: 'subtitles', defaultKeys: ['KeyC'], currentKeys: ['KeyC'], locked: false },
+            toggleEq: { id: 'toggleEq', name: 'Equalizer Preset', desc: 'Cycle audio EQ presets', icon: 'equalizer', defaultKeys: ['KeyQ'], currentKeys: ['KeyQ'], locked: false },
+            toggleNorm: { id: 'toggleNorm', name: 'Volume Normalizer', desc: 'Balance loud and quiet audio', icon: 'graphic_eq', defaultKeys: ['KeyV'], currentKeys: ['KeyV'], locked: false },
+            togglePip: { id: 'togglePip', name: 'Mini Window (PiP)', desc: 'Float video in mini window', icon: 'picture_in_picture_alt', defaultKeys: ['KeyI'], currentKeys: ['KeyI'], locked: false },
+            toggleTheater: { id: 'toggleTheater', name: 'Cinema Mode', desc: 'Toggle Cinema Ambilight mode', icon: 'movie', defaultKeys: ['KeyT'], currentKeys: ['KeyT'], locked: false },
+            toggleMusic: { id: 'toggleMusic', name: 'Audio Mode', desc: 'Switch to Audio mode', icon: 'music_note', defaultKeys: ['KeyU'], currentKeys: ['KeyU'], locked: false },
+            aspectRatio: { id: 'aspectRatio', name: 'Screen Ratio', desc: 'Change video aspect ratio', icon: 'aspect_ratio', defaultKeys: ['KeyA'], currentKeys: ['KeyA'], locked: false },
+            toggleNotes: { id: 'toggleNotes', name: 'Lecture Notes', desc: 'Open timestamped notes drawer', icon: 'edit_note', defaultKeys: ['Alt+KeyN'], currentKeys: ['Alt+KeyN'], locked: false },
+            studyTimer: { id: 'studyTimer', name: 'Study Timer', desc: 'Set focus break countdown', icon: 'timer', defaultKeys: ['Alt+KeyT'], currentKeys: ['Alt+KeyT'], locked: false },
+            moreOptions: { id: 'moreOptions', name: 'More Tools', desc: 'Open audio, video & subtitle tools', icon: 'more_vert', defaultKeys: ['KeyO'], currentKeys: ['KeyO'], locked: false },
+            spatialAudio: { id: 'spatialAudio', name: '3D Spatial Audio', desc: 'Toggle 3D surround sound', icon: 'spatial_audio', defaultKeys: ['Alt+KeyS'], currentKeys: ['Alt+KeyS'], locked: false },
+            avSync: { id: 'avSync', name: 'A/V & Sub Sync', desc: 'Adjust audio & subtitle delay', icon: 'sync', defaultKeys: ['Alt+KeyY'], currentKeys: ['Alt+KeyY'], locked: false },
+            videoSharpness: { id: 'videoSharpness', name: 'HD Sharpness', desc: 'Enhance video edge clarity', icon: 'tune', defaultKeys: ['Alt+KeyH'], currentKeys: ['Alt+KeyH'], locked: false },
+            nightMode: { id: 'nightMode', name: 'Night Eye Care', desc: 'Reduce screen blue light', icon: 'visibility', defaultKeys: ['Alt+KeyE'], currentKeys: ['Alt+KeyE'], locked: false },
+            togglePdf: { id: 'togglePdf', name: 'Split PDF Reader', desc: 'Toggle side-by-side PDF panel', icon: 'picture_as_pdf', defaultKeys: ['Ctrl+KeyP'], currentKeys: ['Ctrl+KeyP'], locked: false },
+            pdfFitWidth: { id: 'pdfFitWidth', name: 'Fit PDF Width', desc: 'Fit PDF page to panel width', icon: 'fit_screen', defaultKeys: ['Ctrl+Digit9'], currentKeys: ['Ctrl+Digit9'], locked: false },
+            pdfZoomIn: { id: 'pdfZoomIn', name: 'PDF Zoom In', desc: 'Enlarge PDF page view', icon: 'zoom_in', defaultKeys: ['Ctrl+Equal'], currentKeys: ['Ctrl+Equal'], locked: false },
+            pdfZoomOut: { id: 'pdfZoomOut', name: 'PDF Zoom Out', desc: 'Shrink PDF page view', icon: 'zoom_out', defaultKeys: ['Ctrl+Minus'], currentKeys: ['Ctrl+Minus'], locked: false },
+            pdfRotate: { id: 'pdfRotate', name: 'Rotate PDF', desc: 'Rotate PDF page 90° clockwise', icon: 'rotate_right', defaultKeys: ['Alt+KeyR'], currentKeys: ['Alt+KeyR'], locked: false },
+            pdfTheme: { id: 'pdfTheme', name: 'PDF Theme', desc: 'Cycle Light, Dark & Sepia PDF', icon: 'palette', defaultKeys: ['Alt+KeyM'], currentKeys: ['Alt+KeyM'], locked: false },
+            pdfSearch: { id: 'pdfSearch', name: 'Search PDF', desc: 'Find text inside PDF slides', icon: 'search', defaultKeys: ['Ctrl+KeyF'], currentKeys: ['Ctrl+KeyF'], locked: false },
+            pdfThumbnails: { id: 'pdfThumbnails', name: 'Slide Grid', desc: 'Show PDF page thumbnails', icon: 'grid_view', defaultKeys: ['Alt+KeyG'], currentKeys: ['Alt+KeyG'], locked: false },
+            pdfPinNote: { id: 'pdfPinNote', name: 'Pin Slide Note', desc: 'Link PDF slide to video time', icon: 'bookmark_add', defaultKeys: ['Ctrl+KeyB'], currentKeys: ['Ctrl+KeyB'], locked: false },
+            pdfDownload: { id: 'pdfDownload', name: 'Save PDF', desc: 'Download current PDF file', icon: 'download', defaultKeys: ['Ctrl+Shift+KeyS'], currentKeys: ['Ctrl+Shift+KeyS'], locked: false },
+            pdfFullscreen: { id: 'pdfFullscreen', name: 'PDF Fullscreen', desc: 'Expand PDF reader to full screen', icon: 'fullscreen', defaultKeys: ['Shift+KeyF'], currentKeys: ['Shift+KeyF'], locked: false },
+            goHome: { id: 'goHome', name: 'Home Screen', desc: 'Return to Media Library home', icon: 'home', defaultKeys: ['Alt+KeyH'], currentKeys: ['Alt+KeyH'], locked: false },
+            openSettings: { id: 'openSettings', name: 'Open Settings', desc: 'Open player settings panel', icon: 'settings', defaultKeys: ['Ctrl+Comma'], currentKeys: ['Ctrl+Comma'], locked: false },
+            addFolder: { id: 'addFolder', name: 'Add Folder', desc: 'Link a local media folder', icon: 'create_new_folder', defaultKeys: ['Ctrl+Shift+KeyO'], currentKeys: ['Ctrl+Shift+KeyO'], locked: false },
+            toggleView: { id: 'toggleView', name: 'Grid / List View', desc: 'Switch library grid or list layout', icon: 'grid_view', defaultKeys: ['Ctrl+KeyG'], currentKeys: ['Ctrl+KeyG'], locked: false },
+            deleteMedia: { id: 'deleteMedia', name: 'Delete Media', desc: 'Delete current file & go home', icon: 'delete_forever', defaultKeys: ['Shift+Delete'], currentKeys: ['Shift+Delete'], locked: false }
         };
 
         let userCustomShortcuts = {};
@@ -17785,6 +18143,26 @@
                 .replace(/Slash/g, '/')
                 .replace(/Backslash/g, '\\')
                 .replace(/\+/g, ' + ');
+        }
+
+        function formatCompactKeyBadge(keyStr) {
+            if (!keyStr) return '';
+            return keyStr
+                .replace(/Key/g, '')
+                .replace(/Digit/g, '')
+                .replace(/ArrowRight/g, '→')
+                .replace(/ArrowLeft/g, '←')
+                .replace(/ArrowUp/g, '↑')
+                .replace(/ArrowDown/g, '↓')
+                .replace(/BracketRight/g, ']')
+                .replace(/BracketLeft/g, '[')
+                .replace(/Period/g, '.')
+                .replace(/Comma/g, ',')
+                .replace(/Equal/g, '+')
+                .replace(/Minus/g, '-')
+                .replace(/Delete/g, 'Del')
+                .replace(/Escape/g, 'Esc')
+                .replace(/\s*\+\s*/g, '+');
         }
 
         function getCustomShortcuts() {
@@ -17951,7 +18329,7 @@
             },
             toggleSubtitles: () => {
                 const customSubRender = document.getElementById('custom-subtitle-render');
-                if (customSubRender) {
+                if (customSubRender && customSubRender.innerHTML.trim() !== '') {
                     const isHidden = customSubRender.style.display === 'none';
                     customSubRender.style.display = isHidden ? 'block' : 'none';
                     showToast(isHidden ? "💬 Subtitles Display Enabled" : "💬 Subtitles Display Hidden");
@@ -17970,7 +18348,31 @@
             toggleMusic: () => {
                 if (isMusicMode) setPlayerMode('lecture');
                 else setPlayerMode('music');
-            }
+            },
+            aspectRatio: () => document.getElementById('aspect-btn')?.click(),
+            toggleNotes: () => document.getElementById('notes-btn')?.click(),
+            studyTimer: () => document.getElementById('pomo-toggle-btn')?.click(),
+            moreOptions: () => document.getElementById('more-toggle-btn')?.click(),
+            spatialAudio: () => document.getElementById('spatial-btn')?.click(),
+            avSync: () => document.getElementById('sync-btn')?.click(),
+            videoSharpness: () => document.getElementById('sharp-btn')?.click(),
+            nightMode: () => document.getElementById('eyecare-btn')?.click(),
+            togglePdf: () => document.getElementById('top-pdf-btn')?.click(),
+            pdfFitWidth: () => document.getElementById('pdf-zoom-auto-fit-btn')?.click(),
+            pdfZoomIn: () => document.getElementById('pdf-zoom-in-btn')?.click(),
+            pdfZoomOut: () => document.getElementById('pdf-zoom-out-btn')?.click(),
+            pdfRotate: () => document.getElementById('pdf-rotate-btn')?.click(),
+            pdfTheme: () => document.getElementById('pdf-theme-btn')?.click(),
+            pdfSearch: () => document.getElementById('pdf-search-toggle-btn')?.click(),
+            pdfThumbnails: () => document.getElementById('pdf-thumbnails-toggle-btn')?.click(),
+            pdfPinNote: () => document.getElementById('pdf-pin-note-btn')?.click(),
+            pdfDownload: () => document.getElementById('pdf-download-btn')?.click(),
+            pdfFullscreen: () => document.getElementById('pdf-fullscreen-btn')?.click(),
+            goHome: () => document.getElementById('home-btn-standalone')?.click(),
+            openSettings: () => document.getElementById('nav-rail-settings')?.click(),
+            addFolder: () => document.getElementById('add-linked-folder-btn')?.click(),
+            toggleView: () => document.getElementById('view-toggle-btn')?.click(),
+            deleteMedia: () => document.getElementById('menu-delete-current-video')?.click()
         };
 
         function getEventKeyCombo(e) {
@@ -18002,7 +18404,7 @@
             if (shortcuts[actionId]) {
                 shortcuts[actionId].currentKeys = [newCombo];
                 saveCustomShortcuts(shortcuts);
-                showToast(`✅ Shortcut updated: ${shortcuts[actionId].name} -> [${formatKeyBadge(newCombo)}]`);
+                showToast(`✅ Shortcut updated: ${shortcuts[actionId].name} -> [${formatCompactKeyBadge(newCombo)}]`);
             }
             recordingShortcutAction = null;
             renderShortcutsSettings();
@@ -18169,9 +18571,6 @@
                 return;
             }
 
-            // Ignore hotkeys on start screen
-            if (startScreen.style.display !== 'none') return;
-
             // Ignore hotkeys when typing in text inputs or textareas
             if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
                 if (e.key === 'Escape') {
@@ -18183,6 +18582,10 @@
             const combo = getEventKeyCombo(e);
             const keyLower = e.key ? e.key.toLowerCase() : '';
             const actionId = zeroLatencyKeyMap[combo] || zeroLatencyKeyMap[e.code] || zeroLatencyKeyMap[keyLower] || zeroLatencyKeyMap[e.key];
+
+            // Global actions allowed even on start screen
+            const HOME_ALLOWED_ACTIONS = ['openSettings', 'addFolder', 'toggleView', 'goHome'];
+            if (startScreen.style.display !== 'none' && !HOME_ALLOWED_ACTIONS.includes(actionId)) return;
 
             // Module 3: Screen Lock Behavior Handling
             // If screen is locked: only shortcuts with locked: true (🔒) are allowed to execute
@@ -18202,7 +18605,7 @@
             }
 
             // Direct numeric jumps: 0% to 90% (when not modified and screen is not locked)
-            if (!isLocked && e.key >= '0' && e.key <= '9' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+            if (startScreen.style.display === 'none' && !isLocked && e.key >= '0' && e.key <= '9' && !e.ctrlKey && !e.altKey && !e.metaKey) {
                 if (video && video.duration) {
                     const pct = parseInt(e.key, 10) * 0.1;
                     fastSeekTo(video.duration * pct);
@@ -18244,7 +18647,7 @@
         function drawWatermarkBadge(ctx, width, height, titleText, timeText) {
             if (!AppState.captureWatermark) return;
 
-            const fontFam = AppState.font || 'Roboto';
+            const fontFam = AppState.font || DEFAULT_ROUNDED_FONT;
             const badgeH = Math.max(54, Math.round(height * 0.075 * 0.75));
             const titleFontSize = Math.max(13, Math.round(badgeH * 0.28));
             const timeFontSize = Math.max(11, Math.round(badgeH * 0.22));
@@ -18258,7 +18661,7 @@
             const titleMetrics = ctx.measureText(dispTitle);
             const titleW = titleMetrics.width;
 
-            ctx.font = '600 ' + timeFontSize + 'px ' + fontFam;
+            ctx.font = '400 ' + timeFontSize + 'px ' + fontFam;
             const timeMetrics = ctx.measureText(dispTime);
             const timeW = timeMetrics.width;
             ctx.restore();
@@ -18315,7 +18718,7 @@
             ctx.fillText(dispTitle, padX + hPadding, padY + badgeH * 0.36, maxTextDrawW);
 
             ctx.fillStyle = AppState.customColor || "#00FF66";
-            ctx.font = '600 ' + timeFontSize + 'px ' + fontFam;
+            ctx.font = '400 ' + timeFontSize + 'px ' + fontFam;
             ctx.fillText(dispTime, padX + hPadding, padY + badgeH * 0.72, maxTextDrawW);
             ctx.restore();
         }
@@ -18348,7 +18751,7 @@
                 ctx.fillStyle = "rgba(0,0,0,0.6)";
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.fillStyle = "#FFB74D";
-                ctx.font = "bold 24px 'Roboto', sans-serif";
+                ctx.font = "bold 24px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif";
                 ctx.textAlign = "center";
                 ctx.fillText("⚠️ Watermark is currently turned OFF in Settings", canvas.width / 2, canvas.height / 2);
                 ctx.restore();
@@ -18372,7 +18775,10 @@
                 infoText.textContent = `Position: ${posName} • Border: ${borderName}`;
             }
 
-            overlay.classList.add('open');
+            overlay.style.display = 'flex';
+            requestAnimationFrame(() => {
+                overlay.classList.add('open');
+            });
         }
 
         function drawPreviewBackdrop(ctx, w, h) {
@@ -18395,17 +18801,25 @@
 
             // Center sample text
             ctx.fillStyle = "rgba(255,255,255,0.3)";
-            ctx.font = "bold 28px sans-serif";
+            ctx.font = "bold 28px 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', sans-serif";
             ctx.textAlign = "center";
             ctx.fillText("▶ Video Frame Preview Area", w / 2, h / 2);
             ctx.textAlign = "start";
         }
 
         document.getElementById('watermark-preview-dialog-close')?.addEventListener('click', () => {
-            document.getElementById('watermark-preview-dialog-overlay')?.classList.remove('open');
+            const ov = document.getElementById('watermark-preview-dialog-overlay');
+            if (ov) {
+                ov.classList.remove('open');
+                ov.style.display = 'none';
+            }
         });
         document.getElementById('watermark-preview-dialog-backdrop')?.addEventListener('click', () => {
-            document.getElementById('watermark-preview-dialog-overlay')?.classList.remove('open');
+            const ov = document.getElementById('watermark-preview-dialog-overlay');
+            if (ov) {
+                ov.classList.remove('open');
+                ov.style.display = 'none';
+            }
         });
         document.getElementById('watermark-preview-refresh-btn')?.addEventListener('click', () => {
             openWatermarkPreviewModal();
@@ -19039,7 +19453,7 @@
 
                 if (loadedFiles.length === 1) {
                     const file = loadedFiles[0];
-                    if (file.name.match(/\.(srt|vtt|ass|ssa)$/i)) {
+                    if (file.name.match(/\.(lrc|srt|vtt|ass|ssa|sub|sbv|smi|sami|ttml|dfxp|xml|txt)$/i)) {
                         handleSubtitleFile(file);
                     } else if (file.name.endsWith('.json')) {
                         const content = await file.text();
@@ -19148,6 +19562,368 @@
                 }
             });
         }
+
+        /* 7. 2-SECOND CONTINUOUS HOLD BUTTON DETAILS POPOVER ENGINE (MATCHING REFERENCE SCREENSHOT) */
+        (function initTwoSecondHoldButtonDetails() {
+            const popover = document.getElementById('am-hold-details-popover');
+            const textEl = document.getElementById('am-hold-tooltip-text');
+            const kbdEl = document.getElementById('am-hold-tooltip-kbd');
+            if (!popover || !textEl || !kbdEl) return;
+
+            const BUTTON_DETAILS_CATALOG = {
+                // Player Transport & Bottom Bar Controls
+                'play-pause-btn': { title: 'Play / Pause: Start or pause playback', shortcutAction: 'togglePlay', fallbackKey: 'Space' },
+                'mini-play-btn': { title: 'Play / Pause: Toggle mini player playback', shortcutAction: 'togglePlay', fallbackKey: 'Space' },
+                'rewind-btn': { title: 'Rewind: Skip backward in media', shortcutAction: 'seekBackward', fallbackKey: '←' },
+                'forward-btn': { title: 'Forward: Skip forward in media', shortcutAction: 'seekForward', fallbackKey: '→' },
+                'prev-btn': { title: 'Previous: Play previous media file', shortcutAction: 'prevTrack', fallbackKey: 'Shift+P' },
+                'next-btn': { title: 'Next: Play next media file', shortcutAction: 'nextTrack', fallbackKey: 'Shift+N' },
+                'mute-btn': { title: 'Mute: Mute or unmute audio', shortcutAction: 'mute', fallbackKey: 'M' },
+                'ab-btn': { title: 'Loop Mode: Cycle loop, shuffle & A-B', shortcutAction: 'toggleLoop', fallbackKey: 'B' },
+                'pomo-toggle-btn': { title: 'Study Timer: Set focus break timer', shortcutAction: 'studyTimer', fallbackKey: 'Alt+T' },
+                'screenshot-btn': { title: 'Capture: Save frame or record clip', shortcutAction: 'screenshot', fallbackKey: 'S' },
+                'pip-btn': { title: 'Mini Window: Float video on screen', shortcutAction: 'togglePip', fallbackKey: 'I' },
+                'speed-btn': { title: 'Speed: Change playback speed', shortcutAction: 'speedUp', fallbackKey: ']' },
+                'more-toggle-btn': { title: 'More Tools: Audio, video & subtitle menu', shortcutAction: 'moreOptions', fallbackKey: 'O' },
+                'fullscreen-btn': { title: 'Fullscreen: Toggle full screen view', shortcutAction: 'fullscreen', fallbackKey: 'F' },
+
+                // Top Player Bar Controls
+                'lock-btn': { title: 'Screen Lock: Lock player controls', shortcutAction: 'toggleLock', fallbackKey: 'X' },
+                'home-btn': { title: 'Home: Return to Media Library', shortcutAction: 'goHome', fallbackKey: 'Alt+H' },
+                'home-btn-standalone': { title: 'Home: Return to Media Library', shortcutAction: 'goHome', fallbackKey: 'Alt+H' },
+                'aspect-btn': { title: 'Screen Ratio: Change video aspect fit', shortcutAction: 'aspectRatio', fallbackKey: 'A' },
+                'notes-btn': { title: 'Lecture Notes: Open timestamped notes', shortcutAction: 'toggleNotes', fallbackKey: 'Alt+N' },
+                'top-pdf-btn': { title: 'Split PDF: Toggle side-by-side PDF', shortcutAction: 'togglePdf', fallbackKey: 'Ctrl+P' },
+                'pdf-toggle-btn': { title: 'Split PDF: Toggle side-by-side PDF', shortcutAction: 'togglePdf', fallbackKey: 'Ctrl+P' },
+
+                // Split-View PDF Reader Controls
+                'pdf-zoom-auto-fit-btn': { title: 'Fit Width: Match PDF to panel width', shortcutAction: 'pdfFitWidth', fallbackKey: 'Ctrl+9' },
+                'pdf-fit-screen-btn': { title: 'Fit Width: Match PDF to panel width', shortcutAction: 'pdfFitWidth', fallbackKey: 'Ctrl+9' },
+                'pdf-zoom-in-btn': { title: 'Zoom In: Enlarge PDF page', shortcutAction: 'pdfZoomIn', fallbackKey: 'Ctrl++' },
+                'pdf-zoom-out-btn': { title: 'Zoom Out: Shrink PDF page', shortcutAction: 'pdfZoomOut', fallbackKey: 'Ctrl+-' },
+                'pdf-rotate-btn': { title: 'Rotate PDF: Turn page 90° clockwise', shortcutAction: 'pdfRotate', fallbackKey: 'Alt+R' },
+                'pdf-theme-btn': { title: 'PDF Theme: Switch Light, Dark or Sepia', shortcutAction: 'pdfTheme', fallbackKey: 'Alt+M' },
+                'pdf-search-toggle-btn': { title: 'Search PDF: Find text in slides', shortcutAction: 'pdfSearch', fallbackKey: 'Ctrl+F' },
+                'pdf-thumbnails-toggle-btn': { title: 'Slide Grid: Show page thumbnails', shortcutAction: 'pdfThumbnails', fallbackKey: 'Alt+G' },
+                'pdf-pin-note-btn': { title: 'Pin Slide: Bookmark slide to video time', shortcutAction: 'pdfPinNote', fallbackKey: 'Ctrl+B' },
+                'pdf-download-btn': { title: 'Save PDF: Download active PDF file', shortcutAction: 'pdfDownload', fallbackKey: 'Ctrl+Shift+S' },
+                'pdf-fullscreen-btn': { title: 'PDF Fullscreen: Expand PDF reader', shortcutAction: 'pdfFullscreen', fallbackKey: 'Shift+F' },
+                'pdf-prev-page-btn': { title: 'Prev Page: Go to previous slide', fallbackKey: 'PgUp' },
+                'pdf-next-page-btn': { title: 'Next Page: Go to next slide', fallbackKey: 'PgDn' },
+                'pdf-toggle-hide-btn': { title: 'Close PDF: Hide split PDF reader', fallbackKey: 'Esc' },
+                'pdf-close-btn': { title: 'Close PDF: Hide split PDF reader', fallbackKey: 'Esc' },
+                'pdf-open-btn': { title: 'Open PDF: Load local PDF file', fallbackKey: 'Ctrl+O' },
+                'pdf-load-sample-btn': { title: 'Sample PDF: Load demo lecture slides', fallbackKey: 'Alt+P' },
+
+                // More Menu Tools & DSP Options
+                'menu-new-music': { title: 'Open Audio: Play music or audio file', shortcutAction: 'toggleMusic', fallbackKey: 'U' },
+                'menu-new-lecture': { title: 'Open Lecture: Play study video', fallbackKey: 'Ctrl+L' },
+                'menu-new-theater': { title: 'Cinema Mode: Play with Ambilight glow', shortcutAction: 'toggleTheater', fallbackKey: 'T' },
+                'menu-upload-sub': { title: 'Subtitles / Lyrics: Load captions or lyrics', shortcutAction: 'toggleSubtitles', fallbackKey: 'C' },
+                'menu-delete-current-video': { title: 'Delete Media: Remove file & go Home', shortcutAction: 'deleteMedia', fallbackKey: 'Shift+Del' },
+                'sync-btn': { title: 'A/V Sync: Adjust audio & subtitle delay', shortcutAction: 'avSync', fallbackKey: 'Alt+Y' },
+                'spatial-btn': { title: '3D Audio: Toggle spatial surround sound', shortcutAction: 'spatialAudio', fallbackKey: 'Alt+S' },
+                'eq-btn': { title: 'Equalizer: Cycle audio sound presets', shortcutAction: 'toggleEq', fallbackKey: 'Q' },
+                'norm-btn': { title: 'Normalizer: Balance loud & quiet audio', shortcutAction: 'toggleNorm', fallbackKey: 'V' },
+                'silence-skip-btn': { title: 'Skip Silence: Fast-forward silent parts', fallbackKey: 'Alt+K' },
+                'sharp-btn': { title: 'HD Sharpness: Enhance video clarity', shortcutAction: 'videoSharpness', fallbackKey: 'Alt+H' },
+                'eyecare-btn': { title: 'Night Mode: Reduce screen blue light', shortcutAction: 'nightMode', fallbackKey: 'Alt+E' },
+                'open-settings-menu-btn': { title: 'Settings: Open player settings', shortcutAction: 'openSettings', fallbackKey: 'Ctrl+,' },
+
+                // Home Screen & Material Navigation Rail
+                'nav-rail-settings': { title: 'Settings: Customize player & shortcuts', shortcutAction: 'openSettings', fallbackKey: 'Ctrl+,' },
+                'settings-btn': { title: 'Settings: Customize player & shortcuts', shortcutAction: 'openSettings', fallbackKey: 'Ctrl+,' },
+                'home-settings-btn': { title: 'Settings: Customize player & shortcuts', shortcutAction: 'openSettings', fallbackKey: 'Ctrl+,' },
+                'nav-rail-home': { title: 'Home: View all media files', shortcutAction: 'goHome', fallbackKey: 'Alt+H' },
+                'nav-rail-folders': { title: 'Folders: Browse linked media folders', shortcutAction: 'addFolder', fallbackKey: 'Ctrl+Shift+O' },
+                'nav-rail-history': { title: 'History: View recently played media', fallbackKey: 'Ctrl+H' },
+                'card-audio-upload': { title: 'Audio Mode: Open music with visualizer', shortcutAction: 'toggleMusic', fallbackKey: 'U' },
+                'card-video-upload': { title: 'Lecture Mode: Study with notes & PDF', fallbackKey: 'Ctrl+L' },
+                'card-theater-upload': { title: 'Cinema Mode: Watch with Ambilight glow', shortcutAction: 'toggleTheater', fallbackKey: 'T' },
+                'card-folder-upload': { title: 'Open Folder: Load folder playlist', shortcutAction: 'addFolder', fallbackKey: 'Ctrl+Shift+O' },
+                'add-linked-folder-btn': { title: 'Add Folder: Link local media folder', shortcutAction: 'addFolder', fallbackKey: 'Ctrl+Shift+O' },
+                'url-play-btn': { title: 'Play Stream: Open direct media URL', fallbackKey: 'Enter' },
+                'view-toggle-btn': { title: 'Switch View: Toggle grid or list layout', shortcutAction: 'toggleView', fallbackKey: 'Ctrl+G' },
+                'clear-explorer-btn': { title: 'Clear Library: Remove unlinked list items', fallbackKey: 'Alt+Del' },
+
+                // Notes, Completion HUD & Dialog Actions
+                'add-note-btn': { title: 'Save Note: Pin note at current time', fallbackKey: 'Ctrl+Enter' },
+                'export-notes-btn': { title: 'Export Notes: Download notes as text', fallbackKey: 'Ctrl+S' },
+                'close-notes-btn': { title: 'Close Notes: Hide lecture notes drawer', shortcutAction: 'toggleNotes', fallbackKey: 'Alt+N' },
+                'close-settings-btn': { title: 'Close Settings: Return to workspace', fallbackKey: 'Esc' },
+                'hud-delete-video-btn': { title: 'Complete & Delete: Delete file & go Home', shortcutAction: 'deleteMedia', fallbackKey: 'Shift+Del' },
+                'hud-next-episode-btn': { title: 'Play Next: Start next file in playlist', shortcutAction: 'nextTrack', fallbackKey: 'Shift+N' },
+                'hud-prev-episode-btn': { title: 'Play Prev: Start previous file', shortcutAction: 'prevTrack', fallbackKey: 'Shift+P' },
+                'hud-replay-btn': { title: 'Replay: Watch current media again', shortcutAction: 'togglePlay', fallbackKey: 'Space' },
+                'capture-live-preview-btn': { title: 'Watermark Preview: Preview badge on video', fallbackKey: 'Alt+W' },
+                'reset-shortcuts-btn': { title: 'Reset Shortcuts: Restore default hotkeys', fallbackKey: 'Alt+R' }
+            };
+
+            function getActiveShortcutLabel(actionId, fallbackKey) {
+                try {
+                    if (actionId && typeof getCustomShortcuts === 'function') {
+                        const map = getCustomShortcuts();
+                        if (map && map[actionId] && Array.isArray(map[actionId].currentKeys) && map[actionId].currentKeys.length > 0) {
+                            const raw = map[actionId].currentKeys[0];
+                            if (typeof formatCompactKeyBadge === 'function') return formatCompactKeyBadge(raw);
+                            if (typeof formatKeyBadge === 'function') return formatKeyBadge(raw);
+                            return raw;
+                        }
+                    }
+                } catch (e) {}
+                return fallbackKey || '';
+            }
+
+            function resolveButtonInfo(btn) {
+                if (!btn) return null;
+                const id = btn.id || '';
+                if (id && BUTTON_DETAILS_CATALOG[id]) {
+                    const entry = BUTTON_DETAILS_CATALOG[id];
+                    return {
+                        text: entry.title,
+                        kbd: getActiveShortcutLabel(entry.shortcutAction, entry.fallbackKey)
+                    };
+                }
+
+                // Dynamic Shortcut table row buttons (Change / Reset / Lock)
+                if (btn.classList.contains('shortcut-action-btn') || btn.classList.contains('shortcut-reset-btn') || btn.classList.contains('shortcut-lock-btn')) {
+                    const actionId = btn.getAttribute('data-action');
+                    const kbd = getActiveShortcutLabel(actionId, '');
+                    if (btn.classList.contains('shortcut-action-btn')) {
+                        return { text: 'Change Shortcut: Press new key to rebind', kbd };
+                    }
+                    if (btn.classList.contains('shortcut-reset-btn')) {
+                        return { text: 'Reset Key: Restore default shortcut key', kbd };
+                    }
+                    return { text: 'Screen Lock Rule: Toggle shortcut when locked', kbd };
+                }
+
+                // Settings Tabs
+                if (btn.classList.contains('settings-tab-btn')) {
+                    const tabLabel = (btn.innerText || btn.textContent || '').replace(/^[a-z0-9_]+\s*/i, '').trim();
+                    return {
+                        text: `${tabLabel}: Open ${tabLabel.toLowerCase()} settings`,
+                        kbd: getActiveShortcutLabel('openSettings', 'Ctrl+,')
+                    };
+                }
+
+                // Playback Speed Menu Items
+                if (btn.classList.contains('speed-item')) {
+                    const sp = btn.getAttribute('data-speed') || '1';
+                    return {
+                        text: `Speed ${sp}x: Set playback rate to ${sp}x`,
+                        kbd: getActiveShortcutLabel('speedUp', ']')
+                    };
+                }
+
+                // Aspect Ratio Menu Items
+                if (btn.classList.contains('aspect-item')) {
+                    const label = (btn.innerText || '').replace(/^[a-z0-9_]+\s*/i, '').trim();
+                    return {
+                        text: `Ratio: Apply ${label} screen fit`,
+                        kbd: getActiveShortcutLabel('aspectRatio', 'A')
+                    };
+                }
+
+                // Pomodoro Menu Items
+                if (btn.classList.contains('pomo-item')) {
+                    const mins = btn.getAttribute('data-time');
+                    return {
+                        text: mins === '0' ? 'Stop Timer: Turn off study timer' : `Study Timer: Focus for ${mins} mins`,
+                        kbd: getActiveShortcutLabel('studyTimer', 'Alt+T')
+                    };
+                }
+
+                // Custom Folder Chips on Home Screen
+                if (btn.classList.contains('homescreen-slot-chip')) {
+                    const folderName = btn.querySelector('.slot-chip-name')?.textContent || 'Folder';
+                    return {
+                        text: `${folderName}: Open linked folder media`,
+                        kbd: getActiveShortcutLabel('addFolder', 'Ctrl+Shift+O')
+                    };
+                }
+
+                // Preserve native title in data-am-title so native browser tooltip never collides
+                const rawTitle = btn.getAttribute('data-am-title') || btn.getAttribute('title') || btn.getAttribute('aria-label') || '';
+                const labelText = (btn.innerText || btn.textContent || '')
+                    .replace(/^[a-z0-9_]+\s*/i, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                let shortcutKey = btn.getAttribute('data-shortcut') || '';
+                const shortcutActionAttr = btn.getAttribute('data-shortcut-action') || '';
+                if (shortcutActionAttr) {
+                    shortcutKey = getActiveShortcutLabel(shortcutActionAttr, shortcutKey);
+                }
+
+                let cleanedTitle = rawTitle.trim();
+                const parenMatch = cleanedTitle.match(/\(([A-Za-z0-9+\-/\s,[\]]+)\)\s*$/);
+                if (parenMatch && !shortcutKey) {
+                    shortcutKey = parenMatch[1].trim();
+                    cleanedTitle = cleanedTitle.slice(0, parenMatch.index).trim();
+                }
+
+                let finalDescription = '';
+                if (cleanedTitle && cleanedTitle.includes(':')) {
+                    const parts = cleanedTitle.split(':');
+                    const head = parts[0].trim();
+                    const body = parts.slice(1).join(':').trim().split(/\s+/).slice(0, 6).join(' ');
+                    finalDescription = `${head}: ${body}`;
+                } else if (cleanedTitle && labelText && cleanedTitle.toLowerCase() !== labelText.toLowerCase() && labelText.length <= 24) {
+                    const shortBody = cleanedTitle.split(/\s+/).slice(0, 6).join(' ');
+                    finalDescription = `${labelText}: ${shortBody}`;
+                } else if (cleanedTitle) {
+                    const shortTitle = cleanedTitle.split(/\s+/).slice(0, 5).join(' ');
+                    finalDescription = `${shortTitle}: Quick action button`;
+                } else if (labelText && labelText.length <= 28) {
+                    finalDescription = `${labelText}: Toggle ${labelText.toLowerCase()}`;
+                } else {
+                    return null;
+                }
+
+                return {
+                    text: finalDescription,
+                    kbd: shortcutKey
+                };
+            }
+
+            function stripNativeTitles(el) {
+                let cur = el;
+                while (cur && cur !== document.body) {
+                    if (cur.hasAttribute && cur.hasAttribute('title')) {
+                        const t = cur.getAttribute('title');
+                        if (t) cur.setAttribute('data-am-title', t);
+                        cur.removeAttribute('title');
+                    }
+                    cur = cur.parentElement;
+                }
+            }
+
+            let holdTimer = null;
+            let activeButton = null;
+            let popoverShownByPress = false;
+
+            function showHoldPopover(btn) {
+                const info = resolveButtonInfo(btn);
+                if (!info || !info.text) return;
+
+                textEl.textContent = info.text;
+                if (info.kbd) {
+                    kbdEl.textContent = info.kbd;
+                    kbdEl.style.display = 'inline-block';
+                } else {
+                    kbdEl.style.display = 'none';
+                }
+
+                popover.classList.add('visible');
+                popover.setAttribute('aria-hidden', 'false');
+
+                // Position centered below (or above if near bottom edge) the button
+                const rect = btn.getBoundingClientRect();
+                const popRect = popover.getBoundingClientRect();
+                const popW = popRect.width || 320;
+                const popH = popRect.height || 44;
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+
+                let left = rect.left + (rect.width / 2) - (popW / 2);
+                left = Math.max(12, Math.min(vw - popW - 12, left));
+
+                let top = rect.bottom + 10;
+                if (top + popH > vh - 12) {
+                    top = Math.max(12, rect.top - popH - 10);
+                }
+
+                popover.style.left = `${Math.round(left)}px`;
+                popover.style.top = `${Math.round(top)}px`;
+                triggerHaptic(18);
+            }
+
+            function clearHoldTimerAndHide() {
+                if (holdTimer) {
+                    clearTimeout(holdTimer);
+                    holdTimer = null;
+                }
+                activeButton = null;
+                popover.classList.remove('visible');
+                popover.setAttribute('aria-hidden', 'true');
+            }
+
+            const BUTTON_SELECTOR = 'button, .icon-btn, .pdf-tool-btn, .segmented-btn, .settings-tab-btn, .hud-action-btn, .m3-btn-filled, .menu-item, [role="button"], label.icon-btn, .square-mode-card, .homescreen-slot-chip';
+
+            // 1. Press & Hold (pointerdown / touch / mouse click-hold for 2.0 seconds continuously)
+            document.addEventListener('pointerdown', (e) => {
+                const btn = e.target && e.target.closest ? e.target.closest(BUTTON_SELECTOR) : null;
+                clearHoldTimerAndHide();
+                popoverShownByPress = false;
+                if (!btn) return;
+                stripNativeTitles(btn);
+                activeButton = btn;
+                holdTimer = setTimeout(() => {
+                    if (activeButton === btn) {
+                        popoverShownByPress = true;
+                        showHoldPopover(btn);
+                    }
+                }, 2000);
+            }, true);
+
+            // 2. Stationary Pointer Hold / Hover-Hold for 2.0 seconds continuously
+            document.addEventListener('pointerover', (e) => {
+                if (e.pointerType === 'touch') return;
+                const btn = e.target && e.target.closest ? e.target.closest(BUTTON_SELECTOR) : null;
+                if (!btn) {
+                    if (!popoverShownByPress) clearHoldTimerAndHide();
+                    return;
+                }
+                stripNativeTitles(btn);
+                if (activeButton === btn) return;
+                clearHoldTimerAndHide();
+                activeButton = btn;
+                holdTimer = setTimeout(() => {
+                    if (activeButton === btn) {
+                        showHoldPopover(btn);
+                    }
+                }, 2000);
+            }, true);
+
+            document.addEventListener('pointerout', (e) => {
+                if (!activeButton) return;
+                const related = e.relatedTarget;
+                if (related && activeButton.contains(related)) return;
+                clearHoldTimerAndHide();
+            }, true);
+
+            document.addEventListener('pointerup', () => {
+                if (holdTimer) {
+                    clearTimeout(holdTimer);
+                    holdTimer = null;
+                }
+                if (popoverShownByPress) {
+                    setTimeout(() => {
+                        clearHoldTimerAndHide();
+                        popoverShownByPress = false;
+                    }, 1800);
+                } else {
+                    clearHoldTimerAndHide();
+                }
+            }, true);
+
+            document.addEventListener('pointercancel', clearHoldTimerAndHide, true);
+            window.addEventListener('scroll', clearHoldTimerAndHide, true);
+            window.addEventListener('keydown', clearHoldTimerAndHide, true);
+
+            // Prevent accidental button activation if user pressed & held for 2 full seconds just to inspect button details
+            document.addEventListener('click', (e) => {
+                if (popoverShownByPress) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    popoverShownByPress = false;
+                    setTimeout(clearHoldTimerAndHide, 600);
+                } else {
+                    clearHoldTimerAndHide();
+                }
+            }, true);
+        })();
 
     })();
     </script>
