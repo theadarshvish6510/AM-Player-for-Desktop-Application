@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="neongreen" data-mode="dark" data-puredark="false" data-blurmode="false">
+<html lang="en" data-theme="default" data-mode="dark" data-puredark="false" data-blurmode="false">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -43,12 +43,12 @@
     <meta property="og:title" content="Adarsh's Media Player" />
     <meta property="og:description" content="Industrial-strength high-performance workstation media player with 3D Spatial Audio, Multi-band EQ, Lecture Notes, Subtitle Engine, and Theater Ambilight." />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="msapplication-TileColor" content="#050A07" />
+    <meta name="msapplication-TileColor" content="#05070E" />
     <meta name="msapplication-tap-highlight" content="no" />
 
     <!-- Dynamic Theme Color Configuration for Native Frame Integration -->
-    <meta name="theme-color" content="#050A07" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F4FBF5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#05070E" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F5F7FF" media="(prefers-color-scheme: light)" />
 
     <!-- Window Controls Overlay (Desktop Standalone Layout Support) -->
     <style>
@@ -141,8 +141,8 @@
                             border: 2px solid var(--md-switch-unselected-track-outline-color, var(--md-sys-color-outline, #8A938B));
                         }
                         :host([selected]) .track, :host([checked]) .track {
-                            background-color: var(--md-switch-selected-track-color, var(--md-sys-color-secondary, #00E5FF));
-                            border-color: var(--md-switch-selected-track-color, var(--md-sys-color-secondary, #00E5FF));
+                            background-color: var(--md-switch-selected-track-color, var(--md-sys-color-secondary, #364468));
+                            border-color: var(--md-switch-selected-track-color, var(--md-sys-color-secondary, #364468));
                         }
                         .handle-container {
                             position: absolute;
@@ -168,7 +168,7 @@
                             width: 24px;
                             height: 24px;
                             transform: translateX(23px);
-                            background-color: var(--md-switch-selected-handle-color, var(--md-sys-color-on-secondary, #00363A));
+                            background-color: var(--md-switch-selected-handle-color, var(--md-sys-color-on-secondary, #FFFFFF));
                         }
                         :host(:active:not([disabled])) .handle {
                             width: 28px;
@@ -178,7 +178,7 @@
                             width: 14px;
                             height: 14px;
                             fill: currentColor;
-                            color: var(--md-switch-selected-icon-color, var(--md-sys-color-on-secondary, #00363A));
+                            color: var(--md-switch-selected-icon-color, var(--md-sys-color-secondary, #364468));
                             opacity: 0;
                             transform: scale(0.5);
                             transition: opacity 0.18s ease, transform 0.18s ease;
@@ -296,7 +296,7 @@
             --md-sys-shape-corner-medium: 12px;
 
             /* Subtitle Customization Defaults */
-            --sub-color: #00FF66;
+            --sub-color: #001EFF;
             --sub-bg: rgba(0, 0, 0, 0.90);
             --sub-font-size: 22px;
             --sub-font-family: 'Comic Sans Flex', 'Comic Neue', 'Comic Sans MS', 'Fredoka', 'Kalam', cursive, sans-serif;
@@ -304,31 +304,31 @@
             --sub-box-shadow: 0 8px 24px rgba(0,0,0,0.4), 0 0 15px var(--glow-primary);
             --sub-text-shadow: 0 2px 10px rgba(0,0,0,0.95);
 
-            /* Primary Accent & Glow Tokens (Neon Green Default) */
-            --md-sys-color-primary: #00FF66;
-            --md-sys-color-on-primary: #003913;
-            --md-sys-color-primary-container: #004D1B;
-            --md-sys-color-on-primary-container: #70FF9C;
-            --md-sys-color-secondary: #00E5FF;
-            --md-sys-color-on-secondary: #00363A;
-            --md-sys-color-secondary-container: #004F55;
-            --md-sys-color-on-secondary-container: #97F0FF;
-            --md-sys-color-tertiary: #FF2A85;
-            --md-sys-color-on-tertiary: #5F002C;
-            --md-sys-color-tertiary-container: #83003F;
-            --md-sys-color-on-tertiary-container: #FFD8E6;
-            --md-sys-color-background: #050A07;
-            --md-sys-color-on-background: #E0F5E8;
-            --md-sys-color-surface: rgba(14, 20, 16, 0.85);
-            --md-sys-color-surface-container: rgba(18, 29, 22, 0.85);
-            --md-sys-color-surface-container-high: rgba(26, 42, 31, 0.92);
-            --md-sys-color-surface-container-highest: rgba(32, 50, 38, 0.96);
-            --md-sys-color-surface-container-low: rgba(12, 18, 14, 0.85);
-            --md-sys-color-surface-container-lowest: rgba(8, 12, 9, 0.85);
+            /* Primary Accent & Glow Tokens (Default: Primary rgb(0, 30, 255), Secondary rgb(54, 68, 104), Tertiary rgb(128, 0, 255)) */
+            --md-sys-color-primary: #001EFF;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #0B1A66;
+            --md-sys-color-on-primary-container: #D8E0FF;
+            --md-sys-color-secondary: #364468;
+            --md-sys-color-on-secondary: #FFFFFF;
+            --md-sys-color-secondary-container: #202940;
+            --md-sys-color-on-secondary-container: #D5DDF5;
+            --md-sys-color-tertiary: #8000FF;
+            --md-sys-color-on-tertiary: #FFFFFF;
+            --md-sys-color-tertiary-container: #3B0078;
+            --md-sys-color-on-tertiary-container: #EAD6FF;
+            --md-sys-color-background: #05070E;
+            --md-sys-color-on-background: #E4EAFF;
+            --md-sys-color-surface: rgba(12, 15, 24, 0.85);
+            --md-sys-color-surface-container: rgba(17, 22, 34, 0.85);
+            --md-sys-color-surface-container-high: rgba(24, 31, 48, 0.92);
+            --md-sys-color-surface-container-highest: rgba(30, 39, 60, 0.96);
+            --md-sys-color-surface-container-low: rgba(10, 13, 21, 0.85);
+            --md-sys-color-surface-container-lowest: rgba(7, 9, 15, 0.85);
             --md-sys-color-on-surface: var(--md-sys-color-on-background);
             --md-sys-color-surface-variant: var(--md-sys-color-surface-container-high);
             --md-sys-color-on-surface-variant: var(--md-sys-color-secondary);
-            --md-sys-color-outline: rgba(0, 255, 102, 0.28);
+            --md-sys-color-outline: rgba(0, 30, 255, 0.35);
             --md-sys-color-outline-variant: rgba(255, 255, 255, 0.08);
             --md-sys-color-error: #FF5449;
             --md-sys-color-on-error: #690005;
@@ -336,9 +336,9 @@
             --md-sys-typescale-body-medium-font: var(--md-sys-font-family);
             --md-sys-typescale-label-large-font: var(--md-sys-font-family);
 
-            --glow-primary: rgba(0, 255, 102, 0.40);
-            --glow-secondary: rgba(0, 229, 255, 0.40);
-            --glow-tertiary: rgba(255, 42, 133, 0.45);
+            --glow-primary: rgba(0, 30, 255, 0.45);
+            --glow-secondary: rgba(54, 68, 104, 0.45);
+            --glow-tertiary: rgba(128, 0, 255, 0.45);
             --m3-blur-intensity: 35px;
 
             --m3-primary: var(--md-sys-color-primary);
@@ -371,35 +371,40 @@
 
         /* LIGHT MODE CORE & PALETTES */
         [data-mode="light"] {
-            --md-sys-color-background: #F4FBF5;
-            --md-sys-color-on-background: #111814;
+            --md-sys-color-background: #F5F7FF;
+            --md-sys-color-on-background: #101422;
             --md-sys-color-surface: rgba(255, 255, 255, 0.94);
-            --md-sys-color-surface-container: rgba(235, 245, 238, 0.92);
-            --md-sys-color-surface-container-high: rgba(220, 238, 226, 0.96);
-            --md-sys-color-surface-container-highest: rgba(210, 232, 218, 0.98);
-            --md-sys-color-surface-container-low: #F8FCF9;
-            --md-sys-color-primary: #008733;
+            --md-sys-color-surface-container: rgba(236, 240, 252, 0.92);
+            --md-sys-color-surface-container-high: rgba(224, 230, 248, 0.96);
+            --md-sys-color-surface-container-highest: rgba(214, 222, 244, 0.98);
+            --md-sys-color-surface-container-low: #F8FAFF;
+            --md-sys-color-primary: #001EFF;
             --md-sys-color-on-primary: #FFFFFF;
-            --md-sys-color-primary-container: #D0F8DC;
-            --md-sys-color-on-primary-container: #003913;
-            --md-sys-color-secondary: #005B5C;
+            --md-sys-color-primary-container: #DCE2FF;
+            --md-sys-color-on-primary-container: #00127A;
+            --md-sys-color-secondary: #364468;
             --md-sys-color-on-secondary: #FFFFFF;
-            --md-sys-color-tertiary: #A00052;
+            --md-sys-color-secondary-container: #DCE3F2;
+            --md-sys-color-on-secondary-container: #1A2238;
+            --md-sys-color-tertiary: #8000FF;
             --md-sys-color-on-tertiary: #FFFFFF;
-            --md-sys-color-outline: rgba(0, 135, 51, 0.35);
+            --md-sys-color-tertiary-container: #EDD9FF;
+            --md-sys-color-on-tertiary-container: #3D007A;
+            --md-sys-color-outline: rgba(0, 30, 255, 0.35);
             --md-sys-color-outline-variant: rgba(0, 0, 0, 0.1);
-            --glow-primary: rgba(0, 135, 51, 0.28);
-            --glow-secondary: rgba(0, 91, 92, 0.28);
-            --glow-tertiary: rgba(160, 0, 82, 0.28);
+            --glow-primary: rgba(0, 30, 255, 0.30);
+            --glow-secondary: rgba(54, 68, 104, 0.30);
+            --glow-tertiary: rgba(128, 0, 255, 0.30);
         }
 
         [data-mode="light"][data-blurmode="true"] {
             --m3-blur-intensity: 65px;
             --md-sys-color-surface: rgba(255, 255, 255, 0.85) !important;
-            --md-sys-color-surface-container: rgba(240, 248, 242, 0.85) !important;
-            --md-sys-color-surface-container-high: rgba(225, 242, 230, 0.92) !important;
+            --md-sys-color-surface-container: rgba(240, 244, 255, 0.85) !important;
+            --md-sys-color-surface-container-high: rgba(226, 232, 250, 0.92) !important;
         }
 
+        [data-mode="light"][data-theme="default"] { --md-sys-color-primary: #001EFF; --md-sys-color-on-primary: #FFFFFF; --md-sys-color-primary-container: #DCE2FF; --md-sys-color-on-primary-container: #00127A; --md-sys-color-secondary: #364468; --md-sys-color-on-secondary: #FFFFFF; --md-sys-color-secondary-container: #DCE3F2; --md-sys-color-on-secondary-container: #1A2238; --md-sys-color-tertiary: #8000FF; --md-sys-color-on-tertiary: #FFFFFF; --md-sys-color-tertiary-container: #EDD9FF; --md-sys-color-on-tertiary-container: #3D007A; --glow-primary: rgba(0, 30, 255, 0.30); --glow-secondary: rgba(54, 68, 104, 0.30); --glow-tertiary: rgba(128, 0, 255, 0.30); --md-sys-color-outline: rgba(0, 30, 255, 0.35); }
         [data-mode="light"][data-theme="neongreen"] { --md-sys-color-primary: #008733; --md-sys-color-on-primary: #FFFFFF; --md-sys-color-primary-container: #D0F8DC; --md-sys-color-on-primary-container: #003913; --md-sys-color-secondary: #005B5C; --md-sys-color-on-secondary: #FFFFFF; --md-sys-color-tertiary: #A00052; --md-sys-color-on-tertiary: #FFFFFF; --glow-primary: rgba(0, 135, 51, 0.35); --glow-secondary: rgba(0, 91, 92, 0.35); --glow-tertiary: rgba(160, 0, 82, 0.35); --md-sys-color-outline: rgba(0, 135, 51, 0.35); }
         [data-mode="light"][data-theme="cyan"] { --md-sys-color-primary: #007E8A; --md-sys-color-on-primary: #FFFFFF; --md-sys-color-primary-container: #B2EBF2; --md-sys-color-on-primary-container: #00363A; --md-sys-color-secondary: #008733; --md-sys-color-on-secondary: #FFFFFF; --md-sys-color-tertiary: #A00052; --md-sys-color-on-tertiary: #FFFFFF; --glow-primary: rgba(0, 126, 138, 0.35); --glow-secondary: rgba(0, 135, 51, 0.35); --glow-tertiary: rgba(160, 0, 82, 0.35); --md-sys-color-outline: rgba(0, 126, 138, 0.35); }
         [data-mode="light"][data-theme="metrolist"] { --md-sys-color-primary: #C2185B; --md-sys-color-on-primary: #FFFFFF; --md-sys-color-primary-container: #F8BBD0; --md-sys-color-on-primary-container: #5F002C; --md-sys-color-secondary: #007E8A; --md-sys-color-on-secondary: #FFFFFF; --md-sys-color-tertiary: #A67C00; --md-sys-color-on-tertiary: #FFFFFF; --glow-primary: rgba(194, 24, 91, 0.35); --glow-secondary: rgba(0, 126, 138, 0.35); --glow-tertiary: rgba(166, 124, 0, 0.35); --md-sys-color-outline: rgba(194, 24, 91, 0.35); }
@@ -500,10 +505,10 @@
         }
         [data-mode="light"] .shortcut-chip-item:hover,
         [data-mode="light"] .shortcut-card:hover {
-            background: #D0F8DC !important;
-            color: #003913 !important;
-            border-color: #008733 !important;
-            box-shadow: 0 4px 14px rgba(0, 135, 51, 0.2) !important;
+            background: var(--md-sys-color-primary-container) !important;
+            color: var(--md-sys-color-on-primary-container) !important;
+            border-color: var(--md-sys-color-primary) !important;
+            box-shadow: 0 4px 14px var(--glow-primary) !important;
         }
         [data-mode="light"] .shortcut-key-badge {
             background: #E0EDE3 !important;
@@ -528,6 +533,7 @@
         }
 
         /* DARK MODE PALETTES */
+        [data-mode="dark"][data-theme="default"] { --md-sys-color-primary: #001EFF; --md-sys-color-on-primary: #FFFFFF; --md-sys-color-primary-container: #0B1A66; --md-sys-color-on-primary-container: #D8E0FF; --md-sys-color-secondary: #364468; --md-sys-color-on-secondary: #FFFFFF; --md-sys-color-secondary-container: #202940; --md-sys-color-on-secondary-container: #D5DDF5; --md-sys-color-tertiary: #8000FF; --md-sys-color-on-tertiary: #FFFFFF; --md-sys-color-tertiary-container: #3B0078; --md-sys-color-on-tertiary-container: #EAD6FF; --md-sys-color-outline: rgba(0, 30, 255, 0.35); --glow-primary: rgba(0, 30, 255, 0.45); --glow-secondary: rgba(54, 68, 104, 0.45); --glow-tertiary: rgba(128, 0, 255, 0.45); }
         [data-mode="dark"][data-theme="neongreen"] { --md-sys-color-primary: #00FF66; --md-sys-color-on-primary: #003913; --md-sys-color-primary-container: #004D1B; --md-sys-color-on-primary-container: #70FF9C; --md-sys-color-secondary: #00E5FF; --md-sys-color-on-secondary: #00363A; --md-sys-color-tertiary: #FF2A85; --md-sys-color-on-tertiary: #5F002C; --md-sys-color-tertiary-container: #83003F; --glow-primary: rgba(0, 255, 102, 0.45); --glow-secondary: rgba(0, 229, 255, 0.45); --glow-tertiary: rgba(255, 42, 133, 0.45); }
         [data-mode="dark"][data-theme="cyan"] { --md-sys-color-primary: #00F0FF; --md-sys-color-on-primary: #00363A; --md-sys-color-primary-container: #004F55; --md-sys-color-on-primary-container: #97F0FF; --md-sys-color-secondary: #80DEEA; --md-sys-color-on-secondary: #00363A; --md-sys-color-tertiary: #00FF66; --md-sys-color-on-tertiary: #003913; --md-sys-color-tertiary-container: #004D1B; --glow-primary: rgba(0, 240, 255, 0.45); --glow-secondary: rgba(128, 222, 234, 0.45); --glow-tertiary: rgba(0, 255, 102, 0.45); }
         [data-mode="dark"][data-theme="metrolist"] { --md-sys-color-primary: #FF2A85; --md-sys-color-on-primary: #5F002C; --md-sys-color-primary-container: #83003F; --md-sys-color-on-primary-container: #FFD8E6; --md-sys-color-secondary: #00E5FF; --md-sys-color-on-secondary: #00363A; --md-sys-color-tertiary: #FFD000; --md-sys-color-on-tertiary: #403200; --md-sys-color-tertiary-container: #5C4900; --glow-primary: rgba(255, 42, 133, 0.45); --glow-secondary: rgba(0, 229, 255, 0.45); --glow-tertiary: rgba(255, 208, 0, 0.45); }
@@ -808,7 +814,7 @@
             transform: translateY(-50%);
             width: 140px;
             height: 140px;
-            background: rgba(0, 255, 102, 0.22);
+            background: color-mix(in srgb, var(--md-sys-color-primary) 26%, transparent);
             border-radius: 50%;
             display: flex;
             flex-direction: column;
@@ -2738,11 +2744,12 @@
 
         .progress-bar-container {
             flex-grow: 1;
-            height: 26px;
+            height: 28px;
             display: flex;
             align-items: center;
             position: relative;
             cursor: pointer;
+            touch-action: none;
         }
         .progress-track-bg {
             position: absolute;
@@ -2753,6 +2760,10 @@
             border-radius: var(--md-sys-shape-corner-full);
             overflow: hidden;
             border: 1px solid var(--md-sys-color-outline-variant);
+            transition: background-color 0.22s ease, border-color 0.22s ease;
+        }
+        .progress-bar-container.wiggly-mode .progress-track-bg {
+            display: none;
         }
 
         #swirly-fill {
@@ -2795,6 +2806,10 @@
             height: 100%;
             pointer-events: none;
             display: none;
+            z-index: 2;
+        }
+        .progress-bar-container.wiggly-mode #squiggly-canvas {
+            display: block;
         }
 
         .teardrop-bubble {
@@ -2856,6 +2871,11 @@
             position: absolute;
             top: 20px;
             left: 80px;
+            width: min(460px, calc(100vw - 260px));
+            min-width: 240px;
+            max-width: 460px;
+            box-sizing: border-box;
+            overflow: hidden;
             background: var(--md-sys-color-surface-container);
             backdrop-filter: blur(var(--m3-blur-intensity));
             color: var(--md-sys-color-secondary);
@@ -2912,17 +2932,40 @@
         }
 
         .marquee-wrapper {
-            max-width: 320px;
+            flex: 1;
+            min-width: 0;
+            width: 100%;
             overflow: hidden;
             white-space: nowrap;
-            display: inline-block;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        .marquee-wrapper.is-overflowing {
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
         }
         .marquee-content {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            transform: translateX(0);
+            animation: none;
+        }
+        .marquee-content.is-marquee-active {
+            will-change: transform;
+            animation: marquee var(--marquee-duration, 14s) linear infinite;
+        }
+        #video-badge:hover .marquee-content.is-marquee-active {
+            animation-play-state: paused;
+        }
+        .marquee-segment {
             display: inline-block;
-            animation: marquee 12s linear infinite;
+            flex-shrink: 0;
+            padding-right: 48px;
         }
         @keyframes marquee {
-            0% { transform: translateX(0%); }
+            0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
         }
 
@@ -3557,8 +3600,8 @@
             bottom: 0;
             left: 50%;
             transform: translateX(-50%) translateY(100%);
-            width: min(1040px, 94vw);
-            max-width: 1040px;
+            width: min(1180px, 96vw);
+            max-width: 1180px;
             height: 92vh;
             max-height: 92vh;
             background: var(--md-sys-color-surface);
@@ -5451,9 +5494,9 @@
         .slots-usage-badge {
             font-size: 11px;
             font-weight: 700;
-            color: var(--md-sys-color-primary);
-            background: rgba(0, 255, 102, 0.12);
-            border: 1px solid rgba(0, 255, 102, 0.25);
+            color: var(--md-sys-color-on-primary-container);
+            background: var(--md-sys-color-primary-container);
+            border: 1px solid var(--md-sys-color-outline);
             padding: 2px 8px;
             border-radius: 12px;
         }
@@ -5486,7 +5529,7 @@
             transform: translateY(-1px);
         }
         .homescreen-slot-chip.active {
-            background: var(--md-sys-color-primary-container, rgba(0, 255, 102, 0.2));
+            background: var(--md-sys-color-primary-container, rgba(0, 30, 255, 0.22));
             border-color: var(--md-sys-color-primary);
             color: var(--md-sys-color-on-primary-container, #ffffff);
             box-shadow: 0 0 10px var(--glow-primary);
@@ -5562,7 +5605,7 @@
             transform: translateY(-1px);
         }
         .subfolder-chip.active {
-            background: var(--md-sys-color-primary-container, rgba(0, 255, 102, 0.2));
+            background: var(--md-sys-color-primary-container, rgba(0, 30, 255, 0.22));
             border-color: var(--md-sys-color-primary);
             color: var(--md-sys-color-on-primary-container, #ffffff);
             box-shadow: 0 0 8px var(--glow-primary);
@@ -5577,7 +5620,7 @@
         }
         .subfolder-chip.active .subfolder-count-badge {
             background: var(--md-sys-color-primary);
-            color: #000;
+            color: var(--md-sys-color-on-primary);
         }
 
         /* Mode Panel Subfolders Nested list */
@@ -5616,9 +5659,9 @@
             transition: all 0.15s ease;
         }
         .mode-subfolder-pill:hover {
-            background: rgba(0, 255, 102, 0.15);
+            background: var(--md-sys-color-primary-container);
             border-color: var(--md-sys-color-primary);
-            color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary-container);
         }
 
         /* ==========================================================================
@@ -5832,9 +5875,40 @@
     <script>
         (function() {
             try {
-                const theme = localStorage.getItem('np_theme') || 'neongreen';
+                // One-time migration from legacy Neon Green default to new Default palette (#001EFF, #364468, #8000FF)
+                if (!localStorage.getItem('am_default_theme_migrated_v3')) {
+                    const prevTheme = localStorage.getItem('np_theme');
+                    if (!prevTheme || prevTheme === 'neongreen') {
+                        localStorage.setItem('np_theme', 'default');
+                    }
+                    const prevPrimary = (localStorage.getItem('np_customColor') || '').toUpperCase();
+                    if (!prevPrimary || prevPrimary === '#00FF66') {
+                        localStorage.setItem('np_customColor', '#001EFF');
+                    }
+                    const prevSecondary = (localStorage.getItem('np_secondaryColor') || '').toUpperCase();
+                    if (!prevSecondary || prevSecondary === '#00E5FF') {
+                        localStorage.setItem('np_secondaryColor', '#364468');
+                    }
+                    const prevTertiary = (localStorage.getItem('np_tertiaryColor') || '').toUpperCase();
+                    if (!prevTertiary || prevTertiary === '#FF2A85') {
+                        localStorage.setItem('np_tertiaryColor', '#8000FF');
+                    }
+                    const prevSubColor = (localStorage.getItem('np_subColor') || '').toUpperCase();
+                    if (!prevSubColor || prevSubColor === '#00FF66') {
+                        localStorage.setItem('np_subColor', '#001EFF');
+                    }
+                    const prevVisColor = (localStorage.getItem('np_visCustomColor') || '').toUpperCase();
+                    if (!prevVisColor || prevVisColor === '#00FF66') {
+                        localStorage.setItem('np_visCustomColor', '#001EFF');
+                    }
+                    localStorage.setItem('am_default_theme_migrated_v3', 'true');
+                }
+
+                const theme = localStorage.getItem('np_theme') || 'default';
                 const mode = localStorage.getItem('np_mode') || 'dark';
-                const customColor = localStorage.getItem('np_customColor') || '#00FF66';
+                const customColor = localStorage.getItem('np_customColor') || '#001EFF';
+                const secondaryColor = localStorage.getItem('np_secondaryColor') || '#364468';
+                const tertiaryColor = localStorage.getItem('np_tertiaryColor') || '#8000FF';
                 const pureDark = localStorage.getItem('np_pureDark') === 'true';
                 const highContrast = localStorage.getItem('np_highContrast') === 'true';
                 const blurMode = localStorage.getItem('np_blurMode') === 'true';
@@ -5852,15 +5926,32 @@
                         const num = parseInt(c, 16);
                         return 'rgba(' + ((num >> 16) & 255) + ', ' + ((num >> 8) & 255) + ', ' + (num & 255) + ', ' + alpha + ')';
                     }
-                    
+                    function getOnColor(hex) {
+                        let c = hex.replace('#', '');
+                        if (c.length === 3) c = c.split('').map(x => x + x).join('');
+                        const num = parseInt(c, 16);
+                        const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+                        return ((r * 0.299 + g * 0.587 + b * 0.114) > 165) ? '#0A0E1A' : '#FFFFFF';
+                    }
+
                     document.documentElement.style.setProperty('--md-sys-color-primary', customColor);
+                    document.documentElement.style.setProperty('--md-sys-color-on-primary', getOnColor(customColor));
                     document.documentElement.style.setProperty('--md-sys-color-primary-container', hexToRgba(customColor, mode === 'light' ? 0.22 : 0.28));
                     document.documentElement.style.setProperty('--md-sys-color-outline', hexToRgba(customColor, 0.38));
                     document.documentElement.style.setProperty('--m3-primary', customColor);
                     document.documentElement.style.setProperty('--glow-primary', hexToRgba(customColor, mode === 'light' ? 0.30 : 0.45));
-                    
+
+                    document.documentElement.style.setProperty('--md-sys-color-secondary', secondaryColor);
+                    document.documentElement.style.setProperty('--md-sys-color-on-secondary', getOnColor(secondaryColor));
+                    document.documentElement.style.setProperty('--md-sys-color-secondary-container', hexToRgba(secondaryColor, mode === 'light' ? 0.22 : 0.28));
+                    document.documentElement.style.setProperty('--glow-secondary', hexToRgba(secondaryColor, mode === 'light' ? 0.30 : 0.45));
+
+                    document.documentElement.style.setProperty('--md-sys-color-tertiary', tertiaryColor);
+                    document.documentElement.style.setProperty('--md-sys-color-on-tertiary', getOnColor(tertiaryColor));
+                    document.documentElement.style.setProperty('--md-sys-color-tertiary-container', hexToRgba(tertiaryColor, mode === 'light' ? 0.22 : 0.28));
+                    document.documentElement.style.setProperty('--glow-tertiary', hexToRgba(tertiaryColor, mode === 'light' ? 0.30 : 0.45));
+
                     if(mode === 'light') {
-                        document.documentElement.style.setProperty('--md-sys-color-on-primary', '#FFFFFF');
                         document.documentElement.style.setProperty('--md-sys-color-on-primary-container', customColor);
                     }
                 }
@@ -5873,8 +5964,8 @@
     <div id="custom-bg-layer"></div>
 
     <!-- Initial App Startup Splash Screen with am-loading-video.webm & am-icon.png -->
-    <div id="app-launch-splash" style="position:fixed; inset:0; z-index:99999; background:#050A07; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; transition:opacity 0.4s ease, visibility 0.4s ease;">
-        <div style="position:relative; width:92px; height:92px; border-radius:50%; overflow:hidden; border:2px solid var(--md-sys-color-primary, #00FF66); box-shadow:0 0 35px var(--glow-primary, rgba(0,255,102,0.4)); background:#000;">
+    <div id="app-launch-splash" style="position:fixed; inset:0; z-index:99999; background:#05070E; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; transition:opacity 0.4s ease, visibility 0.4s ease;">
+        <div style="position:relative; width:92px; height:92px; border-radius:50%; overflow:hidden; border:2px solid var(--md-sys-color-primary, #001EFF); box-shadow:0 0 35px var(--glow-primary, rgba(0,30,255,0.45)); background:#000;">
             <video id="splash-loading-video" src="./am-loading-video.webm" autoplay loop muted playsinline webkit-playsinline style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
                 <source src="./am-loading-video.webm" type="video/webm">
             </video>
@@ -5882,11 +5973,11 @@
         <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
             <div style="display:flex; align-items:center; gap:10px;">
                 <img src="./am-icon.png" alt="AM Player" style="width:28px; height:28px; border-radius:7px; object-fit:cover;" onerror="this.style.display='none'">
-                <span style="font-size:20px; font-weight:800; color:#F4FBF5; letter-spacing:-0.2px; font-family:var(--md-sys-font-family);">Adarsh's Media Player</span>
+                <span style="font-size:20px; font-weight:800; color:#E4EAFF; letter-spacing:-0.2px; font-family:var(--md-sys-font-family);">Adarsh's Media Player</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
-                <span style="font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:12px; background:rgba(0,255,102,0.14); color:var(--md-sys-color-primary, #00FF66); border:1px solid rgba(0,255,102,0.3);">v2.1.3 Production Stable</span>
-                <span style="font-size:11px; color:rgba(255,255,255,0.6); font-weight:600;">Engine v2.1.3</span>
+                <span style="font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:12px; background:rgba(0,30,255,0.18); color:var(--md-sys-color-on-primary-container, #D8E0FF); border:1px solid rgba(0,30,255,0.45);">v2.2.1 Production Stable</span>
+                <span style="font-size:11px; color:rgba(255,255,255,0.6); font-weight:600;">Engine v2.2.1</span>
             </div>
         </div>
     </div>
@@ -5938,17 +6029,17 @@
                     </div>
                     <span class="nav-rail-label">Home</span>
                 </button>
-                <button class="nav-rail-item" id="nav-rail-folders" title="Folders">
-                    <div class="nav-rail-pill">
-                        <span class="material-symbols-rounded">folder</span>
-                    </div>
-                    <span class="nav-rail-label">Folders</span>
-                </button>
                 <button class="nav-rail-item" id="nav-rail-history" title="History">
                     <div class="nav-rail-pill">
                         <span class="material-symbols-rounded">history</span>
                     </div>
                     <span class="nav-rail-label">History</span>
+                </button>
+                <button class="nav-rail-item" id="nav-rail-about" title="About">
+                    <div class="nav-rail-pill">
+                        <span class="material-symbols-rounded">info</span>
+                    </div>
+                    <span class="nav-rail-label">About</span>
                 </button>
             </nav>
 
@@ -6252,8 +6343,9 @@
                         <span>Select an appealing UI theme</span>
                     </div>
                     <div class="segmented-button-group" id="theme-segmented">
+                        <button class="segmented-btn active" data-theme="default">🔵 Default</button>
                         <button class="segmented-btn" data-theme="neongreen">🟢 Neon Green</button>
-                        <button class="segmented-btn" data-theme="cyan">🔵 Cyber Cyan</button>
+                        <button class="segmented-btn" data-theme="cyan">🩵 Cyber Cyan</button>
                         <button class="segmented-btn" data-theme="metrolist">🟣 Magenta</button>
                         <button class="segmented-btn" data-theme="orange">🟠 Sunset</button>
                         <button class="segmented-btn" data-theme="gold">🟡 Solar Gold</button>
@@ -6267,10 +6359,10 @@
                         <span>Brand logo, play/pause controls, seekbar progress, and active tabs</span>
                     </div>
                     <div class="color-picker-wrapper">
-                        <span class="color-hex-tag" id="primary-color-hex">#00FF66</span>
-                        <input type="color" id="primary-color-picker" class="color-picker-input" value="#00FF66" title="Choose Primary Color" aria-label="Primary Color">
+                        <span class="color-hex-tag" id="primary-color-hex">#001EFF</span>
+                        <input type="color" id="primary-color-picker" class="color-picker-input" value="#001EFF" title="Choose Primary Color" aria-label="Primary Color">
                         <!-- Keep backward compatible ID for existing scripts -->
-                        <input type="hidden" id="custom-ui-color-picker" value="#00FF66">
+                        <input type="hidden" id="custom-ui-color-picker" value="#001EFF">
                     </div>
                 </div>
 
@@ -6280,8 +6372,8 @@
                         <span>Toggle switches, timestamp displays, and secondary badges</span>
                     </div>
                     <div class="color-picker-wrapper">
-                        <span class="color-hex-tag" id="secondary-color-hex">#00E5FF</span>
-                        <input type="color" id="secondary-color-picker" class="color-picker-input" value="#00E5FF" title="Choose Secondary Color" aria-label="Secondary Color">
+                        <span class="color-hex-tag" id="secondary-color-hex">#364468</span>
+                        <input type="color" id="secondary-color-picker" class="color-picker-input" value="#364468" title="Choose Secondary Color" aria-label="Secondary Color">
                     </div>
                 </div>
 
@@ -6291,8 +6383,8 @@
                         <span>Progress bar glow effects, visualizer waves, and ambient mesh highlights</span>
                     </div>
                     <div class="color-picker-wrapper">
-                        <span class="color-hex-tag" id="tertiary-color-hex">#FF2A85</span>
-                        <input type="color" id="tertiary-color-picker" class="color-picker-input" value="#FF2A85" title="Choose Tertiary Color" aria-label="Tertiary Color">
+                        <span class="color-hex-tag" id="tertiary-color-hex">#8000FF</span>
+                        <input type="color" id="tertiary-color-picker" class="color-picker-input" value="#8000FF" title="Choose Tertiary Color" aria-label="Tertiary Color">
                     </div>
                 </div>
 
@@ -6695,7 +6787,7 @@
                         <span>Custom Visualizer Color</span>
                         <span>Pick your favorite visualizer glow color</span>
                     </div>
-                    <input type="color" id="vis-custom-color-picker" class="color-picker-input" value="#00FF66">
+                    <input type="color" id="vis-custom-color-picker" class="color-picker-input" value="#001EFF">
                 </div>
 
                 <div class="settings-row" id="setting-row-decoder-priority">
@@ -6782,7 +6874,7 @@
                         <span>Subtitle Text Color</span>
                         <span>Font glow color</span>
                     </div>
-                    <input type="color" id="sub-color-picker" class="color-picker-input" value="#00FF66">
+                    <input type="color" id="sub-color-picker" class="color-picker-input" value="#001EFF">
                 </div>
 
                 <div class="settings-row" id="setting-row-sub-transparent">
@@ -6852,7 +6944,7 @@
                                 <div style="font-size:11px; color:var(--md-sys-color-secondary);">Redirect thumbnail cache, range buffers & offline media to any drive</div>
                             </div>
                         </div>
-                        <div id="cache-metrics-badge" style="font-size:11px; font-weight:700; background:rgba(0, 255, 102, 0.12); color:var(--md-sys-color-primary); border:1px solid rgba(0, 255, 102, 0.25); border-radius:12px; padding:3px 10px; display:inline-flex; align-items:center; gap:4px;">
+                        <div id="cache-metrics-badge" style="font-size:11px; font-weight:700; background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container); border:1px solid var(--md-sys-color-outline); border-radius:12px; padding:3px 10px; display:inline-flex; align-items:center; gap:4px;">
                             <span class="material-symbols-rounded" style="font-size:14px;">data_usage</span>
                             <span id="cache-size-text">Calculating...</span>
                         </div>
@@ -6881,7 +6973,7 @@
                     </div>
 
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:2px;">
-                        <button class="icon-btn" id="change-cache-dir-btn" style="width:auto; padding:6px 14px; border-radius:var(--md-sys-shape-corner-full); font-size:12px; font-weight:700; height:34px; color:var(--md-sys-color-primary); border:1px solid rgba(0, 255, 102, 0.3);" title="Change Directory">
+                        <button class="icon-btn" id="change-cache-dir-btn" style="width:auto; padding:6px 14px; border-radius:var(--md-sys-shape-corner-full); font-size:12px; font-weight:700; height:34px; color:var(--md-sys-color-on-primary-container); border:1px solid var(--md-sys-color-outline);" title="Change Directory">
                             <span class="material-symbols-rounded" style="font-size:16px; margin-right:4px;">folder_open</span>
                             <span>Change Cache Folder</span>
                         </button>
@@ -6983,22 +7075,22 @@
                 <div class="settings-row" id="setting-row-about-dev" style="background:var(--md-sys-color-surface-container); border:1px solid var(--md-sys-color-outline-variant); border-radius:var(--md-sys-shape-corner-medium); padding:20px; flex-direction:column; align-items:stretch; gap:16px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
                         <div style="display:flex; align-items:center; gap:14px;">
-                            <div style="width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg, var(--md-sys-color-primary), #00E5FF); display:flex; align-items:center; justify-content:center; color:#050A07; font-size:24px; font-weight:800; box-shadow:0 4px 20px var(--glow-primary); flex-shrink:0;">
+                            <div style="width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary)); display:flex; align-items:center; justify-content:center; color:var(--md-sys-color-on-primary); font-size:24px; font-weight:800; box-shadow:0 4px 20px var(--glow-primary); flex-shrink:0;">
                                 TS
                             </div>
                             <div style="display:flex; flex-direction:column;">
                                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                     <span style="font-size:19px; font-weight:800; color:var(--md-sys-color-on-surface); letter-spacing:-0.3px;">Tillu Sarkar</span>
-                                    <span style="padding:2px 10px; border-radius:12px; font-size:11px; font-weight:700; background:rgba(0, 255, 102, 0.15); color:var(--md-sys-color-primary); border:1px solid rgba(0, 255, 102, 0.3);">Developer</span>
+                                    <span style="padding:2px 10px; border-radius:12px; font-size:11px; font-weight:700; background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container); border:1px solid var(--md-sys-color-outline);">Developer</span>
                                 </div>
                                 <span style="font-size:13px; color:var(--md-sys-color-secondary); margin-top:2px;">Lead Architect &amp; Core Maintainer</span>
                             </div>
                         </div>
 
                         <!-- App Version Badge -->
-                        <div style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:24px; background:var(--md-sys-color-surface-container-high); border:1px solid var(--md-sys-color-primary); font-size:12.5px; font-weight:800; color:var(--md-sys-color-primary); box-shadow:0 2px 10px rgba(0,255,102,0.15);">
+                        <div style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:24px; background:var(--md-sys-color-surface-container-high); border:1px solid var(--md-sys-color-primary); font-size:12.5px; font-weight:800; color:var(--md-sys-color-on-primary-container); box-shadow:0 2px 10px var(--glow-primary);">
                             <span class="material-symbols-rounded" style="font-size:17px;">verified</span>
-                            <span>v2.1.3</span>
+                            <span>v2.2.1</span>
                         </div>
                     </div>
 
@@ -7006,8 +7098,8 @@
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
                         <!-- GitHub Handle Card -->
                         <div style="display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:12px; background:rgba(0,0,0,0.25); border:1px solid var(--md-sys-color-outline-variant);">
-                            <div style="width:36px; height:36px; border-radius:10px; background:rgba(0,255,102,0.12); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                                <span class="material-symbols-rounded" style="font-size:20px; color:var(--md-sys-color-primary);">terminal</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:var(--md-sys-color-primary-container); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <span class="material-symbols-rounded" style="font-size:20px; color:var(--md-sys-color-on-primary-container);">terminal</span>
                             </div>
                             <div style="display:flex; flex-direction:column; min-width:0;">
                                 <span style="font-size:10.5px; color:var(--md-sys-color-secondary); text-transform:uppercase; letter-spacing:0.6px; font-weight:700;">GitHub</span>
@@ -7019,8 +7111,8 @@
 
                         <!-- Email Contact Card -->
                         <div style="display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:12px; background:rgba(0,0,0,0.25); border:1px solid var(--md-sys-color-outline-variant);">
-                            <div style="width:36px; height:36px; border-radius:10px; background:rgba(0,229,255,0.12); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                                <span class="material-symbols-rounded" style="font-size:20px; color:#00E5FF;">mail</span>
+                            <div style="width:36px; height:36px; border-radius:10px; background:var(--md-sys-color-tertiary-container); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <span class="material-symbols-rounded" style="font-size:20px; color:var(--md-sys-color-on-tertiary-container);">mail</span>
                             </div>
                             <div style="display:flex; flex-direction:column; min-width:0;">
                                 <span style="font-size:10.5px; color:var(--md-sys-color-secondary); text-transform:uppercase; letter-spacing:0.6px; font-weight:700;">Email</span>
@@ -7033,7 +7125,7 @@
 
                     <!-- Direct Action: View GitHub Profile Button -->
                     <div style="display:flex; justify-content:flex-end; align-items:center; margin-top:6px;">
-                        <a href="https://github.com/theadarshvish6510" target="_blank" rel="noopener noreferrer" id="view-github-profile-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding:10px 22px; font-size:13.5px; font-weight:700; border-radius:var(--md-sys-shape-corner-full); background:var(--md-sys-color-primary); color:#050A07; cursor:pointer; box-shadow:0 4px 16px var(--glow-primary); transition:transform 0.2s ease, box-shadow 0.2s ease;">
+                        <a href="https://github.com/theadarshvish6510" target="_blank" rel="noopener noreferrer" id="view-github-profile-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding:10px 22px; font-size:13.5px; font-weight:700; border-radius:var(--md-sys-shape-corner-full); background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); cursor:pointer; box-shadow:0 4px 16px var(--glow-primary); transition:transform 0.2s ease, box-shadow 0.2s ease;">
                             <span class="material-symbols-rounded" style="font-size:19px;">open_in_new</span>
                             <span>View GitHub Profile</span>
                         </a>
@@ -7053,7 +7145,7 @@
                         </div>
                         <div style="padding:10px 14px; background:rgba(0,0,0,0.18); border-radius:10px; border:1px solid var(--md-sys-color-outline-variant);">
                             <div style="font-size:11px; color:var(--md-sys-color-secondary);">Build Version</div>
-                            <div style="font-size:13px; font-weight:700; color:var(--md-sys-color-primary); margin-top:2px;">v2.1.3 (Engine v2.1.3)</div>
+                            <div style="font-size:13px; font-weight:700; color:var(--md-sys-color-primary); margin-top:2px;">v2.2.1 (Engine v2.2.1)</div>
                         </div>
                         <div style="padding:10px 14px; background:rgba(0,0,0,0.18); border-radius:10px; border:1px solid var(--md-sys-color-outline-variant);">
                             <div style="font-size:11px; color:var(--md-sys-color-secondary);">License</div>
@@ -7726,7 +7818,7 @@
         <div class="controls-container" id="controls-container">
             <div class="progress-wrapper">
                 <span class="time-text" id="current-time" title="Toggle time format">0:00</span>
-                <div class="progress-bar-container" id="progress-bar-container">
+                <div class="progress-bar-container wiggly-mode" id="progress-bar-container">
                     <div class="progress-track-bg">
                         <div id="simple-fill"></div>
                         <div id="swirly-fill"></div>
@@ -8098,21 +8190,21 @@
         }
 
         const AppState = {
-            theme: localStorage.getItem('np_theme') || 'neongreen',
+            theme: localStorage.getItem('np_theme') || 'default',
             mode: localStorage.getItem('np_mode') || 'dark',
             pureDark: localStorage.getItem('np_pureDark') === 'true',
             highContrast: localStorage.getItem('np_highContrast') === 'true',
             blurMode: localStorage.getItem('np_blurMode') === 'true',
-            customColor: localStorage.getItem('np_customColor') || '#00FF66',
-            secondaryColor: localStorage.getItem('np_secondaryColor') || '#00E5FF',
-            tertiaryColor: localStorage.getItem('np_tertiaryColor') || '#FF2A85',
+            customColor: localStorage.getItem('np_customColor') || '#001EFF',
+            secondaryColor: localStorage.getItem('np_secondaryColor') || '#364468',
+            tertiaryColor: localStorage.getItem('np_tertiaryColor') || '#8000FF',
             font: localStorage.getItem('np_font') || DEFAULT_ROUNDED_FONT,
             anim: localStorage.getItem('np_anim') || 'swirly',
             dynamicColor: false,
             visualizer: localStorage.getItem('np_visualizer') !== 'false',
             visColorMode: localStorage.getItem('np_visColorMode') || 'rainbow',
-            visCustomColor: localStorage.getItem('np_visCustomColor') || '#00FF66',
-            subColor: localStorage.getItem('np_subColor') || '#00FF66',
+            visCustomColor: localStorage.getItem('np_visCustomColor') || '#001EFF',
+            subColor: localStorage.getItem('np_subColor') || '#001EFF',
             subBg: localStorage.getItem('np_subBg') || '#000000',
             subTransparent: localStorage.getItem('np_subTransparent') === 'true',
             subBgOpacity: parseFloat(localStorage.getItem('np_subBgOpacity') !== null ? localStorage.getItem('np_subBgOpacity') : '0.90'),
@@ -8202,6 +8294,18 @@
             return 'rgba(' + ((num >> 16) & 255) + ', ' + ((num >> 8) & 255) + ', ' + (num & 255) + ', ' + alpha + ')';
         }
 
+        function getContrastTextColor(hex) {
+            if (!hex || !hex.startsWith('#')) return '#FFFFFF';
+            let c = hex.replace('#', '');
+            if (c.length === 3) c = c.split('').map(x => x + x).join('');
+            const num = parseInt(c, 16);
+            if (isNaN(num)) return '#FFFFFF';
+            const r = (num >> 16) & 255;
+            const g = (num >> 8) & 255;
+            const b = num & 255;
+            return ((r * 0.299 + g * 0.587 + b * 0.114) > 165) ? '#0A0E1A' : '#FFFFFF';
+        }
+
         function applySettings() {
             document.documentElement.setAttribute('data-mode', AppState.mode);
             document.documentElement.setAttribute('data-puredark', AppState.pureDark ? 'true' : 'false');
@@ -8217,22 +8321,26 @@
             if(AppState.theme === 'custom') {
                 document.documentElement.removeAttribute('data-theme');
                 document.documentElement.style.setProperty('--md-sys-color-primary', activeAccent);
+                document.documentElement.style.setProperty('--md-sys-color-on-primary', getContrastTextColor(activeAccent));
                 document.documentElement.style.setProperty('--md-sys-color-primary-container', hexToRgba(activeAccent, AppState.mode === 'light' ? 0.22 : 0.28));
                 document.documentElement.style.setProperty('--md-sys-color-outline', hexToRgba(activeAccent, 0.38));
                 document.documentElement.style.setProperty('--m3-primary', activeAccent);
                 document.documentElement.style.setProperty('--glow-primary', hexToRgba(activeAccent, AppState.mode === 'light' ? 0.30 : 0.45));
 
                 document.documentElement.style.setProperty('--md-sys-color-secondary', activeSecondary);
+                document.documentElement.style.setProperty('--md-sys-color-on-secondary', getContrastTextColor(activeSecondary));
                 document.documentElement.style.setProperty('--md-sys-color-secondary-container', hexToRgba(activeSecondary, AppState.mode === 'light' ? 0.22 : 0.28));
                 document.documentElement.style.setProperty('--glow-secondary', hexToRgba(activeSecondary, AppState.mode === 'light' ? 0.30 : 0.45));
 
                 document.documentElement.style.setProperty('--md-sys-color-tertiary', activeTertiary);
+                document.documentElement.style.setProperty('--md-sys-color-on-tertiary', getContrastTextColor(activeTertiary));
                 document.documentElement.style.setProperty('--md-sys-color-tertiary-container', hexToRgba(activeTertiary, AppState.mode === 'light' ? 0.22 : 0.28));
                 document.documentElement.style.setProperty('--glow-tertiary', hexToRgba(activeTertiary, AppState.mode === 'light' ? 0.30 : 0.45));
 
                 if(AppState.mode === 'light') {
-                    document.documentElement.style.setProperty('--md-sys-color-on-primary', '#FFFFFF');
                     document.documentElement.style.setProperty('--md-sys-color-on-primary-container', activeAccent);
+                } else {
+                    document.documentElement.style.removeProperty('--md-sys-color-on-primary-container');
                 }
             } else {
                 document.documentElement.style.removeProperty('--md-sys-color-primary');
@@ -8244,17 +8352,19 @@
                 document.documentElement.style.removeProperty('--glow-primary');
 
                 document.documentElement.style.removeProperty('--md-sys-color-secondary');
+                document.documentElement.style.removeProperty('--md-sys-color-on-secondary');
                 document.documentElement.style.removeProperty('--md-sys-color-secondary-container');
                 document.documentElement.style.removeProperty('--glow-secondary');
 
                 document.documentElement.style.removeProperty('--md-sys-color-tertiary');
+                document.documentElement.style.removeProperty('--md-sys-color-on-tertiary');
                 document.documentElement.style.removeProperty('--md-sys-color-tertiary-container');
                 document.documentElement.style.removeProperty('--glow-tertiary');
 
                 document.documentElement.setAttribute('data-theme', AppState.theme);
-                activeAccent = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim() || '#00FF66';
-                activeSecondary = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-secondary').trim() || '#00E5FF';
-                activeTertiary = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-tertiary').trim() || '#FF2A85';
+                activeAccent = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim() || '#001EFF';
+                activeSecondary = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-secondary').trim() || '#364468';
+                activeTertiary = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-tertiary').trim() || '#8000FF';
             }
             
             document.documentElement.style.setProperty('--md-sys-font-family', AppState.font);
@@ -8296,23 +8406,27 @@
             setToggleState('autostart-toggle', AppState.autoStart);
             setToggleState('close-to-tray-toggle', AppState.closeToTray);
             
+            const displayPrimary = (AppState.theme === 'custom' ? AppState.customColor : activeAccent);
+            const displaySecondary = (AppState.theme === 'custom' ? AppState.secondaryColor : activeSecondary);
+            const displayTertiary = (AppState.theme === 'custom' ? AppState.tertiaryColor : activeTertiary);
+
             const pInput = document.getElementById('primary-color-picker');
             const pHex = document.getElementById('primary-color-hex');
-            if (pInput) pInput.value = AppState.customColor.startsWith('#') ? AppState.customColor : '#00FF66';
-            if (pHex) pHex.textContent = (AppState.customColor || '#00FF66').toUpperCase();
+            if (pInput) pInput.value = displayPrimary && displayPrimary.startsWith('#') ? displayPrimary : '#001EFF';
+            if (pHex) pHex.textContent = (displayPrimary || '#001EFF').toUpperCase();
 
             const sInput = document.getElementById('secondary-color-picker');
             const sHex = document.getElementById('secondary-color-hex');
-            if (sInput) sInput.value = AppState.secondaryColor.startsWith('#') ? AppState.secondaryColor : '#00E5FF';
-            if (sHex) sHex.textContent = (AppState.secondaryColor || '#00E5FF').toUpperCase();
+            if (sInput) sInput.value = displaySecondary && displaySecondary.startsWith('#') ? displaySecondary : '#364468';
+            if (sHex) sHex.textContent = (displaySecondary || '#364468').toUpperCase();
 
             const tInput = document.getElementById('tertiary-color-picker');
             const tHex = document.getElementById('tertiary-color-hex');
-            if (tInput) tInput.value = AppState.tertiaryColor.startsWith('#') ? AppState.tertiaryColor : '#FF2A85';
-            if (tHex) tHex.textContent = (AppState.tertiaryColor || '#FF2A85').toUpperCase();
+            if (tInput) tInput.value = displayTertiary && displayTertiary.startsWith('#') ? displayTertiary : '#8000FF';
+            if (tHex) tHex.textContent = (displayTertiary || '#8000FF').toUpperCase();
 
             const legacyPicker = document.getElementById('custom-ui-color-picker');
-            if (legacyPicker) legacyPicker.value = AppState.customColor;
+            if (legacyPicker) legacyPicker.value = displayPrimary || '#001EFF';
 
             // Sync Tab 2: Media Library
             document.getElementById('thumb-strategy-select').value = AppState.thumbStrategy;
@@ -8381,13 +8495,17 @@
             if (subOpacityLabel) subOpacityLabel.textContent = `${opacityPercent}%`;
             setToggleState('embedded-styles-toggle', AppState.embeddedStyles);
 
-            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim() || '#00FF66';
-            const encodedColor = encodeURIComponent(primaryColor);
-            swirlyFill.style.backgroundImage = "url(\"data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='12' viewBox='0 0 28 12'%3E%3Cpath d='M0 6 Q 7 0, 14 6 T 28 6' fill='none' stroke='" + encodedColor + "' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")";
-
-            swirlyFill.style.display = (AppState.anim === 'swirly') ? 'block' : 'none';
+            const isSquigglyStyle = (AppState.anim === 'swirly' || AppState.anim === 'wavy');
+            swirlyFill.style.display = 'none';
             simpleFill.style.display = (AppState.anim === 'simple') ? 'block' : 'none';
-            squigglyCanvas.style.display = (AppState.anim === 'wavy') ? 'block' : 'none';
+            squigglyCanvas.style.display = isSquigglyStyle ? 'block' : 'none';
+            const progressBarContainerEl = document.getElementById('progress-bar-container');
+            if (progressBarContainerEl) {
+                progressBarContainerEl.classList.toggle('wiggly-mode', isSquigglyStyle);
+            }
+            if (typeof refreshProgressBarColors === 'function') refreshProgressBarColors();
+            if (typeof resizeSquiggly === 'function') resizeSquiggly();
+            if (typeof ensureSquigglyRender === 'function') ensureSquigglyRender(true);
 
             const visCanvas = document.getElementById('visualizer-canvas');
             if(AppState.visualizer) visCanvas.classList.add('active');
@@ -9177,7 +9295,13 @@
         document.getElementById('pitch-toggle')?.addEventListener('change', (e) => {
             AppState.pitchRetention = getToggleVal(e);
             const vid = document.getElementById('main-video');
-            if(vid) vid.preservesPitch = AppState.pitchRetention;
+            if(vid) {
+                if (typeof setPlaybackSpeedSafe === 'function') {
+                    setPlaybackSpeedSafe(vid.playbackRate || 1.0, { isManual: false, preservePitch: AppState.pitchRetention, forceResync: true, debounceMs: 0 });
+                } else {
+                    vid.preservesPitch = AppState.pitchRetention;
+                }
+            }
             applySettings();
         });
         document.getElementById('visualizer-toggle')?.addEventListener('change', (e) => {
@@ -11101,26 +11225,6 @@
             if (leftSurface) leftSurface.scrollTop = 0;
         });
 
-        document.getElementById('nav-rail-folders')?.addEventListener('click', () => {
-            triggerHaptic(15);
-            document.querySelectorAll('.nav-rail-item').forEach(el => el.classList.remove('active'));
-            document.getElementById('nav-rail-folders')?.classList.add('active');
-            const foldersContainer = document.getElementById('custom-folders-container');
-            if (foldersContainer) {
-                const libPanel = document.getElementById('library-panel');
-                if (libPanel) {
-                    if (typeof libPanel.scrollTo === 'function') {
-                        libPanel.scrollTo({ top: foldersContainer.offsetTop - 20, behavior: 'smooth' });
-                    } else {
-                        libPanel.scrollTop = Math.max(0, foldersContainer.offsetTop - 20);
-                    }
-                }
-                foldersContainer.style.transition = 'box-shadow 0.3s ease';
-                foldersContainer.style.boxShadow = '0 0 16px var(--glow-primary)';
-                setTimeout(() => { foldersContainer.style.boxShadow = ''; }, 1200);
-            }
-        });
-
         document.getElementById('nav-rail-history')?.addEventListener('click', () => {
             triggerHaptic(15);
             document.querySelectorAll('.nav-rail-item').forEach(el => el.classList.remove('active'));
@@ -11138,6 +11242,16 @@
                 }
             }
             showToast("Showing Media History & Recents");
+        });
+
+        document.getElementById('nav-rail-about')?.addEventListener('click', () => {
+            triggerHaptic(15);
+            toggleSettings(true);
+            const aboutTabBtn = document.querySelector('.settings-tab-btn[data-tab="tab-about"]');
+            if (aboutTabBtn) {
+                aboutTabBtn.click();
+                aboutTabBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
         });
 
         document.getElementById('nav-rail-settings')?.addEventListener('click', () => {
@@ -11170,13 +11284,65 @@
         // ==========================================================================
         // MINI PLAYER & NOW-PLAYING TITLE SYNCHRONIZATION ENGINE
         // ==========================================================================
+        let badgeMarqueeResizeTimer = null;
+        let lastBadgeTitleText = '';
+
+        function updateBadgeTitleMarquee(titleText) {
+            const badgeEl = document.getElementById('badge-text');
+            if (!badgeEl) return;
+            const wrapper = badgeEl.closest('.marquee-wrapper');
+            if (!wrapper) return;
+
+            const text = (typeof titleText === 'string') ? titleText : (lastBadgeTitleText || badgeEl.dataset.rawTitle || badgeEl.textContent || '');
+            lastBadgeTitleText = text;
+            badgeEl.dataset.rawTitle = text;
+            badgeEl.title = text;
+
+            wrapper.classList.remove('is-overflowing');
+            badgeEl.classList.remove('is-marquee-active');
+            badgeEl.style.removeProperty('--marquee-duration');
+            badgeEl.textContent = text;
+
+            requestAnimationFrame(() => {
+                if (!wrapper.isConnected) return;
+                const availableWidth = wrapper.clientWidth;
+                const contentWidth = badgeEl.scrollWidth;
+                if (availableWidth > 0 && contentWidth > availableWidth + 2) {
+                    const seg1 = document.createElement('span');
+                    seg1.className = 'marquee-segment';
+                    seg1.textContent = text;
+
+                    const seg2 = document.createElement('span');
+                    seg2.className = 'marquee-segment';
+                    seg2.setAttribute('aria-hidden', 'true');
+                    seg2.textContent = text;
+
+                    badgeEl.textContent = '';
+                    badgeEl.appendChild(seg1);
+                    badgeEl.appendChild(seg2);
+
+                    const travelPx = contentWidth + 48;
+                    const durationSec = Math.max(8, Math.min(32, travelPx / 42));
+                    badgeEl.style.setProperty('--marquee-duration', `${durationSec.toFixed(2)}s`);
+                    wrapper.classList.add('is-overflowing');
+                    badgeEl.classList.add('is-marquee-active');
+                }
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            clearTimeout(badgeMarqueeResizeTimer);
+            badgeMarqueeResizeTimer = setTimeout(() => {
+                if (lastBadgeTitleText) updateBadgeTitleMarquee(lastBadgeTitleText);
+            }, 120);
+        });
+
         function updateNowPlayingDisplay(overrideThumb = null) {
             const isAudio = isMusicMode || (currentFilename && currentFilename.match(/\.(mp3|m4a|flac|alac|aac|wav|ogg|opus|wma)$/i));
             const cleanTitle = currentFilename ? currentFilename.replace(/\.[^/.]+$/, "") : "No Media Playing";
 
-            // Top Video Badge
-            const badgeEl = document.getElementById('badge-text');
-            if (badgeEl) badgeEl.textContent = cleanTitle;
+            // Top Video Badge (Fixed width + conditional smooth R-to-L overflow marquee)
+            updateBadgeTitleMarquee(cleanTitle);
             const badgeIcon = document.getElementById('video-badge-icon');
             if (badgeIcon) badgeIcon.textContent = isAudio ? 'music_note' : 'movie';
 
@@ -12240,6 +12406,9 @@
             if (typeof syncMiniPlayer === 'function') {
                 syncMiniPlayer();
             }
+            if (typeof ensureSquigglyRender === 'function') {
+                ensureSquigglyRender(true);
+            }
         }
 
         /* --- SMART ANTI-LAG & BUFFER RECOVERY ENGINE --- */
@@ -12476,9 +12645,16 @@
 
         miniPlayerPill?.addEventListener('click', () => {
             if (startScreen) startScreen.style.display = 'none';
-            if (playerWrapper) playerWrapper.style.display = 'block';
+            if (playerWrapper) playerWrapper.style.display = 'flex';
             miniPlayerPill.classList.remove('visible');
             resetHideControls();
+            if (typeof refreshProgressBarColors === 'function') refreshProgressBarColors();
+            if (typeof resizeSquiggly === 'function') resizeSquiggly();
+            if (typeof ensureSquigglyRender === 'function') ensureSquigglyRender(true);
+            requestAnimationFrame(() => {
+                if (typeof resizeSquiggly === 'function') resizeSquiggly();
+                if (typeof ensureSquigglyRender === 'function') ensureSquigglyRender(true);
+            });
         });
 
         /* --- APP SWITCHING & BACKGROUND PLAYBACK RULES (FOR NODE.JS/ELECTRON) --- */
@@ -12557,10 +12733,14 @@
             if (AppState.longPress2x && !is2xActive && video && !video.paused) {
                 is2xActive = true;
                 pre2xSpeed = (video.playbackRate === 2.0 ? (pre2xSpeed || 1.0) : (video.playbackRate || 1.0));
-                if ('preservesPitch' in video) video.preservesPitch = true;
-                video.playbackRate = 2.0;
-                const spEl = document.getElementById('speed-text');
-                if (spEl) spEl.textContent = '2.0x⚡';
+                if (typeof setPlaybackSpeedSafe === 'function') {
+                    setPlaybackSpeedSafe(2.0, { isManual: false, preservePitch: AppState.pitchRetention !== false, badgeText: '2.0x⚡', debounceMs: 0, updateMorph: false });
+                } else {
+                    if ('preservesPitch' in video) video.preservesPitch = true;
+                    video.playbackRate = 2.0;
+                    const spEl = document.getElementById('speed-text');
+                    if (spEl) spEl.textContent = '2.0x⚡';
+                }
                 if (speed2xPill) {
                     speed2xPill.classList.remove('locked');
                     speed2xPill.classList.add('show');
@@ -12577,13 +12757,17 @@
                 is2xActive = false;
                 const targetSpeed = pre2xSpeed || 1.0;
                 if (video) {
-                    if ('preservesPitch' in video) video.preservesPitch = true;
-                    video.playbackRate = targetSpeed;
+                    if (typeof setPlaybackSpeedSafe === 'function') {
+                        setPlaybackSpeedSafe(targetSpeed, { isManual: false, preservePitch: AppState.pitchRetention !== false, debounceMs: 0 });
+                    } else {
+                        if ('preservesPitch' in video) video.preservesPitch = true;
+                        video.playbackRate = targetSpeed;
+                        const spEl = document.getElementById('speed-text');
+                        if (spEl) spEl.textContent = (targetSpeed === 1 ? '1x' : `${targetSpeed}x`);
+                        updateButtonMorphStates();
+                    }
                 }
-                const spEl = document.getElementById('speed-text');
-                if (spEl) spEl.textContent = (targetSpeed === 1 ? '1x' : `${targetSpeed}x`);
                 if (speed2xPill) speed2xPill.classList.remove('show', 'locked');
-                updateButtonMorphStates();
             }
         }
 
@@ -13252,7 +13436,7 @@
         const syncMenu = document.getElementById('sync-menu');
         const audioDelaySlider = document.getElementById('audio-delay-slider');
         const subDelaySlider = document.getElementById('sub-delay-slider');
-        let audioDelayNode, subDelayOffset = 0;
+        let audioDelayNode, subDelayOffset = 0, userAudioDelaySec = 0;
 
         syncBtn?.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -13264,10 +13448,12 @@
         });
         audioDelaySlider?.addEventListener('input', (e) => {
             const val = parseFloat(e.target.value);
+            userAudioDelaySec = Math.max(0, isNaN(val) ? 0 : val);
             const adv = document.getElementById('audio-delay-val');
             if (adv) adv.textContent = `${val > 0 ? '+' : ''}${val.toFixed(1)}s`;
             if(audioDelayNode && audioCtx) {
-                audioDelayNode.delayTime.setTargetAtTime(Math.max(0, val), audioCtx.currentTime, 0.1);
+                audioDelayNode.delayTime.setTargetAtTime(userAudioDelaySec, audioCtx.currentTime, 0.05);
+                if (typeof rebuildAudioRouting === 'function') rebuildAudioRouting();
             }
         });
         subDelaySlider?.addEventListener('input', (e) => {
@@ -13278,67 +13464,303 @@
             updateSubtitlesTrack();
         });
 
-        /* --- 7. PROGRESS BAR & SQUIGGLY CANVAS ENGINE --- */
+        /* --- 7. PROGRESS BAR & MATERIAL 3 EXPRESSIVE SQUIGGLY CANVAS ENGINE --- */
         const progressContainer = document.getElementById('progress-bar-container');
         const teardropBubble = document.getElementById('teardrop-bubble');
-        const sCtx = squigglyCanvas ? squigglyCanvas.getContext('2d', { alpha: true, desynchronized: true }) : null;
-        let waveOffset = 0, isScrubbing = false;
+        // Standard composited 2D context (avoid desynchronized:true conflict with visualizer/ambilight canvases across modes in Electron)
+        const sCtx = squigglyCanvas ? squigglyCanvas.getContext('2d', { alpha: true }) : null;
+        const SQUIGGLY_LEFT_PAD = 8;
+        const SQUIGGLY_RIGHT_PAD = 8;
+
+        let isScrubbing = false;
+        let isProgressHovered = false;
+        let scrubPreviewProgress = null;
+        let optimisticSeekProgress = null;
+        let optimisticSeekExpiry = 0;
+
+        let squigglyLogicalWidth = 0;
+        let squigglyLogicalHeight = 0;
+        let squigglyRaf = null;
+        let squigglyLastFrameTs = 0;
+        let squigglyPhase = 0;
+        let squigglyAmplitude = 0;
+        let squigglyPlayBlend = 0;
+        let squigglyTweenFrom = 0;
+        let squigglyTweenTo = 0;
+        let squigglyTweenStart = 0;
+        let squigglyTweenDuration = 540;
+        let squigglyLastPlayingState = null;
+        let squigglyThumbRadius = 7.0;
+        let squigglyNeedsSingleFrame = false;
+        let squigglyZeroSizeRetries = 0;
+
+        let cachedProgressPrimaryColor = '#001EFF';
+        let cachedProgressTrackColor = 'rgba(255, 255, 255, 0.28)';
+        var _squigglyEngineReady = true;
+
+        function isSquigglyProgressActive() {
+            return AppState.anim === 'swirly' || AppState.anim === 'wavy';
+        }
+
+        function refreshProgressBarColors() {
+            if (!_squigglyEngineReady) return;
+            const rootStyle = getComputedStyle(document.documentElement);
+            cachedProgressPrimaryColor = rootStyle.getPropertyValue('--md-sys-color-primary').trim() || '#001EFF';
+            const isLight = document.documentElement.classList.contains('light-mode');
+            cachedProgressTrackColor = isLight ? 'rgba(15, 23, 42, 0.24)' : 'rgba(255, 255, 255, 0.28)';
+        }
 
         function resizeSquiggly() {
-            if (!squigglyCanvas || !sCtx || !progressContainer) return;
+            if (!_squigglyEngineReady || !squigglyCanvas || !sCtx || !progressContainer) return;
+            const w = progressContainer.offsetWidth;
+            const h = progressContainer.offsetHeight;
+            if (w <= 0 || h <= 0) return;
             const dpr = window.devicePixelRatio || 1;
-            squigglyCanvas.width = progressContainer.offsetWidth * dpr;
-            squigglyCanvas.height = progressContainer.offsetHeight * dpr;
-            sCtx.setTransform(1, 0, 0, 1, 0, 0);
-            sCtx.scale(dpr, dpr);
+            squigglyLogicalWidth = w;
+            squigglyLogicalHeight = h;
+            const targetW = Math.round(w * dpr);
+            const targetH = Math.round(h * dpr);
+            if (squigglyCanvas.width !== targetW || squigglyCanvas.height !== targetH) {
+                squigglyCanvas.width = targetW;
+                squigglyCanvas.height = targetH;
+            }
+            sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ensureSquigglyRender(true);
         }
         window.addEventListener('resize', resizeSquiggly);
 
-        let squigglyRaf = null;
-        function drawSquigglyWave() {
-            if (!sCtx || !squigglyCanvas || !progressContainer) return;
-            if(AppState.anim === 'wavy' && playerWrapper.style.display !== 'none') {
-                const w = progressContainer.offsetWidth, h = progressContainer.offsetHeight;
-                sCtx.clearRect(0, 0, w, h);
+        if (typeof ResizeObserver !== 'undefined' && progressContainer) {
+            const progressResizeObserver = new ResizeObserver(() => {
+                resizeSquiggly();
+            });
+            progressResizeObserver.observe(progressContainer);
+        }
 
-                if (video.duration) {
-                    const playedRatio = Math.max(0, Math.min(1, video.currentTime / video.duration));
-                    const playedWidth = w * playedRatio;
-                    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim() || '#00FF66';
-
-                    sCtx.lineWidth = 4;
-                    sCtx.strokeStyle = primaryColor;
-                    sCtx.lineCap = 'round';
-                    sCtx.lineJoin = 'round';
-
-                    sCtx.beginPath();
-                    const centerY = h / 2;
-                    const amplitude = video.paused ? 0 : 3.5;
-                    const frequency = 0.04;
-
-                    if(!video.paused) waveOffset += 0.15;
-
-                    for (let x = 0; x <= playedWidth; x += 2) {
-                        const y = centerY + Math.sin(x * frequency + waveOffset) * amplitude;
-                        if (x === 0) sCtx.moveTo(x, y);
-                        else sCtx.lineTo(x, y);
-                    }
-                    sCtx.stroke();
-
-                    sCtx.fillStyle = primaryColor;
-                    sCtx.beginPath();
-                    const thumbY = centerY + Math.sin(playedWidth * frequency + waveOffset) * amplitude;
-                    sCtx.arc(playedWidth, thumbY, 7, 0, Math.PI * 2);
-                    sCtx.fill();
-                }
-                squigglyRaf = requestAnimationFrame(drawSquigglyWave);
-            } else {
+        function ensureSquigglyRender(forceFrame = false) {
+            if (!_squigglyEngineReady || !sCtx || !squigglyCanvas || !progressContainer) return;
+            if (!isSquigglyProgressActive() || !playerWrapper || playerWrapper.style.display === 'none') {
                 if (squigglyRaf) {
                     cancelAnimationFrame(squigglyRaf);
                     squigglyRaf = null;
                 }
+                return;
+            }
+            if (forceFrame) squigglyNeedsSingleFrame = true;
+            if (!squigglyRaf) {
+                squigglyLastFrameTs = performance.now();
+                squigglyRaf = requestAnimationFrame(drawSquigglyWave);
             }
         }
+
+        function getProgressRatioForCanvas(now) {
+            if (isScrubbing && scrubPreviewProgress !== null) {
+                return Math.max(0, Math.min(1, scrubPreviewProgress));
+            }
+            if (optimisticSeekProgress !== null && now < optimisticSeekExpiry) {
+                return Math.max(0, Math.min(1, optimisticSeekProgress));
+            }
+            optimisticSeekProgress = null;
+            if (video && video.duration && isFinite(video.duration) && video.duration > 0) {
+                return Math.max(0, Math.min(1, (video.currentTime || 0) / video.duration));
+            }
+            return 0;
+        }
+
+        function drawSquigglyWave(ts) {
+            squigglyRaf = null;
+            if (!sCtx || !squigglyCanvas || !progressContainer) return;
+            if (!isSquigglyProgressActive() || !playerWrapper || playerWrapper.style.display === 'none') {
+                return;
+            }
+
+            const now = typeof ts === 'number' ? ts : performance.now();
+            const dt = squigglyLastFrameTs ? Math.min(0.05, Math.max(0.001, (now - squigglyLastFrameTs) / 1000)) : (1 / 60);
+            squigglyLastFrameTs = now;
+
+            const wNow = progressContainer.offsetWidth;
+            const hNow = progressContainer.offsetHeight;
+            if (wNow > 0 && hNow > 0) {
+                squigglyZeroSizeRetries = 0;
+                const dpr = window.devicePixelRatio || 1;
+                const targetW = Math.round(wNow * dpr);
+                const targetH = Math.round(hNow * dpr);
+                if (squigglyLogicalWidth !== wNow || squigglyLogicalHeight !== hNow || squigglyCanvas.width !== targetW || squigglyCanvas.height !== targetH) {
+                    squigglyLogicalWidth = wNow;
+                    squigglyLogicalHeight = hNow;
+                    squigglyCanvas.width = targetW;
+                    squigglyCanvas.height = targetH;
+                    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+            } else if (squigglyLogicalWidth <= 0 || squigglyLogicalHeight <= 0) {
+                if (squigglyZeroSizeRetries < 20) {
+                    squigglyZeroSizeRetries++;
+                    squigglyRaf = requestAnimationFrame(drawSquigglyWave);
+                }
+                return;
+            }
+
+            const w = squigglyLogicalWidth;
+            const h = squigglyLogicalHeight;
+            const centerY = h / 2;
+            const leftPad = SQUIGGLY_LEFT_PAD;
+            const rightPad = SQUIGGLY_RIGHT_PAD;
+            const usableW = Math.max(0, w - leftPad - rightPad);
+
+            const isPlayingNow = Boolean(video && !video.paused && !video.ended);
+            const maxAmp = (AppState.anim === 'wavy') ? 3.9 : 3.35;
+            const wavelength = 44;
+            const horizontalSpeedPx = 28.0; // Smooth, calm horizontal wave glide speed
+
+            // Detect play/pause transitions and launch silky cubic ease-in-out tween
+            if (squigglyLastPlayingState === null) {
+                squigglyLastPlayingState = isPlayingNow;
+                squigglyPlayBlend = isPlayingNow ? 1 : 0;
+                squigglyTweenFrom = squigglyPlayBlend;
+                squigglyTweenTo = squigglyPlayBlend;
+                squigglyTweenStart = now;
+                squigglyTweenDuration = 1;
+            } else if (squigglyLastPlayingState !== isPlayingNow) {
+                squigglyLastPlayingState = isPlayingNow;
+                squigglyTweenFrom = squigglyPlayBlend;
+                squigglyTweenTo = isPlayingNow ? 1 : 0;
+                squigglyTweenStart = now;
+                squigglyTweenDuration = isPlayingNow ? 480 : 540;
+            }
+
+            const tweenElapsed = Math.max(0, now - squigglyTweenStart);
+            const rawU = squigglyTweenDuration > 0 ? Math.min(1, tweenElapsed / squigglyTweenDuration) : 1;
+            const easedU = rawU < 0.5
+                ? (4 * rawU * rawU * rawU)
+                : (1 - Math.pow(-2 * rawU + 2, 3) / 2);
+            squigglyPlayBlend = squigglyTweenFrom + (squigglyTweenTo - squigglyTweenFrom) * easedU;
+            if (rawU >= 1) {
+                squigglyPlayBlend = squigglyTweenTo;
+            }
+            squigglyAmplitude = maxAmp * squigglyPlayBlend;
+
+            // Smooth thumb dot hover / scrub scale
+            const targetThumbR = isScrubbing ? 8.2 : (isProgressHovered ? 7.8 : 7.0);
+            const thumbEase = 1 - Math.exp(-dt * 16);
+            squigglyThumbRadius += (targetThumbR - squigglyThumbRadius) * thumbEase;
+            if (Math.abs(targetThumbR - squigglyThumbRadius) < 0.02) {
+                squigglyThumbRadius = targetThumbR;
+            }
+
+            // Continuous time-synced horizontal wave motion with gradual coast-to-stop deceleration on pause
+            if (squigglyPlayBlend > 0.001) {
+                const motionFactor = Math.pow(Math.max(0, Math.min(1, squigglyPlayBlend)), 0.72);
+                const phaseSpeed = (Math.PI * 2 * horizontalSpeedPx) / wavelength;
+                squigglyPhase += dt * phaseSpeed * motionFactor;
+                if (squigglyPhase > Math.PI * 2000) {
+                    squigglyPhase %= (Math.PI * 2);
+                }
+            }
+
+            const progressRatio = getProgressRatioForCanvas(now);
+            const thumbX = leftPad + usableW * progressRatio;
+            const trackEndX = w - rightPad;
+
+            sCtx.clearRect(0, 0, w, h);
+
+            // 1. Remaining track (to the right of the circular thumb dot, after a clean gap)
+            const thumbGap = 6.5;
+            const trackStartX = thumbX + squigglyThumbRadius + thumbGap;
+            if (trackEndX - trackStartX > 2) {
+                sCtx.save();
+                sCtx.beginPath();
+                sCtx.lineWidth = 3.6;
+                sCtx.lineCap = 'round';
+                sCtx.strokeStyle = cachedProgressTrackColor;
+                sCtx.moveTo(trackStartX, centerY);
+                sCtx.lineTo(trackEndX, centerY);
+                sCtx.stroke();
+                sCtx.restore();
+            }
+
+            // 2. Tiny solid stop dot at the far right end of the track
+            if (trackEndX - thumbX > squigglyThumbRadius + 3) {
+                sCtx.save();
+                sCtx.fillStyle = cachedProgressPrimaryColor;
+                sCtx.beginPath();
+                sCtx.arc(trackEndX, centerY, 2.2, 0, Math.PI * 2);
+                sCtx.fill();
+                sCtx.restore();
+            }
+
+            // 3. Played squiggly wave (smoothly flattens into a straight horizontal line when paused)
+            const playedSpan = thumbX - leftPad;
+            if (playedSpan > 0.5) {
+                sCtx.save();
+                sCtx.lineWidth = 4;
+                sCtx.strokeStyle = cachedProgressPrimaryColor;
+                sCtx.lineCap = 'round';
+                sCtx.lineJoin = 'round';
+                sCtx.beginPath();
+
+                if (squigglyAmplitude <= 0.015) {
+                    sCtx.moveTo(leftPad, centerY);
+                    sCtx.lineTo(thumbX, centerY);
+                } else {
+                    const freq = (Math.PI * 2) / wavelength;
+                    const tipTaperLen = 14;
+                    const startGrowthFactor = Math.min(1, playedSpan / 22);
+
+                    for (let x = leftPad; x <= thumbX; x += 1) {
+                        const distToThumb = thumbX - x;
+                        let taper = 1;
+                        if (distToThumb < tipTaperLen) {
+                            const t = Math.max(0, distToThumb / tipTaperLen);
+                            taper = t * t * (3 - 2 * t);
+                        }
+                        const y = centerY + Math.sin((x - leftPad) * freq - squigglyPhase) * squigglyAmplitude * taper * startGrowthFactor;
+                        if (x === leftPad) sCtx.moveTo(x, y);
+                        else sCtx.lineTo(x, y);
+                    }
+                    // Ensure final vertex meets thumb center cleanly
+                    sCtx.lineTo(thumbX, centerY);
+                }
+                sCtx.stroke();
+                sCtx.restore();
+            }
+
+            // 4. Solid circular thumb dot at the leading tip (strictly centered on centerline)
+            sCtx.save();
+            sCtx.fillStyle = cachedProgressPrimaryColor;
+            sCtx.beginPath();
+            sCtx.arc(thumbX, centerY, squigglyThumbRadius, 0, Math.PI * 2);
+            sCtx.fill();
+            sCtx.restore();
+
+            squigglyNeedsSingleFrame = false;
+
+            const isTransitioningAmp = (rawU < 1) || Math.abs(squigglyTweenTo - squigglyPlayBlend) > 0.001;
+            const isTransitioningThumb = Math.abs(targetThumbR - squigglyThumbRadius) > 0.02;
+            const needsOptimisticHold = optimisticSeekProgress !== null && now < optimisticSeekExpiry;
+
+            if (isPlayingNow || isTransitioningAmp || isTransitioningThumb || isScrubbing || needsOptimisticHold) {
+                squigglyRaf = requestAnimationFrame(drawSquigglyWave);
+            }
+        }
+
+        // Keep canvas synced immediately on every playback & viewport transition across all modes
+        ['play', 'playing', 'pause', 'ended', 'seeked', 'loadedmetadata', 'loadeddata', 'canplay', 'durationchange'].forEach((evtName) => {
+            video?.addEventListener(evtName, () => ensureSquigglyRender(true));
+        });
+        document.addEventListener('fullscreenchange', () => {
+            resizeSquiggly();
+            ensureSquigglyRender(true);
+        });
+
+        progressContainer?.addEventListener('pointerenter', () => {
+            isProgressHovered = true;
+            ensureSquigglyRender(true);
+        });
+        progressContainer?.addEventListener('pointerleave', () => {
+            isProgressHovered = false;
+            ensureSquigglyRender(true);
+        });
+
+        refreshProgressBarColors();
 
         let scrubSeekThrottle = 0;
         let pendingSeekTarget = null;
@@ -13348,18 +13770,28 @@
             if (!video || !video.duration || !progressContainer) return;
             const rect = progressContainer.getBoundingClientRect();
             const clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
-            const pos = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+            const usePads = isSquigglyProgressActive() && rect.width > (SQUIGGLY_LEFT_PAD + SQUIGGLY_RIGHT_PAD + 10);
+            const pos = usePads
+                ? Math.max(0, Math.min(1, (clientX - rect.left - SQUIGGLY_LEFT_PAD) / Math.max(1, rect.width - SQUIGGLY_LEFT_PAD - SQUIGGLY_RIGHT_PAD)))
+                : Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
             const targetTime = pos * video.duration;
 
             if (teardropBubble) {
-                teardropBubble.style.left = (pos * 100) + '%';
+                const bubbleLeftPct = usePads
+                    ? ((SQUIGGLY_LEFT_PAD + pos * (rect.width - SQUIGGLY_LEFT_PAD - SQUIGGLY_RIGHT_PAD)) / Math.max(1, rect.width)) * 100
+                    : pos * 100;
+                teardropBubble.style.left = bubbleLeftPct + '%';
                 teardropBubble.textContent = formatTime(targetTime);
             }
 
             // Immediately update progress bar visually with 0ms delay
             const pct = pos * 100;
+            scrubPreviewProgress = pos;
+            optimisticSeekProgress = pos;
+            optimisticSeekExpiry = performance.now() + 260;
             if (swirlyFill) swirlyFill.style.width = pct + '%';
             if (simpleFill) simpleFill.style.width = pct + '%';
+            ensureSquigglyRender(true);
             updateTimeDisplay(targetTime);
 
             pendingSeekTarget = targetTime;
@@ -13379,6 +13811,7 @@
         progressContainer?.addEventListener('pointerdown', (e) => {
             isScrubbing = true;
             hasScrubDragged = false;
+            progressContainer.classList.add('is-scrubbing');
             if (video && !video.paused && !video.ended) {
                 wasPlayingBeforeSeek = true;
             }
@@ -13392,22 +13825,28 @@
                 handleScrub(e, false);
             }
         });
-        window.addEventListener('pointerup', (e) => {
+        const finishProgressScrub = () => {
             if(isScrubbing) {
                 isScrubbing = false;
+                scrubPreviewProgress = null;
+                progressContainer?.classList.remove('is-scrubbing');
                 teardropBubble?.classList.remove('active');
                 if (pendingSeekTarget !== null) {
                     fastSeekTo(pendingSeekTarget);
                 }
                 pendingSeekTarget = null;
                 hasScrubDragged = false;
+                ensureSquigglyRender(true);
                 if (wasPlayingBeforeSeek && video && !video.ended) {
                     safePlay(video);
                 }
             }
-        });
+        };
+        window.addEventListener('pointerup', finishProgressScrub);
+        window.addEventListener('pointercancel', finishProgressScrub);
         progressContainer?.addEventListener('click', (e) => {
             handleScrub(e, true);
+            if (!isScrubbing) scrubPreviewProgress = null;
             if (wasPlayingBeforeSeek && video && !video.ended) {
                 safePlay(video);
             }
@@ -13512,11 +13951,11 @@
             // Continuous synchronized hue shift wave across time
             visHueShift = (visHueShift + 1.25) % 360;
 
-            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim() || '#00FF66';
-            const secondaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-secondary').trim() || '#00E5FF';
-            const tertiaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-tertiary').trim() || '#FF2A85';
-            const glowColor = getComputedStyle(document.documentElement).getPropertyValue('--glow-primary').trim() || 'rgba(0,255,102,0.45)';
-            const glowTertiary = getComputedStyle(document.documentElement).getPropertyValue('--glow-tertiary').trim() || 'rgba(255,42,133,0.45)';
+            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim() || '#001EFF';
+            const secondaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-secondary').trim() || '#364468';
+            const tertiaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-tertiary').trim() || '#8000FF';
+            const glowColor = getComputedStyle(document.documentElement).getPropertyValue('--glow-primary').trim() || 'rgba(0,30,255,0.45)';
+            const glowTertiary = getComputedStyle(document.documentElement).getPropertyValue('--glow-tertiary').trim() || 'rgba(128,0,255,0.45)';
             const colorMode = AppState.visColorMode || 'rainbow';
 
             const columnWidth = Math.max(8, (w - (barCount - 1) * barSpacing) / barCount);
@@ -13621,7 +14060,7 @@
                     visCtx.shadowColor = '#FF4500';
                 } else if (colorMode === 'custom') {
                     // User chosen custom color
-                    const customCol = AppState.visCustomColor || '#00FF66';
+                    const customCol = AppState.visCustomColor || '#001EFF';
                     barGradient = visCtx.createLinearGradient(0, h, 0, y);
                     barGradient.addColorStop(0, customCol + '22');
                     barGradient.addColorStop(0.4, customCol + '99');
@@ -13776,9 +14215,13 @@
 
             // Immediate synchronous UI progress bar update with 0ms visual delay
             if (video && video.duration) {
-                const pct = (time / video.duration) * 100 || 0;
+                const ratio = Math.max(0, Math.min(1, time / video.duration || 0));
+                const pct = ratio * 100;
+                optimisticSeekProgress = ratio;
+                optimisticSeekExpiry = performance.now() + 260;
                 if (swirlyFill) swirlyFill.style.width = pct + '%';
                 if (simpleFill) simpleFill.style.width = pct + '%';
+                ensureSquigglyRender(true);
                 updateTimeDisplay(time);
             }
 
@@ -13836,7 +14279,10 @@
 
         let hideControlsTimeout;
         function resetHideControls() {
-            if(!isLocked && playerWrapper) playerWrapper.classList.add('show-controls');
+            if(!isLocked && playerWrapper) {
+                playerWrapper.classList.add('show-controls');
+                if (typeof ensureSquigglyRender === 'function') ensureSquigglyRender(true);
+            }
             if (playerWrapper) playerWrapper.style.cursor = 'default';
             clearTimeout(hideControlsTimeout);
             hideControlsTimeout = setTimeout(() => {
@@ -13876,7 +14322,9 @@
         let audioCtx, source, gainNode, bassNode, vocalNode, trebleNode, compressor, audioInited = false;
         let convolverNode, dryGain, wetGain, makeupGain, spatialBass, surroundPanner, effectNode, bassPanner = null;
         let pinnaElevationFilter, behindFilter, delayL, delayR, gainL, gainR = null;
+        let pannerSplitter = null, pannerMerger = null, lastAudioRoutingSig = '';
         let panner = null, convolver = null, audioDestinationNode = null;
+        let avResyncTimer = null, isRelockingAV = false, lastAutoRelockTs = 0, avDriftConsecutiveFrames = 0, avSyncWatchdogActive = false, pendingSpeedTarget = null;
         let isOrbiting = false;
         let angle = 0;
         let animationFrameId;
@@ -14041,12 +14489,264 @@
             resetSubtitlesPosition();
             updateContextMenus();
             applyModeSettings(getCurrentMode(), false);
+            if (typeof refreshProgressBarColors === 'function') refreshProgressBarColors();
+            if (typeof resizeSquiggly === 'function') resizeSquiggly();
+            if (typeof ensureSquigglyRender === 'function') ensureSquigglyRender(true);
+        }
+
+        function rebuildAudioRouting(force = false) {
+            if (!audioInited || !audioCtx || !source || !gainNode || !analyserNode || !makeupGain) return;
+            const useDelay = Boolean(audioDelayNode && userAudioDelaySec > 0.001);
+            const useEq = Boolean(bassNode && vocalNode && trebleNode && (eqState !== 0 || spatialState >= 2));
+            const useComp = Boolean(compressor && (normActive || (window.VLCEngine && window.VLCEngine.nightModeActive)));
+            const useEffect = Boolean(effectNode && spatialState >= 4);
+            const useSpatial = Boolean(spatialState !== 0 && dryGain && wetGain && convolverNode && spatialBass && bassPanner && pinnaElevationFilter && behindFilter && surroundPanner && pannerSplitter && delayL && delayR && gainL && gainR && pannerMerger);
+
+            const sig = `${useDelay ? 1 : 0}|${useEq ? 1 : 0}|${useComp ? 1 : 0}|${useEffect ? 1 : 0}|${useSpatial ? 1 : 0}`;
+            if (!force && sig === lastAudioRoutingSig) return;
+            lastAudioRoutingSig = sig;
+
+            const safeDisc = (node) => {
+                if (!node) return;
+                try { node.disconnect(); } catch(e) {}
+            };
+
+            [
+                source, audioDelayNode, bassNode, vocalNode, trebleNode,
+                compressor, effectNode, makeupGain, dryGain, wetGain,
+                convolverNode, spatialBass, bassPanner, pinnaElevationFilter,
+                behindFilter, surroundPanner, pannerSplitter, delayL, delayR,
+                gainL, gainR, pannerMerger, gainNode, analyserNode
+            ].forEach(safeDisc);
+
+            // Wire minimal active low-latency DSP chain so unused latency-heavy nodes
+            // (DelayNode, DynamicsCompressor lookahead, HRTF Panner, 3.6s Convolver) are completely bypassed.
+            let current = source;
+            if (useDelay) {
+                current.connect(audioDelayNode);
+                current = audioDelayNode;
+            }
+            if (useEq) {
+                current.connect(bassNode);
+                bassNode.connect(vocalNode);
+                vocalNode.connect(trebleNode);
+                current = trebleNode;
+            }
+            if (useComp) {
+                current.connect(compressor);
+                current = compressor;
+            }
+            if (useEffect) {
+                current.connect(effectNode);
+                current = effectNode;
+            }
+
+            current.connect(makeupGain);
+
+            if (useSpatial) {
+                makeupGain.connect(dryGain);
+                makeupGain.connect(convolverNode);
+                convolverNode.connect(spatialBass);
+                spatialBass.connect(bassPanner);
+                bassPanner.connect(wetGain);
+
+                dryGain.connect(pinnaElevationFilter);
+                pinnaElevationFilter.connect(behindFilter);
+                behindFilter.connect(surroundPanner);
+
+                surroundPanner.connect(pannerSplitter);
+                pannerSplitter.connect(delayL, 0);
+                delayL.connect(gainL);
+                gainL.connect(pannerMerger, 0, 0);
+
+                pannerSplitter.connect(delayR, 1);
+                delayR.connect(gainR);
+                gainR.connect(pannerMerger, 0, 1);
+
+                pannerMerger.connect(gainNode);
+                wetGain.connect(gainNode);
+            } else {
+                // Direct zero-latency stereo path for lip-sync accurate video playback
+                makeupGain.connect(gainNode);
+            }
+
+            gainNode.connect(analyserNode);
+            analyserNode.connect(audioCtx.destination);
+            if (audioDestinationNode) {
+                try { gainNode.connect(audioDestinationNode); } catch(e) {}
+            }
+        }
+        window.rebuildAudioRouting = rebuildAudioRouting;
+
+        function performAVClockRelock(reason = 'speed-change') {
+            if (!video || isMusicMode || isRelockingAV || video.paused || video.ended || video.seeking || isScrubbing || video.readyState < 2) return;
+            const syncPos = video.currentTime;
+            if (!Number.isFinite(syncPos) || (video.duration && syncPos >= video.duration - 0.15)) return;
+
+            isRelockingAV = true;
+            lastAutoRelockTs = performance.now();
+            avDriftConsecutiveFrames = 0;
+
+            const desiredRate = Math.max(0.25, Math.min(4.0, pendingSpeedTarget || video.playbackRate || 1.0));
+            const preservePitchVal = ('preservesPitch' in video) ? video.preservesPitch : (AppState.pitchRetention !== false);
+            const targetGain = Math.min(3.0, Math.max(0.05, AppState.audioBoost || 1.0));
+
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+
+            // Micro-fade gain to prevent speaker click/pop while flushing Chromium's WSOLA audio & video decoder queues
+            if (gainNode && audioCtx) {
+                try {
+                    const now = audioCtx.currentTime;
+                    gainNode.gain.cancelScheduledValues(now);
+                    gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), now);
+                    gainNode.gain.linearRampToValueAtTime(0.0001, now + 0.004);
+                } catch(e) {}
+            }
+
+            let finished = false;
+            let restoreTimer = null;
+            const finishRelock = () => {
+                if (finished) return;
+                finished = true;
+                if (restoreTimer) clearTimeout(restoreTimer);
+                try { video.removeEventListener('seeked', finishRelock); } catch(e) {}
+
+                // Re-assert exact speed & pitch flags after pipeline flush
+                try {
+                    if ('preservesPitch' in video) video.preservesPitch = preservePitchVal;
+                    if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = preservePitchVal;
+                    if ('mozPreservesPitch' in video) video.mozPreservesPitch = preservePitchVal;
+                    if (Math.abs((video.playbackRate || 1) - desiredRate) > 0.001) {
+                        video.playbackRate = desiredRate;
+                    }
+                } catch(e) {}
+
+                if (gainNode && audioCtx) {
+                    try {
+                        const now = audioCtx.currentTime;
+                        gainNode.gain.cancelScheduledValues(now);
+                        gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), now);
+                        gainNode.gain.linearRampToValueAtTime(targetGain, now + 0.012);
+                    } catch(e) {}
+                }
+
+                isRelockingAV = false;
+                if (video && video.paused && !video.ended && !isScrubbing) {
+                    safePlay(video);
+                }
+            };
+
+            try {
+                video.addEventListener('seeked', finishRelock, { once: true });
+                restoreTimer = setTimeout(finishRelock, 140);
+                // Exact timestamp re-alignment forces Chromium MediaRenderer to synchronize audio WSOLA buffer & video PTS
+                video.currentTime = syncPos;
+                if ('preservesPitch' in video) video.preservesPitch = preservePitchVal;
+                if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = preservePitchVal;
+                if ('mozPreservesPitch' in video) video.mozPreservesPitch = preservePitchVal;
+                video.playbackRate = desiredRate;
+            } catch(e) {
+                finishRelock();
+            }
+        }
+
+        function setPlaybackSpeedSafe(targetSpeed, options = {}) {
+            const clamped = Math.max(0.25, Math.min(4.0, Math.round(Number(targetSpeed || 1.0) * 100) / 100));
+            const preservePitch = (options.preservePitch !== undefined) ? !!options.preservePitch : (AppState.pitchRetention !== false);
+
+            if (options.isManual !== false) {
+                userPreLofiSpeed = clamped;
+                userPreSilenceSpeed = clamped;
+                if (isCurrentlySkipping) {
+                    isCurrentlySkipping = false;
+                    silenceDetectedTime = 0;
+                }
+            }
+
+            pendingSpeedTarget = clamped;
+
+            let prevRate = 1.0;
+            if (video) {
+                prevRate = video.playbackRate || 1.0;
+                if ('preservesPitch' in video) video.preservesPitch = preservePitch;
+                if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = preservePitch;
+                if ('mozPreservesPitch' in video) video.mozPreservesPitch = preservePitch;
+                video.playbackRate = clamped;
+            }
+
+            const spEl = document.getElementById('speed-text');
+            if (spEl) {
+                spEl.textContent = options.badgeText || (clamped === 1 ? '1x' : `${clamped}x`);
+            }
+            if (options.updateMorph !== false && typeof updateButtonMorphStates === 'function') {
+                updateButtonMorphStates();
+            }
+            if (typeof updateTimeDisplay === 'function') {
+                updateTimeDisplay();
+            }
+            if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && video && Number.isFinite(video.duration) && video.duration > 0) {
+                try {
+                    navigator.mediaSession.setPositionState({
+                        duration: video.duration,
+                        playbackRate: clamped,
+                        position: Math.min(video.currentTime || 0, video.duration)
+                    });
+                } catch(e) {}
+            }
+
+            // Re-lock A/V clock cleanly when speed or pitch mode changes during active video playback
+            if (video && !isMusicMode && !video.paused && !video.ended && !video.seeking && video.readyState >= 2 && options.resync !== false && (Math.abs(prevRate - clamped) > 0.001 || options.forceResync)) {
+                if (avResyncTimer) clearTimeout(avResyncTimer);
+                const delayMs = typeof options.debounceMs === 'number' ? options.debounceMs : 55;
+                if (delayMs <= 0) {
+                    avResyncTimer = setTimeout(() => performAVClockRelock('speed-change'), 12);
+                } else {
+                    avResyncTimer = setTimeout(() => performAVClockRelock('speed-change'), delayMs);
+                }
+            }
+
+            return clamped;
+        }
+        window.setPlaybackSpeedSafe = setPlaybackSpeedSafe;
+
+        function startAVSyncWatchdog() {
+            if (avSyncWatchdogActive || !video || typeof video.requestVideoFrameCallback !== 'function') return;
+            avSyncWatchdogActive = true;
+            const onVideoFrame = (now, metadata) => {
+                if (video && !isMusicMode && !video.paused && !video.ended && !video.seeking && !isScrubbing && !isRelockingAV && video.readyState >= 2 && userAudioDelaySec <= 0.001) {
+                    const mediaTime = (metadata && typeof metadata.mediaTime === 'number') ? metadata.mediaTime : video.currentTime;
+                    const drift = Math.abs(mediaTime - video.currentTime);
+                    const rate = video.playbackRate || 1.0;
+                    const maxAllowedDrift = Math.max(0.22, 0.11 * rate);
+
+                    if (drift > maxAllowedDrift) {
+                        avDriftConsecutiveFrames++;
+                        if (avDriftConsecutiveFrames >= 4 && (performance.now() - lastAutoRelockTs > 4500)) {
+                            avDriftConsecutiveFrames = 0;
+                            performAVClockRelock('drift-watchdog');
+                        }
+                    } else {
+                        avDriftConsecutiveFrames = 0;
+                    }
+                } else {
+                    avDriftConsecutiveFrames = 0;
+                }
+                try { video.requestVideoFrameCallback(onVideoFrame); } catch(e) { avSyncWatchdogActive = false; }
+            };
+            try { video.requestVideoFrameCallback(onVideoFrame); } catch(e) { avSyncWatchdogActive = false; }
         }
 
         function initAudio() {
             if (!audioInited) {
                 try {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const AudioCtxCtor = window.AudioContext || window.webkitAudioContext;
+                    try {
+                        audioCtx = new AudioCtxCtor({ latencyHint: 'interactive' });
+                    } catch(ctxOptErr) {
+                        audioCtx = new AudioCtxCtor();
+                    }
                     if (audioCtx.state === 'suspended') audioCtx.resume();
 
                     source = audioCtx.createMediaElementSource(video);
@@ -14060,7 +14760,7 @@
                     analyserNode.maxDecibels = -10;
 
                     audioDelayNode = audioCtx.createDelay(5.0);
-                    audioDelayNode.delayTime.value = 0.0;
+                    audioDelayNode.delayTime.value = userAudioDelaySec || 0.0;
                     window.amAudioDelayNode = audioDelayNode;
 
                     bassNode = audioCtx.createBiquadFilter(); bassNode.type = "lowshelf"; bassNode.frequency.value = 250;
@@ -14129,50 +14829,15 @@
                     gainL.gain.value = 1.0;
                     gainR.gain.value = 1.0;
 
-                    const pannerSplitter = audioCtx.createChannelSplitter(2);
-                    const pannerMerger = audioCtx.createChannelMerger(2);
+                    pannerSplitter = audioCtx.createChannelSplitter(2);
+                    pannerMerger = audioCtx.createChannelMerger(2);
 
                     dryGain = audioCtx.createGain(); wetGain = audioCtx.createGain();
                     dryGain.gain.value = 1; wetGain.gain.value = 0;
 
-                    // Complete DSP Routing Chain
-                    source.connect(audioDelayNode);
-                    audioDelayNode.connect(bassNode);
-                    bassNode.connect(vocalNode);
-                    vocalNode.connect(trebleNode);
-                    trebleNode.connect(compressor);
-                    compressor.connect(effectNode);
-                    effectNode.connect(makeupGain);
-
-                    makeupGain.connect(dryGain);
-                    makeupGain.connect(convolverNode);
-                    convolverNode.connect(spatialBass);
-                    spatialBass.connect(bassPanner);
-                    bassPanner.connect(wetGain);
-
-                    dryGain.connect(pinnaElevationFilter);
-                    pinnaElevationFilter.connect(behindFilter);
-                    behindFilter.connect(surroundPanner);
-
-                    surroundPanner.connect(pannerSplitter);
-                    pannerSplitter.connect(delayL, 0);
-                    delayL.connect(gainL);
-                    gainL.connect(pannerMerger, 0, 0);
-
-                    pannerSplitter.connect(delayR, 1);
-                    delayR.connect(gainR);
-                    gainR.connect(pannerMerger, 0, 1);
-
-                    pannerMerger.connect(gainNode);
-                    wetGain.connect(gainNode);
-
-                    gainNode.connect(analyserNode);
-                    analyserNode.connect(audioCtx.destination);
-
                     // Media stream destination for lag-free recording with system audio
                     try {
                         audioDestinationNode = audioCtx.createMediaStreamDestination();
-                        gainNode.connect(audioDestinationNode);
                     } catch(destErr) {
                         console.warn("Audio destination node notice:", destErr);
                     }
@@ -14181,7 +14846,9 @@
                     panner = surroundPanner;
                     convolver = convolverNode;
                     _audioEl = video;
+                    rebuildAudioRouting(true);
                     applyModeSettings(getCurrentMode(), false);
+                    startAVSyncWatchdog();
                     requestAnimationFrame(update3DOrbit);
                     requestAnimationFrame(renderVisualizer);
                     initSilenceSkipperLoop();
@@ -14526,6 +15193,7 @@
             }
 
             if(audioInited && audioCtx && bassNode && vocalNode && trebleNode) {
+                rebuildAudioRouting();
                 if(eqState === 0) {
                     bassNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
                     vocalNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
@@ -14585,6 +15253,7 @@
 
         function applyNormState(showToastNotice = true, save = true) {
             if(audioInited && audioCtx && compressor && makeupGain) {
+                rebuildAudioRouting();
                 if(normActive) {
                     compressor.threshold.setTargetAtTime(-28, audioCtx.currentTime, 0.1);
                     compressor.ratio.setTargetAtTime(6, audioCtx.currentTime, 0.1);
@@ -14632,10 +15301,8 @@
                 if(showToastNotice) showToast("⚡ Auto Skip Silence: ON (Auto-3x during speech pauses)");
             } else {
                 if(isCurrentlySkipping && video) {
-                    video.playbackRate = userPreSilenceSpeed || 1.0;
-                    const speedEl = document.getElementById('speed-text');
-                    if(speedEl) speedEl.textContent = `${userPreSilenceSpeed}x`;
                     isCurrentlySkipping = false;
+                    setPlaybackSpeedSafe(userPreSilenceSpeed || 1.0, { isManual: false, preservePitch: AppState.pitchRetention !== false, debounceMs: 0 });
                 }
                 if(showToastNotice) showToast("⚡ Auto Skip Silence: OFF");
             }
@@ -14682,10 +15349,7 @@
                             isCurrentlySkipping = true;
                             lastSpeedTransitionTime = now;
                             userPreSilenceSpeed = (video.playbackRate === 3.0) ? (userPreSilenceSpeed || 1.0) : (video.playbackRate || 1.0);
-                            if ('preservesPitch' in video) video.preservesPitch = true;
-                            video.playbackRate = 3.0;
-                            const speedEl = document.getElementById('speed-text');
-                            if (speedEl) speedEl.textContent = '3.0x⚡';
+                            setPlaybackSpeedSafe(3.0, { isManual: false, preservePitch: AppState.pitchRetention !== false, badgeText: '3.0x⚡', debounceMs: 0, updateMorph: false });
                         }
                     } else if (rawRms >= 0.018 || smoothedRms >= 0.020) {
                         // Speech / Audio onset detected: Instant fluid restoration 0.2s before speech resumes without clipping words
@@ -14694,11 +15358,7 @@
                             isCurrentlySkipping = false;
                             lastSpeedTransitionTime = now;
                             const targetSpeed = userPreSilenceSpeed || 1.0;
-                            if ('preservesPitch' in video) video.preservesPitch = true;
-                            video.playbackRate = targetSpeed;
-                            const speedEl = document.getElementById('speed-text');
-                            if (speedEl) speedEl.textContent = (targetSpeed === 1 ? '1x' : `${targetSpeed}x`);
-                            updateButtonMorphStates();
+                            setPlaybackSpeedSafe(targetSpeed, { isManual: false, preservePitch: AppState.pitchRetention !== false, debounceMs: 0 });
                         }
                     }
                 }
@@ -14714,6 +15374,7 @@
                 stopOrbit();
             }
             if(audioInited && audioCtx) {
+                rebuildAudioRouting();
                 if(spatialState < 4) {
                     if(eqState === 0) {
                         if(vocalNode) vocalNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
@@ -14758,11 +15419,7 @@
                 if(spatialState !== 4 && spatialState !== 5 && spatialState !== 6 && video) {
                     if(video.playbackRate === 0.95 || video.playbackRate === 0.85 || video.playbackRate === 0.8) {
                         const targetSpeed = userPreLofiSpeed || 1.0;
-                        if('preservesPitch' in video) video.preservesPitch = true;
-                        video.playbackRate = targetSpeed;
-                        const spEl = document.getElementById('speed-text');
-                        if(spEl) spEl.textContent = (targetSpeed === 1 ? "1x" : `${targetSpeed}x`);
-                        updateButtonMorphStates();
+                        setPlaybackSpeedSafe(targetSpeed, { isManual: false, preservePitch: AppState.pitchRetention !== false, debounceMs: 0 });
                     }
                 }
             }
@@ -14834,11 +15491,7 @@
                     if(video.playbackRate !== 0.95 && video.playbackRate !== 0.85 && video.playbackRate !== 0.8) {
                         userPreLofiSpeed = video.playbackRate || 1.0;
                     }
-                    if('preservesPitch' in video) video.preservesPitch = false;
-                    video.playbackRate = 0.95;
-                    const spEl = document.getElementById('speed-text');
-                    if(spEl) spEl.textContent = "0.95x";
-                    updateButtonMorphStates();
+                    setPlaybackSpeedSafe(0.95, { isManual: false, preservePitch: false, debounceMs: 0 });
                 }
                 if(audioInited && audioCtx) {
                     // 0. Ensure rich acoustic impulse tail matching 3D Deep reverb
@@ -14894,11 +15547,7 @@
                     if(makeupGain) makeupGain.gain.setTargetAtTime(1.25, audioCtx.currentTime, 0.2);
                 }
                 if(video) {
-                    if('preservesPitch' in video) video.preservesPitch = false;
-                    video.playbackRate = 0.85;
-                    const spEl = document.getElementById('speed-text');
-                    if(spEl) spEl.textContent = "0.85x";
-                    updateButtonMorphStates();
+                    setPlaybackSpeedSafe(0.85, { isManual: false, preservePitch: false, debounceMs: 0 });
                 }
                 if(showToastNotice) showToast("🐢 Slowed + Reverb: ON");
             } else if(spatialState === 6) {
@@ -14915,11 +15564,7 @@
                     if(makeupGain) makeupGain.gain.setTargetAtTime(1.25, audioCtx.currentTime, 0.2);
                 }
                 if(video) {
-                    if('preservesPitch' in video) video.preservesPitch = false;
-                    video.playbackRate = 0.8;
-                    const spEl = document.getElementById('speed-text');
-                    if(spEl) spEl.textContent = "0.8x";
-                    updateButtonMorphStates();
+                    setPlaybackSpeedSafe(0.8, { isManual: false, preservePitch: false, debounceMs: 0 });
                 }
                 if(showToastNotice) showToast("✨ Slowed + Reverb + Lo-Fi: ON");
             }
@@ -15191,6 +15836,7 @@
             if (startScreen) startScreen.style.display = 'none';
             if (playerWrapper) playerWrapper.style.display = 'flex';
             if (miniPlayerPill) miniPlayerPill.classList.remove('visible');
+            updateBadgeTitleMarquee();
             
             parsedCues = [];
             if (customSubRender) customSubRender.style.display = 'none';
@@ -15206,10 +15852,11 @@
             resetHideControls();
             checkAndLoadEmbeddedSubtitles();
             if(AppState.defaultSpeed && AppState.defaultSpeed !== 1.0) {
-                video.playbackRate = AppState.defaultSpeed;
-                const speedTextEl = document.getElementById('speed-text');
-                if (speedTextEl) speedTextEl.textContent = `${AppState.defaultSpeed}x`;
+                setPlaybackSpeedSafe(AppState.defaultSpeed, { isManual: true, resync: false });
+            } else {
+                setPlaybackSpeedSafe(1.0, { isManual: true, resync: false });
             }
+            startAVSyncWatchdog();
             
             // Immediate fluid playback execution with auto-retry on metadata ready
             if (!audioInited) {
@@ -15228,6 +15875,11 @@
             updatePlayState();
             updateButtonMorphStates();
             applyModeSettings(getCurrentMode(), false);
+            requestAnimationFrame(() => {
+                if (typeof refreshProgressBarColors === 'function') refreshProgressBarColors();
+                if (typeof resizeSquiggly === 'function') resizeSquiggly();
+                if (typeof ensureSquigglyRender === 'function') ensureSquigglyRender(true);
+            });
             if(isTheaterMode) showToast("🎬 Theater Mode Active");
 
             // Module 4: Auto-Trigger requestFullscreen()
@@ -15751,6 +16403,7 @@
             const pct = (video.currentTime / video.duration) * 100 || 0;
             if (swirlyFill) swirlyFill.style.width = pct + '%';
             if (simpleFill) simpleFill.style.width = pct + '%';
+            ensureSquigglyRender(true);
             updateTimeDisplay();
             
             if (loopA !== -1 && loopB !== -1 && loopB > loopA && video.currentTime >= loopB) { 
@@ -15880,12 +16533,8 @@
         document.querySelectorAll('.speed-item').forEach(item => {
             item.addEventListener('click', (e) => {
                 let s = parseFloat(e.target.dataset.speed);
-                userPreLofiSpeed = s;
-                if (video) video.playbackRate = s;
-                const spEl = document.getElementById('speed-text');
-                if (spEl) spEl.textContent = s + 'x';
+                setPlaybackSpeedSafe(s, { isManual: true, debounceMs: 0 });
                 showToast('Speed: ' + s + 'x');
-                updateButtonMorphStates();
                 document.getElementById('speed-menu')?.classList.remove('open');
             });
         });
@@ -18079,7 +18728,8 @@
             toggleLock: { id: 'toggleLock', name: 'Screen Lock', desc: 'Lock or unlock controls', icon: 'lock', defaultKeys: ['KeyX'], currentKeys: ['KeyX'], locked: true },
             fullscreen: { id: 'fullscreen', name: 'Fullscreen', desc: 'Toggle fullscreen view', icon: 'fullscreen', defaultKeys: ['KeyF'], currentKeys: ['KeyF'], locked: false },
             mute: { id: 'mute', name: 'Mute Audio', desc: 'Mute or unmute sound', icon: 'volume_off', defaultKeys: ['KeyM'], currentKeys: ['KeyM'], locked: false },
-            screenshot: { id: 'screenshot', name: 'Capture & Record', desc: 'Take snapshot or record clip', icon: 'photo_camera', defaultKeys: ['KeyS'], currentKeys: ['KeyS'], locked: false },
+            screenshot: { id: 'screenshot', name: 'Screenshot', desc: 'Take instant video snapshot', icon: 'photo_camera', defaultKeys: ['KeyS'], currentKeys: ['KeyS'], locked: false },
+            screenRecord: { id: 'screenRecord', name: 'Screen Recording', desc: 'Start or stop recording video clip', icon: 'fiber_manual_record', defaultKeys: ['Shift+KeyR'], currentKeys: ['Shift+KeyR'], locked: false },
             toggleLoop: { id: 'toggleLoop', name: 'Loop & A-B Repeat', desc: 'Cycle loop, shuffle & A-B repeat', icon: 'repeat', defaultKeys: ['KeyB'], currentKeys: ['KeyB'], locked: false },
             prevTrack: { id: 'prevTrack', name: 'Previous Track', desc: 'Play previous media file', icon: 'skip_previous', defaultKeys: ['Shift+KeyP'], currentKeys: ['Shift+KeyP'], locked: false },
             nextTrack: { id: 'nextTrack', name: 'Next Track', desc: 'Play next media file', icon: 'skip_next', defaultKeys: ['Shift+KeyN'], currentKeys: ['Shift+KeyN'], locked: false },
@@ -18277,7 +18927,22 @@
             },
             fullscreen: () => document.getElementById('fullscreen-btn')?.click(),
             mute: () => muteBtn?.click(),
-            screenshot: () => screenshotBtn?.click(),
+            screenshot: () => {
+                if (typeof captureSmartScreenshot === 'function') {
+                    captureSmartScreenshot();
+                } else {
+                    screenshotBtn?.click();
+                }
+            },
+            screenRecord: () => {
+                if (isMusicMode) {
+                    showToast("🎬 Screen Recording works in Video mode");
+                    return;
+                }
+                if (typeof toggleSmartRecording === 'function') {
+                    toggleSmartRecording();
+                }
+            },
             toggleLoop: () => abBtn?.click(),
             prevTrack: () => document.getElementById('prev-btn')?.click(),
             nextTrack: () => document.getElementById('next-btn')?.click(),
@@ -18303,27 +18968,23 @@
             },
             speedUp: () => {
                 if (video) {
-                    let newSp = Math.min(4.0, Math.round((video.playbackRate + 0.25) * 100) / 100);
-                    video.playbackRate = newSp;
-                    const spEl = document.getElementById('speed-text');
-                    if (spEl) spEl.textContent = newSp + 'x';
+                    let baseSp = pendingSpeedTarget || video.playbackRate || 1.0;
+                    let newSp = Math.min(4.0, Math.round((baseSp + 0.25) * 100) / 100);
+                    setPlaybackSpeedSafe(newSp, { isManual: true, debounceMs: 65 });
                     showToast(`Speed: ${newSp}x`);
                 }
             },
             speedDown: () => {
                 if (video) {
-                    let newSp = Math.max(0.25, Math.round((video.playbackRate - 0.25) * 100) / 100);
-                    video.playbackRate = newSp;
-                    const spEl = document.getElementById('speed-text');
-                    if (spEl) spEl.textContent = newSp + 'x';
+                    let baseSp = pendingSpeedTarget || video.playbackRate || 1.0;
+                    let newSp = Math.max(0.25, Math.round((baseSp - 0.25) * 100) / 100);
+                    setPlaybackSpeedSafe(newSp, { isManual: true, debounceMs: 65 });
                     showToast(`Speed: ${newSp}x`);
                 }
             },
             speedReset: () => {
                 if (video) {
-                    video.playbackRate = 1.0;
-                    const spEl = document.getElementById('speed-text');
-                    if (spEl) spEl.textContent = '1x';
+                    setPlaybackSpeedSafe(1.0, { isManual: true, debounceMs: 0 });
                     showToast(`Speed: 1.0x (Normal)`);
                 }
             },
@@ -18688,13 +19349,13 @@
             ctx.save();
             ctx.fillStyle = "rgba(10, 15, 12, 0.88)";
             if (AppState.watermarkBorder === 'accent') {
-                ctx.strokeStyle = AppState.customColor || "#00FF66";
+                ctx.strokeStyle = AppState.customColor || "#001EFF";
                 ctx.lineWidth = Math.max(2, Math.round(badgeH * 0.04));
             } else if (AppState.watermarkBorder === 'subtle') {
                 ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
                 ctx.lineWidth = Math.max(1, Math.round(badgeH * 0.025));
             } else if (AppState.watermarkBorder === 'glass') {
-                ctx.strokeStyle = "rgba(0, 229, 255, 0.85)";
+                ctx.strokeStyle = "rgba(128, 0, 255, 0.85)";
                 ctx.lineWidth = Math.max(2, Math.round(badgeH * 0.035));
             } else {
                 ctx.strokeStyle = "transparent";
@@ -18717,7 +19378,7 @@
             ctx.textBaseline = "middle";
             ctx.fillText(dispTitle, padX + hPadding, padY + badgeH * 0.36, maxTextDrawW);
 
-            ctx.fillStyle = AppState.customColor || "#00FF66";
+            ctx.fillStyle = AppState.customColor || "#001EFF";
             ctx.font = '400 ' + timeFontSize + 'px ' + fontFam;
             ctx.fillText(dispTime, padX + hPadding, padY + badgeH * 0.72, maxTextDrawW);
             ctx.restore();
@@ -19309,7 +19970,9 @@
         document.addEventListener('enterpictureinpicture', updateButtonMorphStates);
         document.addEventListener('leavepictureinpicture', updateButtonMorphStates);
 
-        requestAnimationFrame(drawSquigglyWave);
+        refreshProgressBarColors();
+        resizeSquiggly();
+        ensureSquigglyRender(true);
     </script>
 
     <!-- ==========================================================================
@@ -19581,7 +20244,9 @@
                 'mute-btn': { title: 'Mute: Mute or unmute audio', shortcutAction: 'mute', fallbackKey: 'M' },
                 'ab-btn': { title: 'Loop Mode: Cycle loop, shuffle & A-B', shortcutAction: 'toggleLoop', fallbackKey: 'B' },
                 'pomo-toggle-btn': { title: 'Study Timer: Set focus break timer', shortcutAction: 'studyTimer', fallbackKey: 'Alt+T' },
-                'screenshot-btn': { title: 'Capture: Save frame or record clip', shortcutAction: 'screenshot', fallbackKey: 'S' },
+                'screenshot-btn': { title: 'Capture: Save screenshot or record clip', shortcutAction: 'screenshot', fallbackKey: 'S' },
+                'capture-screenshot-choice': { title: 'Screenshot: Capture instant frame', shortcutAction: 'screenshot', fallbackKey: 'S' },
+                'capture-record-choice': { title: 'Screen Recording: Start or stop clip recording', shortcutAction: 'screenRecord', fallbackKey: 'Shift+R' },
                 'pip-btn': { title: 'Mini Window: Float video on screen', shortcutAction: 'togglePip', fallbackKey: 'I' },
                 'speed-btn': { title: 'Speed: Change playback speed', shortcutAction: 'speedUp', fallbackKey: ']' },
                 'more-toggle-btn': { title: 'More Tools: Audio, video & subtitle menu', shortcutAction: 'moreOptions', fallbackKey: 'O' },
@@ -19635,8 +20300,8 @@
                 'settings-btn': { title: 'Settings: Customize player & shortcuts', shortcutAction: 'openSettings', fallbackKey: 'Ctrl+,' },
                 'home-settings-btn': { title: 'Settings: Customize player & shortcuts', shortcutAction: 'openSettings', fallbackKey: 'Ctrl+,' },
                 'nav-rail-home': { title: 'Home: View all media files', shortcutAction: 'goHome', fallbackKey: 'Alt+H' },
-                'nav-rail-folders': { title: 'Folders: Browse linked media folders', shortcutAction: 'addFolder', fallbackKey: 'Ctrl+Shift+O' },
                 'nav-rail-history': { title: 'History: View recently played media', fallbackKey: 'Ctrl+H' },
+                'nav-rail-about': { title: 'About: Open app info & version', fallbackKey: 'Alt+A' },
                 'card-audio-upload': { title: 'Audio Mode: Open music with visualizer', shortcutAction: 'toggleMusic', fallbackKey: 'U' },
                 'card-video-upload': { title: 'Lecture Mode: Study with notes & PDF', fallbackKey: 'Ctrl+L' },
                 'card-theater-upload': { title: 'Cinema Mode: Watch with Ambilight glow', shortcutAction: 'toggleTheater', fallbackKey: 'T' },

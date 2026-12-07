@@ -1,6 +1,6 @@
 [package]
 name = "am-player"
-version = "2.1.3"
+version = "2.2.1"
 description = "Adarsh's Media Player - High-Performance Workstation Media Player with Native Rust DSP & Tauri"
 authors = ["Adarsh <theadarshvish6510@gmail.com>"]
 license = "MIT"

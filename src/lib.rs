@@ -75,7 +75,7 @@ pub struct VlcStatusResult {
 pub fn am_get_engine_status() -> EngineTelemetry {
     EngineTelemetry {
         status: "online".into(),
-        version: "2.1.3".into(),
+        version: "2.2.1".into(),
         engine: "AM Player Rust Native Core (Tauri Desktop)".into(),
         modules: vec!["dsp".into(), "metadata".into(), "vlc_bridge".into()],
         hardware_acceleration: "Direct3D11 / DXVA2 / Vulkan Video Decode".into(),

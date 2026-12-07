@@ -19,5 +19,5 @@ pub use vlc_bridge::{HwAccelBackend, VlcBridgeController, VlcHwStatus};
 /// Engine build information
 #[no_mangle]
 pub extern "C" fn am_engine_version() -> *const u8 {
-    b"AM-Player-Rust-Engine-2.1.3\0".as_ptr()
+    b"AM-Player-Rust-Engine-2.2.1\0".as_ptr()
 }

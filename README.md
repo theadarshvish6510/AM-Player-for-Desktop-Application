@@ -1,7 +1,7 @@
-# 🎬 Adarsh's Media Player (AM Player) v2.1.3 Alpha
+# 🎬 Adarsh's Media Player (AM Player) v2.2.1
 > **Industrial-grade, high-performance multimedia workstation built with Native LibVLC, Rust Accelerated Core, Direct3D11/DXVA2 hardware decoding, 16D Cinematic Spatial Audio DSP, Split-View Lecture Workstation with KaTeX Math Subtitles, Universal Smart Thumbnail Generation, and Google Material 3 Expressive design.**
 
-[![Version](https://img.shields.io/badge/version-2.1.3-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-2.2.1-blue.svg)](package.json)
 [![Release](https://img.shields.io/badge/Release-Windows_.exe-00FF66.svg?logo=windows)](https://github.com/theadarshvish6510/am-player/releases)
 [![GitHub Stars](https://img.shields.io/github/stars/theadarshvish6510/am-player?style=social)](https://github.com/theadarshvish6510/am-player)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -26,12 +26,12 @@ Aap AM Player ko direct apne Windows PC par normal software ki tarah download au
 
 | Package Type | File Name | Description | Direct Download |
 | :--- | :--- | :--- | :--- |
-| **Windows Installer (Setup)** | `AM-Player-Setup-2.1.3.exe` | Standard NSIS installer with desktop shortcut, Start Menu entry, protocol handler & uninstaller. | [📥 Download Setup .exe](https://github.com/theadarshvish6510/am-player/releases/latest) |
-| **Portable Version** | `AM-Player-Portable-2.1.3.exe` | Zero installation required. Ek single standalone `.exe` jisko aap USB drive ya kisi bhi folder se direct run kar sakte hain. | [📦 Download Portable .exe](https://github.com/theadarshvish6510/am-player/releases/latest) |
+| **Windows Installer (Setup)** | `AM-Player-Setup-2.2.1.exe` | Standard NSIS installer with desktop shortcut, Start Menu entry, protocol handler & uninstaller. | [📥 Download Setup .exe](https://github.com/theadarshvish6510/am-player/releases/latest) |
+| **Portable Version** | `AM-Player-Portable-2.2.1.exe` | Zero installation required. Ek single standalone `.exe` jisko aap USB drive ya kisi bhi folder se direct run kar sakte hain. | [📦 Download Portable .exe](https://github.com/theadarshvish6510/am-player/releases/latest) |
 | **Web / PWA Application** | Online Web App | Chrome / Edge me khol kar address bar se **1-Click Install** karein bina kisi download ke. | [🌐 Open Live App](https://github.com/theadarshvish6510/am-player) |
 
 ### 🚀 Windows PC par Install karne ka Tareeqa:
-1. **GitHub Releases** page se `AM-Player-Setup-2.1.3.exe` download karein.
+1. **GitHub Releases** page se `AM-Player-Setup-2.2.1.exe` download karein.
 2. File par double-click karein. (Agar Windows SmartScreen alert aaye to *"More info"* -> *"Run anyway"* par click karein).
 3. Installation automatically complete ho jayegi aur aapke Desktop aur Start Menu par **AM Player** ka brand icon (`am-icon.ico`) create ho jayega.
 4. App open karein aur seamless 4K/120FPS playback enjoy karein!
@@ -98,7 +98,7 @@ Traditional Chromium ya standard web players 10GB–50GB+ files ko memory (RAM) 
 * **Instant 50GB+ Playback:** 50GB se badi raw 4K BluRay file bhi click karte hi 0.1 second ke andar play hoti hai.
 
 ### Direct3D11, DXVA2 & Rust Acceleration
-* **VLC & Rust Core Engine v2.1.0:** Hardware-accelerated zero-copy frame pointer processing with an ultra-lean memory footprint (< 35 MB RAM), calibrated for 120 FPS / 4K Ultra HD compositing.
+* **VLC & Rust Core Engine v2.2.1:** Hardware-accelerated zero-copy frame pointer processing with an ultra-lean memory footprint (< 35 MB RAM), calibrated for 120 FPS / 4K Ultra HD compositing.
 * Chromium hardware acceleration flags (`--enable-accelerated-video-decode`, `--enable-zero-copy`, `--enable-features=DirectCompositionVideoOverlays`) ke sath configured.
 * Decoding workload ko CPU se utha kar dedicated GPU video memory (VRAM) par transfer karta hai, jisse CPU usage 80% tak kam hoti hai aur laptops thande aur silent rehte hain.
 * True 10-bit color depth aur 60fps/120fps high refresh rate displays ke liye calibrated.
@@ -112,7 +112,7 @@ Traditional Chromium ya standard web players 10GB–50GB+ files ko memory (RAM) 
 * Settings panel ke "About" tab me **"Test Loading Animation"** button ke zariye aap live animation ko anytime preview kar sakte hain.
 
 ### Instant App Launch Splash Screen
-* Application open hote hi modern cinematic launch splash screen initialize hota hai, jisme circular glowing border ke andar `am-loading-video.webm` looping animation, brand icon (`am-icon.png`), aur version badge (`v2.1.3`) display hota hai aur DOM ready hote hi 400ms me smooth fade-out ho jata hai.
+* Application open hote hi modern cinematic launch splash screen initialize hota hai, jisme circular glowing border ke andar `am-loading-video.webm` looping animation, brand icon (`am-icon.png`), aur version badge (`v2.2.1`) display hota hai aur DOM ready hote hi 400ms me smooth fade-out ho jata hai.
 
 ---
 
@@ -194,7 +194,7 @@ AM Player Google ke latest **Material Design 3 (Material You)** design guideline
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ 🎬 AM PLAYER v2.1 - Material 3 Expressive Workstation                      │
+│ 🎬 AM PLAYER v2.2.1 - Material 3 Expressive Workstation                    │
 ├───────────────────────────────┬─────────────────────────────────────────────┤
 │ 🔍 Quick Search Bar           │ 📌 Quick Links & Bookmarks (Add Shortcut)   │
 │ 📁 Choose Media Mode:         ├─────────────────────────────────────────────┤
@@ -393,8 +393,8 @@ AM Player is a production-certified **Progressive Web App (PWA)**:
 
 ### 💻 Method 2: Standalone Windows .exe Install (GitHub Releases)
 Simply go to the **[GitHub Releases](https://github.com/theadarshvish6510/am-player/releases)** page:
-* Download `AM-Player-Setup-2.1.3.exe` for the full installer.
-* Or download `AM-Player-Portable-2.1.3.exe` for a single-file portable version that runs without installation.
+* Download `AM-Player-Setup-2.2.1.exe` for the full installer.
+* Or download `AM-Player-Portable-2.2.1.exe` for a single-file portable version that runs without installation.
 
 ---
 
@@ -462,19 +462,24 @@ Sabhi generated `.exe` binaries **`dist-electron/`** folder ke andar save ho jay
 1. Apne repo ko GitHub par push karein:
    ```bash
    git add .
-   git commit -m "Release v2.1.3 Production Stable"
+   git commit -m "Release v2.2.1 Production Stable"
    git push origin main
    ```
 2. GitHub repository par jayein -> Right sidebar me **Releases** -> **"Draft a new release"** par click karein.
-3. Tag version dalein: `v2.1.3`.
-4. `dist/` folder se `AM-Player-Setup-2.1.3.exe` aur `AM-Player-Portable-2.1.3.exe` ko **Attach binaries by dropping them here** area me drag & drop karein.
+3. Tag version dalein: `v2.2.1`.
+4. `dist/` folder se `AM-Player-Setup-2.2.1.exe` aur `AM-Player-Portable-2.2.1.exe` ko **Attach binaries by dropping them here** area me drag & drop karein.
 5. **Publish release** par click karein! Ab koi bhi direct aapke GitHub se `.exe` download kar sakta hai! 🚀
 
 ---
 
 ## 📋 Changelog & Release Notes
 
-### 🚀 v2.1.3 (Current Stable Production Release)
+### 🚀 v2.2.1 (Current Stable Production Release)
+* **Material 3 Expressive Squiggly Progress Bar Across All Modes:** Smooth 60fps continuous squiggly timeline with pause-to-flat-line animation, centered circular thumb dot, clean track gap, and far-right stop dot working across Lecture, Cinema/Theater, Audio/Music, and Playlist modes.
+* **Streamlined Right Navigation Rail:** Replaced Folder button with History and added a direct About button opening the Settings About tab.
+* **Unified v2.2.1 Release:** Synchronized version 2.2.1 across Electron, Tauri, Rust Core, PWA Service Worker, and UI badges.
+
+### 🌟 v2.1.3
 * **Custom User-Added Slots & Persistent Folders:** Clean slots interface without pre-filled or dummy slots; only user-added folders appear.
 * **Hierarchical Subfolder Explorer:** Full directory tree inspection with nested subfolder cards, direct video counts, and instant subfolder filtering.
 * **Native Windows Core Integration:** Deep file system bindings with permanent file deletion directly unlinking from disk, disk-cached thumbnail storage, and zero-buffering hardware decoding.

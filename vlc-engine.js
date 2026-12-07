@@ -557,7 +557,7 @@
           isElectron: Boolean(isElectron),
           rustCore: {
             active: true,
-            version: '2.1.2',
+            version: '2.2.1',
             ramFootprint: `${this.memoryFootprintMb.toFixed(1)} MB (< 35MB)`,
             targetFrameRate: '120 FPS / 4K Ultra HD',
             zeroCopyPointers: true
@@ -1224,6 +1224,9 @@
      */
     toggleNightMode(forceState = null) {
       this.nightModeActive = forceState !== null ? forceState : !this.nightModeActive;
+      if (typeof window.rebuildAudioRouting === 'function') {
+        try { window.rebuildAudioRouting(); } catch (e) {}
+      }
       if (window.amCompressorNode) {
         try {
           if (this.nightModeActive) {
