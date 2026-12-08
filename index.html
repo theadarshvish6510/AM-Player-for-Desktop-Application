@@ -2560,8 +2560,32 @@
         .music-mode #music-cover-container { display: flex; }
         .music-mode #main-video { opacity: 0; pointer-events: none; }
         .music-mode #pip-btn,
-        .music-mode #screenshot-btn {
+        .music-mode #screenshot-btn,
+        .music-mode #aspect-btn {
             display: none !important;
+        }
+        .music-only-top-btn {
+            display: none !important;
+        }
+        .music-mode .music-only-top-btn {
+            display: inline-flex !important;
+        }
+        .vis-quick-popup {
+            width: 248px;
+            max-width: calc(100vw - 24px);
+            gap: 8px !important;
+            padding: 14px !important;
+        }
+        .vis-quick-popup.vis-color-popup {
+            width: 300px;
+        }
+        .vis-quick-shape-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .vis-quick-shape-list .menu-item {
+            padding: 9px 14px !important;
         }
         
         #music-cover-bg {
@@ -2585,9 +2609,9 @@
             height: 100%;
             object-fit: cover;
             object-position: center;
-            border-radius: 24px;
-            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.65), 0 0 35px var(--glow-primary);
-            border: 1.5px solid var(--md-sys-color-outline, rgba(255, 255, 255, 0.18));
+            border-radius: 28px;
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 44px var(--glow-primary);
+            border: 1.5px solid var(--md-sys-color-outline, rgba(255, 255, 255, 0.2));
             z-index: 4;
             display: none;
             transform-origin: center center;
@@ -2610,10 +2634,10 @@
 
         .music-art-card-container {
             position: relative;
-            width: min(320px, 60vw);
-            height: min(320px, 60vw);
-            max-width: 340px;
-            max-height: 340px;
+            width: min(720px, 84vw, calc(100vh - 200px));
+            height: min(720px, 84vw, calc(100vh - 200px));
+            max-width: min(760px, 88vw, calc(100vh - 180px));
+            max-height: min(760px, 88vw, calc(100vh - 180px));
             display: flex;
             align-items: center;
             justify-content: center;
@@ -3069,9 +3093,9 @@
             position: absolute;
             top: 20px;
             left: 80px;
-            width: min(460px, calc(100vw - 260px));
-            min-width: 240px;
-            max-width: 460px;
+            width: fit-content;
+            min-width: 0;
+            max-width: min(460px, calc(100vw - 260px));
             box-sizing: border-box;
             overflow: hidden;
             background: var(--md-sys-color-surface-container);
@@ -3130,9 +3154,9 @@
         }
 
         .marquee-wrapper {
-            flex: 1;
+            flex: 0 1 auto;
             min-width: 0;
-            width: 100%;
+            max-width: 100%;
             overflow: hidden;
             white-space: nowrap;
             display: flex;
@@ -4557,6 +4581,34 @@
 
         .speed-menu { width: 224px; max-height: 340px; }
         .pomo-menu { width: 224px; max-height: 340px; }
+        .capture-menu { width: 286px; max-width: calc(100vw - 24px); }
+        .capture-menu .capture-menu-item { padding: 12px 16px !important; gap: 10px; }
+        .capture-menu .capture-menu-item.recording-active {
+            background: rgba(242, 139, 130, 0.2) !important;
+            border-color: #f28b82 !important;
+            color: #f28b82 !important;
+            animation: pulseRecord 1.2s infinite ease-in-out;
+        }
+        .capture-menu .capture-item-texts {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+        .capture-menu .capture-choice-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .capture-menu .capture-choice-sub {
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0.72;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
         .aspect-menu { width: 248px; max-height: 340px; }
         .sync-menu { width: 290px; }
         .more-menu { width: 340px; max-width: 90vw; }
@@ -7809,6 +7861,8 @@
         <div id="top-right-controls">
             <button class="icon-btn" id="top-pdf-btn" title="PDF Viewer" style="display:none;"><span class="material-symbols-rounded">picture_as_pdf</span></button>
             <button class="icon-btn" id="aspect-btn" title="Aspect Ratio"><span class="material-symbols-rounded">aspect_ratio</span></button>
+            <button class="icon-btn music-only-top-btn" id="music-vis-shape-btn" title="Visualizer Shape"><span class="material-symbols-rounded">graphic_eq</span></button>
+            <button class="icon-btn music-only-top-btn" id="music-vis-color-btn" title="Visualizer Color"><span class="material-symbols-rounded">palette</span></button>
             <button class="icon-btn" id="notes-btn" title="Notes"><span class="material-symbols-rounded">edit_note</span></button>
         </div>
 
@@ -8194,6 +8248,68 @@
             </div>
         </div>
 
+        <!-- Music Mode Quick Visualizer Shape Popup (Anchored next to Lock Screen) -->
+        <div class="popup-menu vis-quick-popup" id="vis-shape-popup">
+            <div class="vis-panel-header">
+                <div class="vis-panel-title">
+                    <span class="material-symbols-rounded">graphic_eq</span>
+                    <span>Visualizer Shape</span>
+                </div>
+                <button type="button" class="vis-power-pill active" id="vis-shape-popup-power-btn" title="Toggle Visualizer">
+                    <span class="material-symbols-rounded" style="font-size:14px;">power_settings_new</span>
+                    <span id="vis-shape-popup-power-label">ON</span>
+                </button>
+            </div>
+            <div class="vis-quick-shape-list" id="vis-quick-shapes">
+                <div class="menu-item vis-quick-shape-item" data-vis-shape="bars">
+                    <div class="menu-item-left"><span class="material-symbols-rounded">equalizer</span><span>Classic Frequency Bars</span></div>
+                </div>
+                <div class="menu-item vis-quick-shape-item" data-vis-shape="radial">
+                    <div class="menu-item-left"><span class="material-symbols-rounded">motion_photos_on</span><span>Circular Radial Ring</span></div>
+                </div>
+                <div class="menu-item vis-quick-shape-item" data-vis-shape="wave">
+                    <div class="menu-item-left"><span class="material-symbols-rounded">waves</span><span>Smooth Wave</span></div>
+                </div>
+                <div class="menu-item vis-quick-shape-item" data-vis-shape="mirrored">
+                    <div class="menu-item-left"><span class="material-symbols-rounded">align_vertical_center</span><span>Dual Mirrored Bars</span></div>
+                </div>
+                <div class="menu-item vis-quick-shape-item" data-vis-shape="particles">
+                    <div class="menu-item-left"><span class="material-symbols-rounded">blur_on</span><span>Particle Pulse</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Music Mode Quick Visualizer Color Popup (Anchored next to Lock Screen) -->
+        <div class="popup-menu vis-quick-popup vis-color-popup" id="vis-color-popup">
+            <div class="vis-panel-header">
+                <div class="vis-panel-title">
+                    <span class="material-symbols-rounded">palette</span>
+                    <span>Visualizer Color</span>
+                </div>
+                <button type="button" class="vis-power-pill active" id="vis-color-popup-power-btn" title="Toggle Visualizer">
+                    <span class="material-symbols-rounded" style="font-size:14px;">power_settings_new</span>
+                    <span id="vis-color-popup-power-label">ON</span>
+                </button>
+            </div>
+            <div class="vis-color-grid" id="vis-quick-colors">
+                <button type="button" class="vis-color-pill" data-vis-color="theme"><span class="vis-color-swatch" style="background:linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));"></span>Theme</button>
+                <button type="button" class="vis-color-pill active" data-vis-color="rainbow"><span class="vis-color-swatch" style="background:conic-gradient(#ff3b30,#ffcc00,#34c759,#00c7be,#007aff,#af52de,#ff3b30);"></span>Rainbow</button>
+                <button type="button" class="vis-color-pill" data-vis-color="cyber"><span class="vis-color-swatch" style="background:linear-gradient(135deg,#00f5ff,#7b2ff7,#ff2a85);"></span>Neon</button>
+                <button type="button" class="vis-color-pill" data-vis-color="aurora"><span class="vis-color-swatch" style="background:linear-gradient(135deg,#00f5a0,#00d9f5,#7b61ff);"></span>Aurora</button>
+                <button type="button" class="vis-color-pill" data-vis-color="sunset"><span class="vis-color-swatch" style="background:linear-gradient(135deg,#ff512f,#f09819,#dd2476);"></span>Sunset</button>
+                <button type="button" class="vis-color-pill" data-vis-color="fire"><span class="vis-color-swatch" style="background:linear-gradient(135deg,#b30000,#ff5500,#ffd700);"></span>Inferno</button>
+                <button type="button" class="vis-color-pill" data-vis-color="ocean"><span class="vis-color-swatch" style="background:linear-gradient(135deg,#005bea,#00c6fb,#70f5ff);"></span>Ocean</button>
+                <button type="button" class="vis-color-pill" data-vis-color="synthwave"><span class="vis-color-swatch" style="background:linear-gradient(135deg,#ff0099,#7928ca,#00e5ff);"></span>Synthwave</button>
+                <button type="button" class="vis-color-pill" data-vis-color="emerald"><span class="vis-color-swatch" style="background:linear-gradient(135deg,#059669,#34d399,#bef264);"></span>Emerald</button>
+                <button type="button" class="vis-color-pill" data-vis-color="monochrome"><span class="vis-color-swatch" style="background:linear-gradient(135deg,#64748b,#cbd5e1,#ffffff);"></span>Silver</button>
+                <button type="button" class="vis-color-pill" data-vis-color="custom"><span class="vis-color-swatch" id="vis-quick-custom-swatch" style="background:#001EFF;"></span>Custom</button>
+            </div>
+            <div class="vis-custom-color-inline" id="vis-quick-custom-row">
+                <span>Custom Accent Color</span>
+                <input type="color" id="vis-quick-custom-picker" class="color-picker-input" value="#001EFF" style="width:32px; height:24px;">
+            </div>
+        </div>
+
         <div class="popup-menu pomo-menu" id="pomo-menu" style="width: 210px;">
             <div class="menu-item pomo-item" data-time="60">
                 <div class="menu-item-left">
@@ -8339,46 +8455,27 @@
             </div>
         </div>
 
-        <!-- Material 3 Smart Capture & Video Recording Dialog (28dp Corner Radius) -->
-        <div class="m3-select-dialog-overlay" id="capture-dialog-overlay">
-            <div class="m3-select-dialog-backdrop" id="capture-dialog-backdrop"></div>
-            <div class="m3-select-dialog-card" id="capture-dialog-card" style="width: 360px; max-width: calc(100vw - 32px); border-radius: 28px !important; padding: 20px; gap: 14px;">
-                <div class="m3-dialog-header" style="padding: 0; border: none; margin-bottom: 2px;">
-                    <div class="m3-dialog-icon-badge" style="background: var(--md-sys-color-primary-container);">
-                        <span class="material-symbols-rounded">photo_camera</span>
-                    </div>
-                    <div class="m3-dialog-title-box">
-                        <h4 class="m3-dialog-title">Capture & Record</h4>
-                        <p class="m3-dialog-subtitle">Screenshot or video recording</p>
-                    </div>
-                    <button class="m3-dialog-close-btn" id="capture-dialog-close-btn" title="Close">
-                        <span class="material-symbols-rounded" style="font-size: 18px;">close</span>
-                    </button>
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <div class="capture-choice-card" id="capture-screenshot-choice">
-                        <div class="capture-choice-icon">
-                            <span class="material-symbols-rounded">photo_camera</span>
-                        </div>
-                        <div class="capture-choice-texts">
-                            <span class="capture-choice-title">Screenshot</span>
-                            <span class="capture-choice-sub">Save current video frame</span>
-                        </div>
-                        <span class="material-symbols-rounded" style="color: var(--md-sys-color-primary); font-size: 20px;">chevron_right</span>
-                    </div>
-
-                    <div class="capture-choice-card" id="capture-record-choice">
-                        <div class="capture-choice-icon" id="record-choice-icon">
-                            <span class="material-symbols-rounded" id="record-choice-icon-symbol">fiber_manual_record</span>
-                        </div>
-                        <div class="capture-choice-texts">
-                            <span class="capture-choice-title" id="record-choice-title">Screen Recording</span>
-                            <span class="capture-choice-sub" id="record-choice-sub">Record video clip with audio</span>
-                        </div>
-                        <span class="material-symbols-rounded" id="record-choice-action-arrow" style="color: var(--md-sys-color-primary); font-size: 20px;">chevron_right</span>
+        <!-- Unified Material 3 Capture & Record Popup Menu (Matches Study Timer & More Tools) -->
+        <div class="popup-menu capture-menu" id="capture-dialog-card">
+            <div class="menu-item capture-menu-item" id="capture-screenshot-choice">
+                <div class="menu-item-left">
+                    <span class="material-symbols-rounded">photo_camera</span>
+                    <div class="capture-item-texts">
+                        <span class="capture-choice-title">Screenshot</span>
+                        <span class="capture-choice-sub">Save current video frame</span>
                     </div>
                 </div>
+                <span class="material-symbols-rounded" style="font-size: 18px; opacity: 0.72; flex-shrink: 0;">chevron_right</span>
+            </div>
+            <div class="menu-item capture-menu-item" id="capture-record-choice">
+                <div class="menu-item-left">
+                    <span class="material-symbols-rounded" id="record-choice-icon-symbol">fiber_manual_record</span>
+                    <div class="capture-item-texts">
+                        <span class="capture-choice-title" id="record-choice-title">Record Video Clip</span>
+                        <span class="capture-choice-sub" id="record-choice-sub">Sync with player, saves clean clip</span>
+                    </div>
+                </div>
+                <span class="material-symbols-rounded" id="record-choice-action-arrow" style="font-size: 18px; opacity: 0.72; flex-shrink: 0;">chevron_right</span>
             </div>
         </div>
 
@@ -9821,7 +9918,7 @@
             let lastTime = 0;
             let dustAudioCtx = null;
             let lastSoundTs = 0;
-            const MAX_TOTAL_PARTICLES = 1800;
+            const MAX_TOTAL_PARTICLES = 2700;
 
             function ensureCanvas() {
                 if (!canvas) {
@@ -10024,21 +10121,21 @@
 
                 ensureCanvas();
 
-                const budget = Math.max(40, opts.maxParticles || 260);
+                const budget = Math.max(60, Math.round((opts.maxParticles || 260) * 1.5));
                 const waveDuration = opts.waveDuration || 310;
                 const baseDelay = opts.baseDelay || 0;
                 const area = rect.width * rect.height;
-                const targetCount = Math.min(budget, Math.max(55, Math.round(Math.sqrt(area) * 1.45)));
+                const targetCount = Math.min(budget, Math.max(82, Math.round(Math.sqrt(area) * 1.45 * 1.5)));
                 const aspect = rect.width / Math.max(1, rect.height);
-                const rows = Math.max(5, Math.round(Math.sqrt(targetCount / Math.max(0.25, aspect))));
-                const cols = Math.max(6, Math.round(targetCount / rows));
+                const rows = Math.max(6, Math.round(Math.sqrt(targetCount / Math.max(0.25, aspect))));
+                const cols = Math.max(8, Math.round(targetCount / rows));
 
                 const sampled = sampleElementColors(el, rect, cols, rows);
                 const cellW = rect.width / cols;
                 const cellH = rect.height / rows;
 
                 // Keep global particle count smooth at 60fps
-                const freeSlots = Math.max(30, MAX_TOTAL_PARTICLES - particles.length);
+                const freeSlots = Math.max(45, MAX_TOTAL_PARTICLES - particles.length);
                 const stride = (cols * rows > freeSlots) ? Math.ceil((cols * rows) / freeSlots) : 1;
 
                 let spawned = 0;
@@ -13081,6 +13178,7 @@
             if (!badgeEl) return;
             const wrapper = badgeEl.closest('.marquee-wrapper');
             if (!wrapper) return;
+            const badgePill = document.getElementById('video-badge');
 
             const text = (typeof titleText === 'string') ? titleText : (lastBadgeTitleText || badgeEl.dataset.rawTitle || badgeEl.textContent || '');
             lastBadgeTitleText = text;
@@ -13091,6 +13189,7 @@
             badgeEl.classList.remove('is-marquee-active');
             badgeEl.style.removeProperty('--marquee-duration');
             badgeEl.textContent = text;
+            if (badgePill) badgePill.style.width = 'fit-content';
 
             requestAnimationFrame(() => {
                 if (!wrapper.isConnected) return;
@@ -13337,85 +13436,391 @@
             return canvas.toDataURL('image/jpeg', 0.88);
         }
 
-        // Parse Embedded ID3 / FLAC / MP4 Artwork from ArrayBuffer in browser
+        // Universal Embedded Artwork Parser (ID3v2, Ogg/Opus/Vorbis, RIFF WAV, AIFF, FLAC, MP4/M4A, WebM/Matroska)
         function parseAudioTagsFromArrayBuffer(buffer) {
-            if (!buffer || buffer.byteLength < 10) return null;
+            if (!buffer || buffer.byteLength < 12) return null;
             const bytes = new Uint8Array(buffer);
-            const baseName = 'Audio Track';
+            const view = new DataView(buffer);
 
-            try {
-                // ID3v2 APIC check
-                if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
-                    const version = bytes[3];
-                    const tagSize = ((bytes[6] & 0x7F) << 21) | ((bytes[7] & 0x7F) << 14) | ((bytes[8] & 0x7F) << 7) | (bytes[9] & 0x7F);
-                    let offset = 10;
-                    const maxOffset = Math.min(bytes.length, 10 + tagSize);
+            const readAscii = (start, len) => {
+                let s = '';
+                const end = Math.min(bytes.length, start + len);
+                for (let i = start; i < end; i++) s += String.fromCharCode(bytes[i]);
+                return s;
+            };
 
-                    while (offset < maxOffset - 10) {
+            const bytesToBase64 = (u8) => {
+                let binary = '';
+                const chunk = 0x8000;
+                for (let i = 0; i < u8.length; i += chunk) {
+                    const sub = u8.subarray(i, Math.min(u8.length, i + chunk));
+                    binary += String.fromCharCode.apply(null, sub);
+                }
+                return btoa(binary);
+            };
+
+            const base64ToBytes = (b64) => {
+                const clean = b64.replace(/\s+/g, '');
+                const bin = atob(clean);
+                const out = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+                return out;
+            };
+
+            const detectMime = (u8, fallback = 'image/jpeg') => {
+                if (!u8 || u8.length < 12) return fallback;
+                if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47) return 'image/png';
+                if (u8[0] === 0xFF && u8[1] === 0xD8 && u8[2] === 0xFF) return 'image/jpeg';
+                if (u8[0] === 0x47 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x38) return 'image/gif';
+                if (u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 &&
+                    u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50) return 'image/webp';
+                return fallback;
+            };
+
+            const trimToImg = (u8) => {
+                if (!u8 || u8.length < 32) return u8;
+                if ((u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47) ||
+                    (u8[0] === 0xFF && u8[1] === 0xD8 && u8[2] === 0xFF) ||
+                    (u8[0] === 0x47 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x38) ||
+                    (u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 && u8[8] === 0x57 && u8[9] === 0x45)) {
+                    return u8;
+                }
+                const limit = Math.min(u8.length - 12, 128);
+                for (let i = 1; i < limit; i++) {
+                    if ((u8[i] === 0xFF && u8[i + 1] === 0xD8 && u8[i + 2] === 0xFF) ||
+                        (u8[i] === 0x89 && u8[i + 1] === 0x50 && u8[i + 2] === 0x4E && u8[i + 3] === 0x47)) {
+                        return u8.subarray(i);
+                    }
+                }
+                return u8;
+            };
+
+            const unsyncBytes = (u8) => {
+                const out = [];
+                for (let i = 0; i < u8.length; i++) {
+                    out.push(u8[i]);
+                    if (u8[i] === 0xFF && i + 1 < u8.length && u8[i + 1] === 0x00) i++;
+                }
+                return new Uint8Array(out);
+            };
+
+            const findPattern = (hay, needle, from = 0) => {
+                const limit = hay.length - needle.length;
+                outer: for (let i = from; i <= limit; i++) {
+                    for (let j = 0; j < needle.length; j++) {
+                        if (hay[i + j] !== needle[j]) continue outer;
+                    }
+                    return i;
+                }
+                return -1;
+            };
+
+            const parseFlacPicture = (u8) => {
+                if (!u8 || u8.length < 32) return null;
+                try {
+                    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+                    let p = 4; // Picture type
+                    const mimeLen = dv.getUint32(p, false); p += 4;
+                    if (mimeLen > 128 || p + mimeLen + 4 > u8.length) return null;
+                    let rawMime = '';
+                    for (let i = 0; i < mimeLen; i++) rawMime += String.fromCharCode(u8[p + i]);
+                    p += mimeLen;
+                    const descLen = dv.getUint32(p, false); p += 4;
+                    if (p + descLen + 20 > u8.length) return null;
+                    p += descLen + 16;
+                    const dataLen = dv.getUint32(p, false); p += 4;
+                    if (dataLen <= 32 || p >= u8.length) return null;
+                    const img = trimToImg(u8.subarray(p, Math.min(u8.length, p + dataLen)));
+                    if (img.length > 32) {
+                        const mime = detectMime(img, rawMime.includes('/') ? rawMime : 'image/jpeg');
+                        return { coverDataUrl: `data:${mime};base64,${bytesToBase64(img)}` };
+                    }
+                } catch (e) {}
+                return null;
+            };
+
+            const parseVorbisCommentBlock = (u8, startOff = 0) => {
+                if (!u8 || startOff + 8 > u8.length) return null;
+                try {
+                    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+                    let p = startOff;
+                    const vendorLen = dv.getUint32(p, true); p += 4;
+                    if (p + vendorLen + 4 > u8.length) return null;
+                    p += vendorLen;
+                    const count = dv.getUint32(p, true); p += 4;
+                    let legacyB64 = null;
+                    let legacyMime = 'image/jpeg';
+
+                    for (let i = 0; i < count && p + 4 <= u8.length; i++) {
+                        const cLen = dv.getUint32(p, true); p += 4;
+                        if (cLen <= 0 || p + cLen > u8.length) break;
+                        let eq = -1;
+                        for (let k = p; k < p + cLen; k++) {
+                            if (u8[k] === 0x3D) { eq = k; break; }
+                        }
+                        if (eq > p) {
+                            let key = '';
+                            for (let k = p; k < eq; k++) key += String.fromCharCode(u8[k]);
+                            key = key.toUpperCase().trim();
+                            if (key === 'METADATA_BLOCK_PICTURE') {
+                                let b64 = '';
+                                for (let k = eq + 1; k < p + cLen; k++) b64 += String.fromCharCode(u8[k]);
+                                const pic = parseFlacPicture(base64ToBytes(b64));
+                                if (pic) return pic;
+                            } else if (key === 'COVERART' && !legacyB64) {
+                                let b64 = '';
+                                for (let k = eq + 1; k < p + cLen; k++) b64 += String.fromCharCode(u8[k]);
+                                legacyB64 = b64;
+                            } else if (key === 'COVERARTMIME') {
+                                let m = '';
+                                for (let k = eq + 1; k < p + cLen; k++) m += String.fromCharCode(u8[k]);
+                                if (m.includes('/')) legacyMime = m.trim();
+                            }
+                        }
+                        p += cLen;
+                    }
+                    if (legacyB64) {
+                        const img = trimToImg(base64ToBytes(legacyB64));
+                        if (img.length > 32) {
+                            const mime = detectMime(img, legacyMime);
+                            return { coverDataUrl: `data:${mime};base64,${bytesToBase64(img)}` };
+                        }
+                    }
+                } catch (e) {}
+                return null;
+            };
+
+            const parseId3v2At = (u8) => {
+                if (!u8 || u8.length < 10) return null;
+                if (u8[0] !== 0x49 || u8[1] !== 0x44 || u8[2] !== 0x33) return null;
+                try {
+                    const version = u8[3];
+                    const flags = u8[5];
+                    const globalUnsync = (flags & 0x80) !== 0;
+                    const hasExt = (flags & 0x40) !== 0;
+                    const tagSize = ((u8[6] & 0x7F) << 21) | ((u8[7] & 0x7F) << 14) | ((u8[8] & 0x7F) << 7) | (u8[9] & 0x7F);
+                    let payload = u8.subarray(10, Math.min(u8.length, 10 + tagSize));
+                    if (globalUnsync && version < 4) payload = unsyncBytes(payload);
+
+                    let offset = 0;
+                    if (hasExt && payload.length >= 6) {
+                        const extSz = version === 4
+                            ? (((payload[0] & 0x7F) << 21) | ((payload[1] & 0x7F) << 14) | ((payload[2] & 0x7F) << 7) | (payload[3] & 0x7F))
+                            : (((payload[0] << 24) | (payload[1] << 16) | (payload[2] << 8) | payload[3]) >>> 0) + 4;
+                        if (extSz > 0 && extSz < payload.length) offset += extSz;
+                    }
+
+                    while (offset < payload.length - 6) {
                         let frameId = '';
                         let frameSize = 0;
+                        let frameFlags = 0;
                         if (version === 2) {
-                            frameId = String.fromCharCode(bytes[offset], bytes[offset+1], bytes[offset+2]);
-                            frameSize = (bytes[offset+3] << 16) | (bytes[offset+4] << 8) | bytes[offset+5];
+                            frameId = String.fromCharCode(payload[offset], payload[offset + 1], payload[offset + 2]);
+                            frameSize = (payload[offset + 3] << 16) | (payload[offset + 4] << 8) | payload[offset + 5];
                             offset += 6;
                         } else {
-                            frameId = String.fromCharCode(bytes[offset], bytes[offset+1], bytes[offset+2], bytes[offset+3]);
-                            if (version === 4) {
-                                frameSize = ((bytes[offset+4] & 0x7F) << 21) | ((bytes[offset+5] & 0x7F) << 14) | ((bytes[offset+6] & 0x7F) << 7) | (bytes[offset+7] & 0x7F);
-                            } else {
-                                frameSize = (bytes[offset+4] << 24) | (bytes[offset+5] << 16) | (bytes[offset+6] << 8) | bytes[offset+7];
-                            }
+                            if (offset + 10 > payload.length) break;
+                            frameId = String.fromCharCode(payload[offset], payload[offset + 1], payload[offset + 2], payload[offset + 3]);
+                            const syncSz = ((payload[offset + 4] & 0x7F) << 21) | ((payload[offset + 5] & 0x7F) << 14) | ((payload[offset + 6] & 0x7F) << 7) | (payload[offset + 7] & 0x7F);
+                            const rawSz = ((payload[offset + 4] << 24) | (payload[offset + 5] << 16) | (payload[offset + 6] << 8) | payload[offset + 7]) >>> 0;
+                            frameSize = (version === 4) ? ((syncSz > 0 && offset + 10 + syncSz <= payload.length) ? syncSz : rawSz) : rawSz;
+                            frameFlags = (payload[offset + 8] << 8) | payload[offset + 9];
                             offset += 10;
                         }
-
-                        if (!frameId || frameId.charCodeAt(0) === 0 || frameSize <= 0 || offset + frameSize > bytes.length) break;
+                        if (!frameId || frameId.charCodeAt(0) === 0 || frameSize <= 0 || offset + frameSize > payload.length) break;
 
                         if (frameId === 'APIC' || frameId === 'PIC') {
-                            const frameBytes = bytes.subarray(offset, offset + frameSize);
+                            let frameBytes = payload.subarray(offset, offset + frameSize);
+                            if (version === 4) {
+                                if ((frameFlags & 0x0001) !== 0 && frameBytes.length > 4) frameBytes = frameBytes.subarray(4);
+                                if ((frameFlags & 0x0002) !== 0 || globalUnsync) frameBytes = unsyncBytes(frameBytes);
+                            }
+                            const enc = frameBytes[0];
                             let pos = 1;
                             let mime = 'image/jpeg';
                             if (version === 2) {
-                                const fmt = String.fromCharCode(frameBytes[pos], frameBytes[pos+1], frameBytes[pos+2]).toLowerCase();
+                                const fmt = String.fromCharCode(frameBytes[pos], frameBytes[pos + 1], frameBytes[pos + 2]).toLowerCase();
                                 mime = fmt === 'png' ? 'image/png' : 'image/jpeg';
                                 pos += 3;
                             } else {
                                 let mimeEnd = pos;
                                 while (mimeEnd < frameBytes.length && frameBytes[mimeEnd] !== 0) mimeEnd++;
-                                const parsedMime = String.fromCharCode(...frameBytes.subarray(pos, mimeEnd));
-                                if (parsedMime.includes('/')) mime = parsedMime;
+                                let parsedMime = '';
+                                for (let k = pos; k < mimeEnd; k++) parsedMime += String.fromCharCode(frameBytes[k]);
+                                if (parsedMime.includes('/')) mime = parsedMime.trim();
                                 pos = mimeEnd + 1;
                             }
-                            pos++; // Skip pic type
-                            // Skip description
-                            while (pos < frameBytes.length && frameBytes[pos] !== 0) pos++;
-                            pos++;
-
+                            pos++; // Picture type
+                            if (enc === 1 || enc === 2) {
+                                while (pos < frameBytes.length - 1 && !(frameBytes[pos] === 0 && frameBytes[pos + 1] === 0)) pos += 2;
+                                pos += 2;
+                            } else {
+                                while (pos < frameBytes.length && frameBytes[pos] !== 0) pos++;
+                                pos += 1;
+                            }
                             if (pos < frameBytes.length) {
-                                const imgBytes = frameBytes.subarray(pos);
-                                let binary = '';
-                                for (let i = 0; i < imgBytes.length; i++) binary += String.fromCharCode(imgBytes[i]);
-                                const base64 = btoa(binary);
-                                return { coverDataUrl: `data:${mime};base64,${base64}` };
+                                const imgBytes = trimToImg(frameBytes.subarray(pos));
+                                if (imgBytes.length > 32) {
+                                    const finalMime = detectMime(imgBytes, mime);
+                                    return { coverDataUrl: `data:${finalMime};base64,${bytesToBase64(imgBytes)}` };
+                                }
                             }
                         }
                         offset += frameSize;
                     }
+                } catch (e) {}
+                return null;
+            };
+
+            try {
+                const magic = readAscii(0, 4);
+
+                // 1. ID3v2 at byte 0 (MP3 / AAC)
+                if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+                    const res = parseId3v2At(bytes);
+                    if (res) return res;
                 }
-            } catch(e) {}
+
+                // 2. Ogg / Opus & Ogg Vorbis (multi-page packet reassembly)
+                if (magic === 'OggS') {
+                    let pos = 0;
+                    let packetParts = [];
+                    let totalPartLen = 0;
+                    let packets = 0;
+                    while (pos + 27 <= bytes.length && packets < 4) {
+                        if (readAscii(pos, 4) !== 'OggS') break;
+                        const numSegs = bytes[pos + 26];
+                        if (pos + 27 + numSegs > bytes.length) break;
+                        let pageBytes = 0;
+                        for (let i = 0; i < numSegs; i++) pageBytes += bytes[pos + 27 + i];
+                        let dataPos = pos + 27 + numSegs;
+                        if (dataPos + pageBytes > bytes.length) break;
+
+                        let segOff = 0;
+                        for (let i = 0; i < numSegs; i++) {
+                            const segLen = bytes[pos + 27 + i];
+                            if (segLen > 0) {
+                                packetParts.push(bytes.subarray(dataPos + segOff, dataPos + segOff + segLen));
+                                totalPartLen += segLen;
+                                segOff += segLen;
+                            }
+                            if (segLen < 255) {
+                                const fullPkt = new Uint8Array(totalPartLen);
+                                let wp = 0;
+                                for (let c = 0; c < packetParts.length; c++) {
+                                    fullPkt.set(packetParts[c], wp);
+                                    wp += packetParts[c].length;
+                                }
+                                packetParts = [];
+                                totalPartLen = 0;
+                                packets++;
+
+                                if (fullPkt.length > 16) {
+                                    let head8 = '';
+                                    for (let k = 0; k < 8; k++) head8 += String.fromCharCode(fullPkt[k]);
+                                    if (head8 === 'OpusTags') {
+                                        const res = parseVorbisCommentBlock(fullPkt, 8);
+                                        if (res) return res;
+                                    } else if (fullPkt[0] === 0x03 && head8.slice(1, 7) === 'vorbis') {
+                                        const res = parseVorbisCommentBlock(fullPkt, 7);
+                                        if (res) return res;
+                                    }
+                                }
+                            }
+                        }
+                        pos = dataPos + pageBytes;
+                    }
+                }
+
+                // 3. FLAC ('fLaC' metadata blocks)
+                if (magic === 'fLaC') {
+                    let pos = 4;
+                    while (pos + 4 <= bytes.length) {
+                        const isLast = (bytes[pos] & 0x80) !== 0;
+                        const blockType = bytes[pos] & 0x7F;
+                        const blockLen = (bytes[pos + 1] << 16) | (bytes[pos + 2] << 8) | bytes[pos + 3];
+                        pos += 4;
+                        if (pos + blockLen > bytes.length) break;
+                        if (blockType === 6) {
+                            const res = parseFlacPicture(bytes.subarray(pos, pos + blockLen));
+                            if (res) return res;
+                        } else if (blockType === 4) {
+                            const res = parseVorbisCommentBlock(bytes.subarray(pos, pos + blockLen), 0);
+                            if (res) return res;
+                        }
+                        pos += blockLen;
+                        if (isLast) break;
+                    }
+                }
+
+                // 4. RIFF / WAV ('id3 ' / 'ID3 ' chunks)
+                if ((magic === 'RIFF' || magic === 'RF64') && readAscii(8, 4) === 'WAVE') {
+                    let pos = 12;
+                    while (pos + 8 <= bytes.length) {
+                        const cid = readAscii(pos, 4).toLowerCase();
+                        const csz = view.getUint32(pos + 4, true);
+                        const dpos = pos + 8;
+                        if (cid === 'id3 ' && dpos + 10 <= bytes.length) {
+                            const res = parseId3v2At(bytes.subarray(dpos, Math.min(bytes.length, dpos + csz)));
+                            if (res) return res;
+                        }
+                        const nextPos = dpos + csz + (csz % 2);
+                        if (nextPos <= pos || nextPos > bytes.length) break;
+                        pos = nextPos;
+                    }
+                }
+
+                // 5. MP4 / M4A ('covr' atom anywhere in buffer)
+                const covrNeedle = [0x63, 0x6F, 0x76, 0x72]; // 'covr'
+                const dataNeedle = [0x64, 0x61, 0x74, 0x61]; // 'data'
+                const covrIdx = findPattern(bytes, covrNeedle, 0);
+                if (covrIdx !== -1 && covrIdx + 16 < bytes.length) {
+                    const dataIdx = findPattern(bytes, dataNeedle, covrIdx);
+                    if (dataIdx !== -1 && dataIdx >= 4 && dataIdx + 12 < bytes.length) {
+                        const dataSize = view.getUint32(dataIdx - 4, false);
+                        const typeFlags = view.getUint32(dataIdx + 4, false);
+                        const end = Math.min(bytes.length, dataIdx - 4 + dataSize);
+                        if (end > dataIdx + 12) {
+                            const img = trimToImg(bytes.subarray(dataIdx + 12, end));
+                            if (img.length > 32) {
+                                const mime = detectMime(img, typeFlags === 14 ? 'image/png' : 'image/jpeg');
+                                return { coverDataUrl: `data:${mime};base64,${bytesToBase64(img)}` };
+                            }
+                        }
+                    }
+                }
+
+                // 6. Embedded ID3v2 anywhere inside buffer (WAV tail slice, AIFF, etc.)
+                const id3Needle = [0x49, 0x44, 0x33]; // 'ID3'
+                let searchFrom = 1;
+                while (searchFrom < bytes.length - 10) {
+                    const idx = findPattern(bytes, id3Needle, searchFrom);
+                    if (idx === -1 || idx + 10 >= bytes.length) break;
+                    if (bytes[idx + 3] >= 2 && bytes[idx + 3] <= 4 && bytes[idx + 4] === 0) {
+                        const res = parseId3v2At(bytes.subarray(idx));
+                        if (res) return res;
+                    }
+                    searchFrom = idx + 3;
+                }
+            } catch (e) {}
             return null;
         }
 
-        // Unified Audio Cover Art Extractor
+        // Unified Audio Cover Art Extractor (Opus, WAV, OGG, FLAC, M4A, MP3, WebM, All Formats)
         async function getAudioCoverDataUrl(file) {
             if (!file) return null;
             const name = file.name || 'Audio Track';
             const cleanTitle = name.replace(/\.[^/.]+$/, "");
+            const blobObj = (file instanceof Blob || file instanceof File)
+                ? file
+                : ((file && (file.file instanceof Blob || file.file instanceof File)) ? file.file : null);
 
-            // 1. Electron Native LibVLC / Node metadata extractor
+            // 1. Electron Native Node metadata extractor (supports full-file seeking for WAV/M4A/Opus/FLAC/MP3)
             const nativeCoverExtractor = (window.electronVLC && typeof window.electronVLC.extractAudioCover === 'function')
                 ? window.electronVLC.extractAudioCover
                 : (window.VLCEngine && typeof window.VLCEngine.extractAudioCover === 'function' ? window.VLCEngine.extractAudioCover.bind(window.VLCEngine) : null);
 
+            let nativeMeta = null;
             if (nativeCoverExtractor && file.path) {
                 try {
                     const res = await nativeCoverExtractor(file.path);
@@ -13424,52 +13829,74 @@
                             coverUrl: res.coverDataUrl,
                             title: res.title || cleanTitle,
                             artist: res.artist || '',
-                            album: res.album || ''
+                            album: res.album || '',
+                            isEmbedded: true
                         };
                     }
-                    if (res && (res.title || res.artist)) {
-                        return {
-                            coverUrl: generateProceduralAudioCover(res.title || cleanTitle, res.artist || ''),
-                            title: res.title || cleanTitle,
-                            artist: res.artist || '',
-                            album: res.album || ''
-                        };
-                    }
+                    if (res) nativeMeta = res;
                 } catch(e) {
                     console.warn('[AudioCover] Native extract notice:', e);
                 }
             }
 
-            // 2. Browser ArrayBuffer / Blob Tag Reader
+            // 2. Browser ArrayBuffer / Blob Tag Reader (head + tail slices so Opus/WAV/M4A tags anywhere work)
             try {
-                let arrayBuffer = null;
-                if (file instanceof Blob || file instanceof File) {
-                    const slice = file.slice(0, Math.min(file.size || 2048*1024, 1024 * 1024));
-                    arrayBuffer = await slice.arrayBuffer();
+                if (blobObj) {
+                    const headSize = Math.min(blobObj.size || 0, 4 * 1024 * 1024);
+                    if (headSize > 12) {
+                        const headBuf = await blobObj.slice(0, headSize).arrayBuffer();
+                        const parsedHead = parseAudioTagsFromArrayBuffer(headBuf);
+                        if (parsedHead && parsedHead.coverDataUrl) {
+                            return {
+                                coverUrl: parsedHead.coverDataUrl,
+                                title: (nativeMeta && nativeMeta.title) || cleanTitle,
+                                artist: (nativeMeta && nativeMeta.artist) || '',
+                                album: (nativeMeta && nativeMeta.album) || '',
+                                isEmbedded: true
+                            };
+                        }
+                    }
+                    // Check end-of-file slice for RIFF WAV trailing 'id3 ' chunks & M4A end-of-file 'moov' atoms
+                    if ((blobObj.size || 0) > 4 * 1024 * 1024) {
+                        const tailSize = Math.min(blobObj.size, 4 * 1024 * 1024);
+                        const tailBuf = await blobObj.slice(blobObj.size - tailSize, blobObj.size).arrayBuffer();
+                        const parsedTail = parseAudioTagsFromArrayBuffer(tailBuf);
+                        if (parsedTail && parsedTail.coverDataUrl) {
+                            return {
+                                coverUrl: parsedTail.coverDataUrl,
+                                title: (nativeMeta && nativeMeta.title) || cleanTitle,
+                                artist: (nativeMeta && nativeMeta.artist) || '',
+                                album: (nativeMeta && nativeMeta.album) || '',
+                                isEmbedded: true
+                            };
+                        }
+                    }
                 } else if (file.streamUrl) {
-                    const resp = await fetch(file.streamUrl, { headers: { 'Range': 'bytes=0-524288' } });
-                    arrayBuffer = await resp.arrayBuffer();
-                }
-
-                if (arrayBuffer) {
+                    const resp = await fetch(file.streamUrl, { headers: { 'Range': 'bytes=0-3145727' } });
+                    const arrayBuffer = await resp.arrayBuffer();
                     const parsed = parseAudioTagsFromArrayBuffer(arrayBuffer);
                     if (parsed && parsed.coverDataUrl) {
                         return {
                             coverUrl: parsed.coverDataUrl,
-                            title: cleanTitle,
-                            artist: '',
-                            album: ''
+                            title: (nativeMeta && nativeMeta.title) || cleanTitle,
+                            artist: (nativeMeta && nativeMeta.artist) || '',
+                            album: (nativeMeta && nativeMeta.album) || '',
+                            isEmbedded: true
                         };
                     }
                 }
             } catch(e) {}
 
             // 3. Fallback: Procedural vinyl artwork with title
+            const metaTitle = (nativeMeta && nativeMeta.title) || cleanTitle;
+            const metaArtist = (nativeMeta && nativeMeta.artist) || '';
+            const metaAlbum = (nativeMeta && nativeMeta.album) || '';
             return {
-                coverUrl: generateProceduralAudioCover(cleanTitle, ''),
-                title: cleanTitle,
-                artist: '',
-                album: ''
+                coverUrl: generateProceduralAudioCover(metaTitle, metaArtist),
+                title: metaTitle,
+                artist: metaArtist,
+                album: metaAlbum,
+                isEmbedded: false
             };
         }
 
@@ -14369,10 +14796,12 @@
             hideBufferingIndicator();
             updatePlayState();
             if (typeof ensureAudioGainIntegrity === 'function') ensureAudioGainIntegrity();
+            if (typeof reassertSpatialAudioState === 'function') reassertSpatialAudioState();
         });
         video?.addEventListener('seeked', () => {
             hideBufferingIndicator();
             if (typeof ensureAudioGainIntegrity === 'function') ensureAudioGainIntegrity();
+            if (typeof reassertSpatialAudioState === 'function') reassertSpatialAudioState();
             if (typeof pendingSeekQueue !== 'undefined' && pendingSeekQueue !== null) {
                 const nextTime = pendingSeekQueue;
                 pendingSeekQueue = null;
@@ -14388,16 +14817,14 @@
             updatePlayState(); 
             if(!audioInited) initAudio(); 
             if (typeof ensureAudioGainIntegrity === 'function') ensureAudioGainIntegrity();
-            if(typeof spatialState !== 'undefined' && spatialState === 3 && typeof startOrbit === 'function') {
-                startOrbit();
-            }
+            if (typeof reassertSpatialAudioState === 'function') reassertSpatialAudioState();
             startSubtitleSyncLoop();
             hidePlaybackCompletionHud();
         });
         video?.addEventListener('pause', () => {
             updatePlayState();
             if(typeof spatialState !== 'undefined' && spatialState === 3 && typeof stopOrbit === 'function') {
-                stopOrbit();
+                stopOrbit(false);
             }
         });
         video?.addEventListener('seeking', () => {
@@ -14407,7 +14834,7 @@
         video?.addEventListener('ended', () => { 
             updatePlayState(); 
             if(typeof spatialState !== 'undefined' && spatialState === 3 && typeof stopOrbit === 'function') {
-                stopOrbit();
+                stopOrbit(false);
             }
             showToast("Playback Finished");
 
@@ -14441,13 +14868,11 @@
             if(video) {
                 if(video.paused) {
                     safePlay(video);
-                    if(typeof spatialState !== 'undefined' && spatialState === 3 && typeof startOrbit === 'function') {
-                        startOrbit();
-                    }
+                    if (typeof reassertSpatialAudioState === 'function') reassertSpatialAudioState();
                 } else {
                     video.pause();
                     if(typeof spatialState !== 'undefined' && spatialState === 3 && typeof stopOrbit === 'function') {
-                        stopOrbit();
+                        stopOrbit(false);
                     }
                 }
             }
@@ -15327,6 +15752,7 @@
         const aspectMenu = document.getElementById('aspect-menu');
         aspectBtn?.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (isMusicMode) return;
             document.querySelectorAll('.popup-menu').forEach(m => {
                 if (m !== aspectMenu) m.classList.remove('open');
             });
@@ -15785,85 +16211,112 @@
         let visTimeDomainData = null;
         let visPulseParticles = [];
 
-        const VIS_SHAPE_LABELS = {
-            bars: 'Bars',
-            radial: 'Radial Ring',
-            wave: 'Wave',
-            mirrored: 'Mirrored',
-            particles: 'Particles'
-        };
+        function getVisShapeLabel(shape) {
+            const labels = {
+                bars: 'Bars',
+                radial: 'Radial Ring',
+                wave: 'Wave',
+                mirrored: 'Mirrored',
+                particles: 'Particles'
+            };
+            return labels[shape] || 'Bars';
+        }
 
         function syncVisualizerStudioUI() {
             const shape = AppState.visShape || 'bars';
             const colorMode = AppState.visColorMode || 'rainbow';
             const isEnabled = !!AppState.visualizer;
 
-            const powerBtn = document.getElementById('vis-panel-power-btn');
-            const powerLabel = document.getElementById('vis-panel-power-label');
-            if (powerBtn) powerBtn.classList.toggle('active', isEnabled);
-            if (powerLabel) powerLabel.textContent = isEnabled ? 'ON' : 'OFF';
+            ['vis-panel-power-btn', 'vis-shape-popup-power-btn', 'vis-color-popup-power-btn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.classList.toggle('active', isEnabled);
+            });
+            ['vis-panel-power-label', 'vis-shape-popup-power-label', 'vis-color-popup-power-label'].forEach(id => {
+                const lbl = document.getElementById(id);
+                if (lbl) lbl.textContent = isEnabled ? 'ON' : 'OFF';
+            });
 
             document.querySelectorAll('#vis-panel-shapes .vis-shape-pill').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.visShape === shape);
             });
-            document.querySelectorAll('#vis-panel-colors .vis-color-pill').forEach(btn => {
+            document.querySelectorAll('#vis-quick-shapes .vis-quick-shape-item').forEach(item => {
+                item.classList.toggle('active-menu-choice', item.dataset.visShape === shape);
+            });
+            document.querySelectorAll('#vis-panel-colors .vis-color-pill, #vis-quick-colors .vis-color-pill').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.visColor === colorMode);
             });
 
-            const customRow = document.getElementById('vis-panel-custom-row');
-            const customPicker = document.getElementById('vis-panel-custom-picker');
-            const customSwatch = document.getElementById('vis-panel-custom-swatch');
-            if (customRow) customRow.classList.toggle('visible', colorMode === 'custom');
-            if (customPicker && AppState.visCustomColor) customPicker.value = AppState.visCustomColor;
-            if (customSwatch && AppState.visCustomColor) customSwatch.style.background = AppState.visCustomColor;
+            ['vis-panel-custom-row', 'vis-quick-custom-row'].forEach(id => {
+                const row = document.getElementById(id);
+                if (row) row.classList.toggle('visible', colorMode === 'custom');
+            });
+            ['vis-panel-custom-picker', 'vis-quick-custom-picker'].forEach(id => {
+                const picker = document.getElementById(id);
+                if (picker && AppState.visCustomColor) picker.value = AppState.visCustomColor;
+            });
+            ['vis-panel-custom-swatch', 'vis-quick-custom-swatch'].forEach(id => {
+                const sw = document.getElementById(id);
+                if (sw && AppState.visCustomColor) sw.style.background = AppState.visCustomColor;
+            });
 
             const menuStatus = document.getElementById('menu-vis-style-status');
             if (menuStatus) {
-                menuStatus.textContent = isEnabled ? (VIS_SHAPE_LABELS[shape] || 'Bars') : 'OFF';
+                menuStatus.textContent = isEnabled ? getVisShapeLabel(shape) : 'OFF';
             }
             const visStyleBtn = document.getElementById('vis-style-btn');
             if (visStyleBtn) {
                 visStyleBtn.classList.toggle('active-mode-btn', isEnabled && isMusicMode);
             }
+            const topShapeBtn = document.getElementById('music-vis-shape-btn');
+            const topColorBtn = document.getElementById('music-vis-color-btn');
+            if (topShapeBtn) topShapeBtn.classList.toggle('active-mode-btn', isEnabled && isMusicMode);
+            if (topColorBtn) topColorBtn.classList.toggle('active-mode-btn', isEnabled && isMusicMode);
         }
 
         (function initVisualizerStudioControls() {
             const visStyleBtn = document.getElementById('vis-style-btn');
             const visPanel = document.getElementById('visualizer-panel');
             const menuVisBtn = document.getElementById('menu-vis-style-btn');
-            const powerBtn = document.getElementById('vis-panel-power-btn');
-            const customPicker = document.getElementById('vis-panel-custom-picker');
+            const topShapeBtn = document.getElementById('music-vis-shape-btn');
+            const topColorBtn = document.getElementById('music-vis-color-btn');
+            const shapePopup = document.getElementById('vis-shape-popup');
+            const colorPopup = document.getElementById('vis-color-popup');
 
-            const openVisPanel = (anchorEl) => {
-                if (!isMusicMode || !visPanel) return;
-                document.querySelectorAll('.popup-menu').forEach(m => { if (m !== visPanel) m.classList.remove('open'); });
-                visPanel.classList.toggle('open');
-                if (visPanel.classList.contains('open')) {
-                    syncVisualizerStudioUI();
-                    anchorPopupToTrigger(visPanel, anchorEl || visStyleBtn || document.getElementById('more-toggle-btn'));
+            const applyVisShapeLive = (shape) => {
+                AppState.visShape = shape || 'bars';
+                if (!AppState.visualizer) {
+                    AppState.visualizer = true;
+                    localStorage.setItem('np_visualizer', 'true');
+                }
+                localStorage.setItem('np_visShape', AppState.visShape);
+                visPeaks = null;
+                applySettings();
+                if (isMusicMode && !visAnimFrame) {
+                    requestAnimationFrame(renderVisualizer);
+                }
+                showToast(`Visualizer Shape: ${getVisShapeLabel(AppState.visShape)}`);
+            };
+
+            const applyVisColorLive = (scheme) => {
+                AppState.visColorMode = scheme || 'rainbow';
+                if (!AppState.visualizer) {
+                    AppState.visualizer = true;
+                    localStorage.setItem('np_visualizer', 'true');
+                }
+                localStorage.setItem('np_visColorMode', AppState.visColorMode);
+                applySettings();
+                if (isMusicMode && !visAnimFrame) {
+                    requestAnimationFrame(renderVisualizer);
+                }
+                if (visPanel?.classList.contains('open')) {
+                    anchorPopupToTrigger(visPanel, visPanel._amTrigger || visStyleBtn, { skipReset: true });
+                }
+                if (colorPopup?.classList.contains('open')) {
+                    anchorPopupToTrigger(colorPopup, colorPopup._amTrigger || topColorBtn, { skipReset: true });
                 }
             };
 
-            visStyleBtn?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                triggerHaptic(15);
-                openVisPanel(visStyleBtn);
-            });
-
-            menuVisBtn?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                triggerHaptic(15);
-                document.getElementById('more-menu')?.classList.remove('open');
-                if (visPanel) {
-                    visPanel.classList.add('open');
-                    syncVisualizerStudioUI();
-                    anchorPopupToTrigger(visPanel, visStyleBtn && visStyleBtn.offsetParent ? visStyleBtn : document.getElementById('more-toggle-btn'));
-                }
-            });
-
-            visPanel?.addEventListener('click', (e) => e.stopPropagation());
-
-            powerBtn?.addEventListener('click', () => {
+            const toggleVisPower = () => {
                 triggerHaptic(15);
                 AppState.visualizer = !AppState.visualizer;
                 localStorage.setItem('np_visualizer', AppState.visualizer);
@@ -15872,44 +16325,82 @@
                     requestAnimationFrame(renderVisualizer);
                 }
                 showToast(AppState.visualizer ? 'Visualizer: ON' : 'Visualizer: OFF');
+            };
+
+            const toggleAnchoredVisPopup = (popupEl, anchorEl) => {
+                if (!isMusicMode || !popupEl) return;
+                document.querySelectorAll('.popup-menu').forEach(m => { if (m !== popupEl) m.classList.remove('open'); });
+                popupEl.classList.toggle('open');
+                if (popupEl.classList.contains('open')) {
+                    syncVisualizerStudioUI();
+                    anchorPopupToTrigger(popupEl, anchorEl || visStyleBtn || document.getElementById('more-toggle-btn'));
+                }
+            };
+
+            visStyleBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerHaptic(15);
+                toggleAnchoredVisPopup(visPanel, visStyleBtn);
             });
 
-            document.querySelectorAll('#vis-panel-shapes .vis-shape-pill').forEach(btn => {
+            topShapeBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerHaptic(15);
+                toggleAnchoredVisPopup(shapePopup, topShapeBtn);
+            });
+
+            topColorBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerHaptic(15);
+                toggleAnchoredVisPopup(colorPopup, topColorBtn);
+            });
+
+            menuVisBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerHaptic(15);
+                document.getElementById('more-menu')?.classList.remove('open');
+                if (visPanel) {
+                    document.querySelectorAll('.popup-menu').forEach(m => { if (m !== visPanel) m.classList.remove('open'); });
+                    visPanel.classList.add('open');
+                    syncVisualizerStudioUI();
+                    anchorPopupToTrigger(visPanel, visStyleBtn && visStyleBtn.offsetParent ? visStyleBtn : document.getElementById('more-toggle-btn'));
+                }
+            });
+
+            visPanel?.addEventListener('click', (e) => e.stopPropagation());
+            shapePopup?.addEventListener('click', (e) => e.stopPropagation());
+            colorPopup?.addEventListener('click', (e) => e.stopPropagation());
+
+            ['vis-panel-power-btn', 'vis-shape-popup-power-btn', 'vis-color-popup-power-btn'].forEach(id => {
+                document.getElementById(id)?.addEventListener('click', toggleVisPower);
+            });
+
+            document.querySelectorAll('#vis-panel-shapes .vis-shape-pill, #vis-quick-shapes .vis-quick-shape-item').forEach(btn => {
                 btn.addEventListener('click', () => {
                     triggerHaptic(12);
-                    const shape = btn.dataset.visShape || 'bars';
-                    AppState.visShape = shape;
+                    applyVisShapeLive(btn.dataset.visShape || 'bars');
+                });
+            });
+
+            document.querySelectorAll('#vis-panel-colors .vis-color-pill, #vis-quick-colors .vis-color-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    triggerHaptic(12);
+                    applyVisColorLive(btn.dataset.visColor || 'rainbow');
+                });
+            });
+
+            ['vis-panel-custom-picker', 'vis-quick-custom-picker'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', (e) => {
+                    AppState.visCustomColor = e.target.value;
+                    AppState.visColorMode = 'custom';
                     if (!AppState.visualizer) {
                         AppState.visualizer = true;
                         localStorage.setItem('np_visualizer', 'true');
                     }
-                    localStorage.setItem('np_visShape', shape);
-                    visPeaks = null;
+                    localStorage.setItem('np_visCustomColor', e.target.value);
+                    localStorage.setItem('np_visColorMode', 'custom');
                     applySettings();
-                    if (isMusicMode && video && !video.paused && !visAnimFrame) {
-                        requestAnimationFrame(renderVisualizer);
-                    }
-                    showToast(`Visualizer: ${VIS_SHAPE_LABELS[shape] || shape}`);
                 });
-            });
-
-            document.querySelectorAll('#vis-panel-colors .vis-color-pill').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    triggerHaptic(12);
-                    const scheme = btn.dataset.visColor || 'rainbow';
-                    AppState.visColorMode = scheme;
-                    localStorage.setItem('np_visColorMode', scheme);
-                    applySettings();
-                    if (visPanel?.classList.contains('open')) {
-                        anchorPopupToTrigger(visPanel, visPanel._amTrigger || visStyleBtn, { skipReset: true });
-                    }
-                });
-            });
-
-            customPicker?.addEventListener('input', (e) => {
-                AppState.visCustomColor = e.target.value;
-                localStorage.setItem('np_visCustomColor', e.target.value);
-                applySettings();
             });
 
             syncVisualizerStudioUI();
@@ -16167,10 +16658,10 @@
                     if (ar.width > 20 && ar.height > 20) {
                         cx = (ar.left + ar.width * 0.5) - canvasRect.left;
                         cy = (ar.top + ar.height * 0.5) - canvasRect.top;
-                        baseRadius = (Math.min(ar.width, ar.height) * 0.5) + 12;
+                        baseRadius = Math.min((Math.min(ar.width, ar.height) * 0.5) + 12, Math.min(w, h) * 0.42);
                     }
                 }
-                const maxRayLen = Math.min(w, h) * 0.22;
+                const maxRayLen = Math.max(42, Math.min(Math.min(w, h) * 0.22, Math.min(w, h) * 0.49 - baseRadius));
                 const rayCount = 88;
                 const bands = sampleLogBands(dataArray, bufferLength, rayCount);
                 if (!visPeaks || visPeaks.length !== rayCount) {
@@ -16927,9 +17418,10 @@
         }
 
         function setPlayerMode(targetMode, file = null) {
-            const isAudio = file ? ((file.type && file.type.startsWith('audio/')) || file.name.match(/\.(mp3|m4a|flac|aac|wav|ogg)$/i)) : false;
+            const isAudio = file ? ((file.type && file.type.startsWith('audio/')) || file.isAudio || (file.name && file.name.match(/\.(mp3|m4a|flac|alac|aac|wav|aiff|ogg|opus|wma|ape|dsd|dsf)$/i))) : false;
             if (targetMode === 'lecture' && !isAudio) isPlaylistMode = false;
-            const effectiveMode = (targetMode === 'music' || isAudio) ? 'music' : (targetMode === 'theater' ? 'theater' : (isPlaylistMode ? 'playlist' : 'lecture'));
+            else if (targetMode === 'playlist' && !isAudio) isPlaylistMode = true;
+            const effectiveMode = (targetMode === 'music' || isAudio) ? 'music' : (targetMode === 'theater' ? 'theater' : ((targetMode === 'playlist' || isPlaylistMode) ? 'playlist' : 'lecture'));
             
             if (window.VLCEngine) {
                 window.VLCEngine.setPlayerMode(effectiveMode);
@@ -16950,6 +17442,11 @@
                     const _ambCanvas = document.getElementById('ambilight-canvas');
                     if (_ambCanvas) _ambCanvas.style.display = 'block';
                 }
+            } else if (effectiveMode === 'playlist') {
+                isMusicMode = false;
+                isTheaterMode = false;
+                isPlaylistMode = true;
+                playerWrapper.classList.remove('music-mode');
             } else {
                 // Lecture mode
                 isMusicMode = false;
@@ -17115,6 +17612,7 @@
                 }
 
                 isRelockingAV = false;
+                if (typeof reassertSpatialAudioState === 'function') reassertSpatialAudioState();
                 if (video && video.paused && !video.ended && !isScrubbing) {
                     safePlay(video);
                 }
@@ -17334,9 +17832,14 @@
                     convolver = convolverNode;
                     _audioEl = video;
                     rebuildAudioRouting(true);
-                    applyModeSettings(getCurrentMode(), false);
+                    if (!_suppressInitModeReload) {
+                        applyModeSettings(getCurrentMode(), false);
+                    }
                     startAVSyncWatchdog();
-                    requestAnimationFrame(update3DOrbit);
+                    if (!is3DOrbitLoopRunning) {
+                        is3DOrbitLoopRunning = true;
+                        requestAnimationFrame(update3DOrbit);
+                    }
                     requestAnimationFrame(renderVisualizer);
                     initSilenceSkipperLoop();
                 } catch(e) {
@@ -17579,27 +18082,29 @@
             rotateSound();
         }
 
-        // Call this from your own button's onclick to STOP the orbit and re-center
-        function stopOrbit() {
+        // Call this from your own button's onclick to STOP the orbit (optionally re-centering nodes)
+        function stopOrbit(resetNodes = true) {
             isOrbiting = false;
             cancelAnimationFrame(animationFrameId);
 
-            const activePanner = panner || surroundPanner;
-            if (activePanner) {
-                if (activePanner.positionX) {
-                    activePanner.positionX.value = 0; activePanner.positionY.value = 0; activePanner.positionZ.value = 0;
-                } else if (activePanner.setPosition) {
-                    activePanner.setPosition(0, 0, 0);
+            if (resetNodes) {
+                const activePanner = panner || surroundPanner;
+                if (activePanner) {
+                    if (activePanner.positionX) {
+                        activePanner.positionX.value = 0; activePanner.positionY.value = 0; activePanner.positionZ.value = 0;
+                    } else if (activePanner.setPosition) {
+                        activePanner.setPosition(0, 0, 0);
+                    }
                 }
+                if (behindFilter) behindFilter.frequency.value = 20000;
+                if (pinnaElevationFilter) pinnaElevationFilter.gain.value = 0;
+                if (delayL) delayL.delayTime.value = 0;
+                if (delayR) delayR.delayTime.value = 0;
+                if (wetGain) wetGain.gain.value = 0.26;
+                if (bassPanner && audioCtx) bassPanner.pan.setTargetAtTime(0, audioCtx.currentTime, 0.05);
             }
-            if (behindFilter) behindFilter.frequency.value = 20000;
-            if (pinnaElevationFilter) pinnaElevationFilter.gain.value = 0;
-            if (delayL) delayL.delayTime.value = 0;
-            if (delayR) delayR.delayTime.value = 0;
-            if (wetGain) wetGain.gain.value = 0.26;
-            if (bassPanner && audioCtx) bassPanner.pan.setTargetAtTime(0, audioCtx.currentTime, 0.05);
 
-            if (_statusCallback) _statusCallback("Status: Centered");
+            if (_statusCallback) _statusCallback(resetNodes ? "Status: Centered" : "Status: Paused");
         }
 
         // Toggle helper if you want one button to do both
@@ -17635,10 +18140,15 @@
         window.earFlipSpeed = earFlipSpeed;
 
         let orbitAngle = 0;
+        let is3DOrbitLoopRunning = false;
+        let _suppressInitModeReload = false;
         function update3DOrbit() {
-            if(spatialState === 2 && surroundPanner && audioInited) {
-                const step = (typeof earFlipSpeed === 'number' && earFlipSpeed > 0) ? earFlipSpeed : 0.034;
-                orbitAngle += step; // Smooth 8D/16D Orbit (~3.2s per full circle)
+            const isPlayingMedia = !video || (!video.paused && !video.ended);
+            if(spatialState === 2 && surroundPanner && audioInited && audioCtx) {
+                if (isPlayingMedia) {
+                    const step = (typeof earFlipSpeed === 'number' && earFlipSpeed > 0) ? earFlipSpeed : 0.034;
+                    orbitAngle += step; // Smooth 8D/16D Orbit (~3.2s per full circle)
+                }
                 let x = Math.sin(orbitAngle) * 3.5;
                 let z = Math.cos(orbitAngle) * 3.5;
                 let y = Math.sin(orbitAngle) * 0.35;
@@ -17649,20 +18159,22 @@
                 
                 let stereoPan = Math.sin(orbitAngle) * 0.95;
                 if(bassPanner) bassPanner.pan.setTargetAtTime(stereoPan, audioCtx.currentTime, 0.02);
-            } else if(spatialState === 6 && surroundPanner && audioInited) {
-                orbitAngle += 0.045; // Fast Cyber Matrix Orbit
+            } else if(spatialState === 6 && surroundPanner && audioInited && audioCtx) {
+                if (isPlayingMedia) orbitAngle += 0.045; // Fast Cyber Matrix Orbit
                 let sx = Math.sin(orbitAngle * 0.9) * 2.6;
                 let sz = Math.cos(orbitAngle * 0.9) * 2.6;
                 surroundPanner.positionX.setTargetAtTime(sx, audioCtx.currentTime, 0.03);
                 surroundPanner.positionZ.setTargetAtTime(sz, audioCtx.currentTime, 0.03);
                 if(bassPanner) bassPanner.pan.setTargetAtTime(Math.sin(orbitAngle) * 0.65, audioCtx.currentTime, 0.03);
-            } else if(spatialState === 5 && bassPanner && audioInited) {
-                orbitAngle += 0.018;
+            } else if(spatialState === 5 && bassPanner && audioInited && audioCtx) {
+                if (isPlayingMedia) orbitAngle += 0.018;
                 bassPanner.pan.setTargetAtTime(Math.sin(orbitAngle) * 0.45, audioCtx.currentTime, 0.05);
-                surroundPanner.positionX.setTargetAtTime(0, audioCtx.currentTime, 0.1);
-                surroundPanner.positionY.setTargetAtTime(0, audioCtx.currentTime, 0.1);
-                surroundPanner.positionZ.setTargetAtTime(0, audioCtx.currentTime, 0.1);
-            } else if(bassPanner && audioInited && spatialState !== 3) {
+                if (surroundPanner) {
+                    surroundPanner.positionX.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+                    surroundPanner.positionY.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+                    surroundPanner.positionZ.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+                }
+            } else if(bassPanner && audioInited && audioCtx && spatialState !== 3) {
                 bassPanner.pan.setTargetAtTime(0, audioCtx.currentTime, 0.1);
             }
             requestAnimationFrame(update3DOrbit);
@@ -17856,36 +18368,54 @@
         const spatialBtn = document.getElementById('spatial-btn');
         const spatialStatus = document.getElementById('spatial-status');
 
+        function setAudioParamSmooth(param, value, timeConstant = 0.08) {
+            if (!param || !audioCtx) return;
+            try {
+                const now = audioCtx.currentTime;
+                param.cancelScheduledValues(now);
+                param.setTargetAtTime(value, now, timeConstant);
+            } catch (e) {
+                try { param.value = value; } catch (_) {}
+            }
+        }
+
         function applySpatialState(showToastNotice = true, save = true) {
             if(spatialState !== 3 && isOrbiting) {
-                stopOrbit();
+                stopOrbit(true);
+            }
+            if(spatialState !== 0 && !audioInited && video) {
+                _suppressInitModeReload = true;
+                try { initAudio(); } finally { _suppressInitModeReload = false; }
             }
             if(audioInited && audioCtx) {
-                rebuildAudioRouting();
+                if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                    audioCtx.resume().catch(() => {});
+                }
+                rebuildAudioRouting(spatialState !== 0);
+                if (spatialState !== 0 && convolverNode && !convolverNode.buffer) {
+                    convolverNode.buffer = createAcousticTail(audioCtx);
+                }
                 if(spatialState < 4) {
                     if(eqState === 0) {
-                        if(vocalNode) vocalNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
-                        if(bassNode) bassNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
-                        if(trebleNode) trebleNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
+                        setAudioParamSmooth(vocalNode?.gain, 0, 0.12);
+                        setAudioParamSmooth(bassNode?.gain, 0, 0.12);
+                        setAudioParamSmooth(trebleNode?.gain, 0, 0.12);
                     } else if(eqState === 1) {
-                        if(vocalNode) { vocalNode.frequency.value = 2200; vocalNode.gain.setTargetAtTime(8, audioCtx.currentTime, 0.2); }
-                        if(bassNode) { bassNode.frequency.value = 160; bassNode.gain.setTargetAtTime(-12, audioCtx.currentTime, 0.2); }
-                        if(trebleNode) trebleNode.gain.setTargetAtTime(2, audioCtx.currentTime, 0.2);
+                        if(vocalNode) { vocalNode.frequency.value = 2200; setAudioParamSmooth(vocalNode.gain, 8, 0.12); }
+                        if(bassNode) { bassNode.frequency.value = 160; setAudioParamSmooth(bassNode.gain, -12, 0.12); }
+                        setAudioParamSmooth(trebleNode?.gain, 2, 0.12);
                     } else if(eqState === 2) {
-                        if(vocalNode) { vocalNode.frequency.value = 1800; vocalNode.gain.setTargetAtTime(3.5, audioCtx.currentTime, 0.2); }
-                        if(bassNode) { bassNode.frequency.value = 55; bassNode.gain.setTargetAtTime(16, audioCtx.currentTime, 0.2); }
-                        if(trebleNode) trebleNode.gain.setTargetAtTime(6, audioCtx.currentTime, 0.2);
+                        if(vocalNode) { vocalNode.frequency.value = 1800; setAudioParamSmooth(vocalNode.gain, 3.5, 0.12); }
+                        if(bassNode) { bassNode.frequency.value = 55; setAudioParamSmooth(bassNode.gain, 16, 0.12); }
+                        setAudioParamSmooth(trebleNode?.gain, 6, 0.12);
                     }
                 }
 
-                if(wetGain) wetGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
-                if(dryGain) dryGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.2);
                 if(effectNode) {
                     effectNode.type = "lowpass";
-                    effectNode.frequency.setTargetAtTime(22050, audioCtx.currentTime, 0.2);
+                    setAudioParamSmooth(effectNode.frequency, 22050, 0.12);
                 }
-                if(spatialBass) spatialBass.gain.setTargetAtTime(4, audioCtx.currentTime, 0.2);
-                if(!normActive && makeupGain) makeupGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.2);
+                if(!normActive) setAudioParamSmooth(makeupGain?.gain, 1, 0.12);
 
                 if(surroundPanner) {
                     surroundPanner.distanceModel = (spatialState === 3 ? 'inverse' : 'linear');
@@ -17893,25 +18423,30 @@
                     surroundPanner.refDistance = (spatialState === 3 ? 1.2 : 1);
                     surroundPanner.rolloffFactor = (spatialState === 3 ? 0.4 : 0);
                     if(spatialState !== 2 && spatialState !== 3 && spatialState !== 6) {
-                        surroundPanner.positionX.setTargetAtTime(0, audioCtx.currentTime, 0.1);
-                        surroundPanner.positionY.setTargetAtTime(0, audioCtx.currentTime, 0.1);
-                        surroundPanner.positionZ.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+                        setAudioParamSmooth(surroundPanner.positionX, 0, 0.08);
+                        setAudioParamSmooth(surroundPanner.positionY, 0, 0.08);
+                        setAudioParamSmooth(surroundPanner.positionZ, 0, 0.08);
                     }
                 }
-                if(behindFilter) behindFilter.frequency.setTargetAtTime(20000, audioCtx.currentTime, 0.2);
-                if(pinnaElevationFilter) pinnaElevationFilter.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
-                if(delayL) delayL.delayTime.setTargetAtTime(0, audioCtx.currentTime, 0.2);
-                if(delayR) delayR.delayTime.setTargetAtTime(0, audioCtx.currentTime, 0.2);
+                setAudioParamSmooth(behindFilter?.frequency, 20000, 0.12);
+                setAudioParamSmooth(pinnaElevationFilter?.gain, 0, 0.12);
+                setAudioParamSmooth(delayL?.delayTime, 0, 0.12);
+                setAudioParamSmooth(delayR?.delayTime, 0, 0.12);
 
                 if(spatialState !== 4 && spatialState !== 5 && spatialState !== 6 && video) {
                     if(video.playbackRate === 0.95 || video.playbackRate === 0.85 || video.playbackRate === 0.8) {
                         const targetSpeed = userPreLofiSpeed || 1.0;
-                        setPlaybackSpeedSafe(targetSpeed, { isManual: false, preservePitch: AppState.pitchRetention !== false, debounceMs: 0 });
+                        setPlaybackSpeedSafe(targetSpeed, { isManual: false, preservePitch: AppState.pitchRetention !== false, debounceMs: 0, resync: false });
                     }
                 }
             }
 
             if(spatialState === 0) {
+                if(audioInited && audioCtx) {
+                    setAudioParamSmooth(wetGain?.gain, 0, 0.12);
+                    setAudioParamSmooth(dryGain?.gain, 1, 0.12);
+                    setAudioParamSmooth(spatialBass?.gain, 4, 0.12);
+                }
                 if(spatialStatus) spatialStatus.textContent = "OFF";
                 if(spatialBtn) spatialBtn.classList.remove('tool-active', 'active-icon');
                 if(showToastNotice) showToast("🎧 3D Spatial Audio: OFF");
@@ -17919,30 +18454,29 @@
                 if(spatialStatus) spatialStatus.textContent = "3D Deep";
                 if(spatialBtn) spatialBtn.classList.add('tool-active', 'active-icon');
                 if(audioInited && audioCtx) {
-                    if(dryGain) dryGain.gain.setTargetAtTime(0.95, audioCtx.currentTime, 0.2);
-                    if(wetGain) wetGain.gain.setTargetAtTime(0.88, audioCtx.currentTime, 0.2);
-                    if(spatialBass) spatialBass.gain.setTargetAtTime(6.0, audioCtx.currentTime, 0.2);
-                    if(makeupGain) makeupGain.gain.setTargetAtTime(1.25, audioCtx.currentTime, 0.2);
+                    setAudioParamSmooth(dryGain?.gain, 0.95, 0.12);
+                    setAudioParamSmooth(wetGain?.gain, 0.88, 0.12);
+                    setAudioParamSmooth(spatialBass?.gain, 6.0, 0.12);
+                    setAudioParamSmooth(makeupGain?.gain, 1.25, 0.12);
                 }
                 if(showToastNotice) showToast("🎧 3D Deep Spatial: ON");
             } else if(spatialState === 2) {
                 if(spatialStatus) spatialStatus.textContent = "8D/16D Orbit";
                 if(spatialBtn) spatialBtn.classList.add('tool-active', 'active-icon');
                 if(audioInited && audioCtx) {
-                    if(bassNode) { bassNode.frequency.value = 80; bassNode.gain.setTargetAtTime(3.8, audioCtx.currentTime, 0.2); }
-                    if(spatialBass) { spatialBass.frequency.value = 60; spatialBass.gain.setTargetAtTime(3.5, audioCtx.currentTime, 0.2); }
-                    if(vocalNode) { vocalNode.frequency.value = 2800; vocalNode.gain.setTargetAtTime(4.5, audioCtx.currentTime, 0.2); vocalNode.Q.value = 0.95; }
-                    if(trebleNode) { trebleNode.frequency.value = 9000; trebleNode.gain.setTargetAtTime(5.5, audioCtx.currentTime, 0.2); }
-                    if(effectNode) effectNode.frequency.setTargetAtTime(22050, audioCtx.currentTime, 0.2);
-                    if(dryGain) dryGain.gain.setTargetAtTime(1.15, audioCtx.currentTime, 0.2);
-                    if(wetGain) wetGain.gain.setTargetAtTime(0.30, audioCtx.currentTime, 0.2);
-                    if(makeupGain) makeupGain.gain.setTargetAtTime(1.65, audioCtx.currentTime, 0.2);
+                    if(bassNode) { bassNode.frequency.value = 80; setAudioParamSmooth(bassNode.gain, 3.8, 0.12); }
+                    if(spatialBass) { spatialBass.frequency.value = 60; setAudioParamSmooth(spatialBass.gain, 3.5, 0.12); }
+                    if(vocalNode) { vocalNode.frequency.value = 2800; setAudioParamSmooth(vocalNode.gain, 4.5, 0.12); vocalNode.Q.value = 0.95; }
+                    if(trebleNode) { trebleNode.frequency.value = 9000; setAudioParamSmooth(trebleNode.gain, 5.5, 0.12); }
+                    setAudioParamSmooth(effectNode?.frequency, 22050, 0.12);
+                    setAudioParamSmooth(dryGain?.gain, 1.15, 0.12);
+                    setAudioParamSmooth(wetGain?.gain, 0.30, 0.12);
+                    setAudioParamSmooth(makeupGain?.gain, 1.65, 0.12);
                 }
                 if(showToastNotice) showToast("🎧 360° Orbit Surround: ON (Hi-Speed)");
             } else if(spatialState === 3) {
                 if(spatialStatus) spatialStatus.textContent = "Ear Flip";
                 if(spatialBtn) spatialBtn.classList.add('tool-active', 'active-icon');
-                if(!audioInited) initAudio();
                 if(audioInited && audioCtx) {
                     if(!panner && surroundPanner) panner = surroundPanner;
                     if(!convolver && convolverNode) convolver = convolverNode;
@@ -17954,104 +18488,95 @@
                         activePanner.refDistance = 1.2;
                         activePanner.rolloffFactor = 0.4;
                     }
-                    if(convolver) {
+                    if(convolver && !convolver.buffer) {
                         convolver.buffer = createAcousticTail(audioCtx);
-                    } else if(convolverNode) {
+                    } else if(convolverNode && !convolverNode.buffer) {
                         convolverNode.buffer = createAcousticTail(audioCtx);
                     }
-                    if(bassNode) { bassNode.frequency.value = 85; bassNode.gain.setTargetAtTime(3.0, audioCtx.currentTime, 0.2); }
-                    if(spatialBass) { spatialBass.frequency.value = 65; spatialBass.gain.setTargetAtTime(3.2, audioCtx.currentTime, 0.2); }
-                    if(vocalNode) { vocalNode.frequency.value = 2600; vocalNode.gain.setTargetAtTime(4.0, audioCtx.currentTime, 0.2); vocalNode.Q.value = 0.9; }
-                    if(trebleNode) { trebleNode.frequency.value = 8500; trebleNode.gain.setTargetAtTime(4.5, audioCtx.currentTime, 0.2); }
-                    if(effectNode) effectNode.frequency.setTargetAtTime(22050, audioCtx.currentTime, 0.2);
-                    if(dryGain) dryGain.gain.setTargetAtTime(0.94, audioCtx.currentTime, 0.2);
-                    if(wetGain) wetGain.gain.setTargetAtTime(0.26, audioCtx.currentTime, 0.2);
-                    if(makeupGain) makeupGain.gain.setTargetAtTime(1.50, audioCtx.currentTime, 0.2);
-                    startOrbit();
+                    if(bassNode) { bassNode.frequency.value = 85; setAudioParamSmooth(bassNode.gain, 3.0, 0.12); }
+                    if(spatialBass) { spatialBass.frequency.value = 65; setAudioParamSmooth(spatialBass.gain, 3.2, 0.12); }
+                    if(vocalNode) { vocalNode.frequency.value = 2600; setAudioParamSmooth(vocalNode.gain, 4.0, 0.12); vocalNode.Q.value = 0.9; }
+                    if(trebleNode) { trebleNode.frequency.value = 8500; setAudioParamSmooth(trebleNode.gain, 4.5, 0.12); }
+                    setAudioParamSmooth(effectNode?.frequency, 22050, 0.12);
+                    setAudioParamSmooth(dryGain?.gain, 0.94, 0.12);
+                    setAudioParamSmooth(wetGain?.gain, 0.26, 0.12);
+                    setAudioParamSmooth(makeupGain?.gain, 1.50, 0.12);
+                    if (!video || !video.paused) startOrbit();
                 }
                 if(showToastNotice) showToast("🔄 Ear Flip Mode: ON (Hi-Speed 16D)");
             } else if(spatialState === 4) {
                 if(spatialStatus) spatialStatus.textContent = "Lo-Fi";
                 if(spatialBtn) spatialBtn.classList.add('tool-active', 'active-icon');
-                if(!audioInited) initAudio();
                 if(video) {
                     if(video.playbackRate !== 0.95 && video.playbackRate !== 0.85 && video.playbackRate !== 0.8) {
                         userPreLofiSpeed = video.playbackRate || 1.0;
                     }
-                    setPlaybackSpeedSafe(0.95, { isManual: false, preservePitch: false, debounceMs: 0 });
+                    setPlaybackSpeedSafe(0.95, { isManual: false, preservePitch: false, debounceMs: 0, resync: false });
                 }
                 if(audioInited && audioCtx) {
-                    // 0. Ensure rich acoustic impulse tail matching 3D Deep reverb
                     if(!convolver && convolverNode) convolver = convolverNode;
-                    if(convolver) {
-                        convolver.buffer = createAcousticTail(audioCtx);
-                    } else if(convolverNode) {
-                        convolverNode.buffer = createAcousticTail(audioCtx);
-                    }
-                    // 1. Warm & Muffled Low-Pass Filter (3200Hz cutoff)
+                    if(convolver && !convolver.buffer) convolver.buffer = createAcousticTail(audioCtx);
+                    else if(convolverNode && !convolverNode.buffer) convolverNode.buffer = createAcousticTail(audioCtx);
                     if(effectNode) {
                         effectNode.type = "lowpass";
-                        effectNode.frequency.setTargetAtTime(3200, audioCtx.currentTime, 0.2);
-                        effectNode.Q.setTargetAtTime(0.75, audioCtx.currentTime, 0.2);
+                        setAudioParamSmooth(effectNode.frequency, 3200, 0.12);
+                        setAudioParamSmooth(effectNode.Q, 0.75, 0.12);
                     }
-                    // 2. Sub-Bass & Low-End Boost (~100Hz +3.5dB)
                     if(bassNode) {
                         bassNode.type = "lowshelf";
                         bassNode.frequency.value = 100;
-                        bassNode.gain.setTargetAtTime(3.5, audioCtx.currentTime, 0.2);
+                        setAudioParamSmooth(bassNode.gain, 3.5, 0.12);
                     }
                     if(spatialBass) {
                         spatialBass.frequency.value = 90;
-                        spatialBass.gain.setTargetAtTime(6.0, audioCtx.currentTime, 0.2);
+                        setAudioParamSmooth(spatialBass.gain, 6.0, 0.12);
                     }
-                    // 3. Smooth Mid/Treble shaping
                     if(vocalNode) {
                         vocalNode.frequency.value = 2200;
-                        vocalNode.gain.setTargetAtTime(-3.0, audioCtx.currentTime, 0.2);
+                        setAudioParamSmooth(vocalNode.gain, -3.0, 0.12);
                         vocalNode.Q.value = 0.9;
                     }
                     if(trebleNode) {
                         trebleNode.frequency.value = 6500;
-                        trebleNode.gain.setTargetAtTime(-4.5, audioCtx.currentTime, 0.2);
+                        setAudioParamSmooth(trebleNode.gain, -4.5, 0.12);
                     }
-                    // 4. Same Rich 3D Spatial Audio Goonj / Reverb as 3D Deep
-                    if(dryGain) dryGain.gain.setTargetAtTime(0.95, audioCtx.currentTime, 0.2);
-                    if(wetGain) wetGain.gain.setTargetAtTime(0.88, audioCtx.currentTime, 0.2);
-                    if(makeupGain) makeupGain.gain.setTargetAtTime(1.25, audioCtx.currentTime, 0.2);
+                    setAudioParamSmooth(dryGain?.gain, 0.95, 0.12);
+                    setAudioParamSmooth(wetGain?.gain, 0.88, 0.12);
+                    setAudioParamSmooth(makeupGain?.gain, 1.25, 0.12);
                 }
                 if(showToastNotice) showToast("📻 Lo-Fi Mode: ON");
             } else if(spatialState === 5) {
                 if(spatialStatus) spatialStatus.textContent = "Slow+Reverb";
                 if(spatialBtn) spatialBtn.classList.add('tool-active', 'active-icon');
                 if(audioInited && audioCtx) {
-                    if(vocalNode) { vocalNode.frequency.value = 2200; vocalNode.gain.setTargetAtTime(2.5, audioCtx.currentTime, 0.2); vocalNode.Q.value = 0.9; }
-                    if(bassNode) { bassNode.frequency.value = 140; bassNode.gain.setTargetAtTime(3.0, audioCtx.currentTime, 0.2); }
-                    if(spatialBass) { spatialBass.frequency.value = 80; spatialBass.gain.setTargetAtTime(4.0, audioCtx.currentTime, 0.2); }
-                    if(trebleNode) { trebleNode.frequency.value = 7500; trebleNode.gain.setTargetAtTime(2.0, audioCtx.currentTime, 0.2); }
-                    if(effectNode) effectNode.frequency.setTargetAtTime(18000, audioCtx.currentTime, 0.2);
-                    if(dryGain) dryGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.2);
-                    if(wetGain) wetGain.gain.setTargetAtTime(0.50, audioCtx.currentTime, 0.2);
-                    if(makeupGain) makeupGain.gain.setTargetAtTime(1.25, audioCtx.currentTime, 0.2);
+                    if(vocalNode) { vocalNode.frequency.value = 2200; setAudioParamSmooth(vocalNode.gain, 2.5, 0.12); vocalNode.Q.value = 0.9; }
+                    if(bassNode) { bassNode.frequency.value = 140; setAudioParamSmooth(bassNode.gain, 3.0, 0.12); }
+                    if(spatialBass) { spatialBass.frequency.value = 80; setAudioParamSmooth(spatialBass.gain, 4.0, 0.12); }
+                    if(trebleNode) { trebleNode.frequency.value = 7500; setAudioParamSmooth(trebleNode.gain, 2.0, 0.12); }
+                    setAudioParamSmooth(effectNode?.frequency, 18000, 0.12);
+                    setAudioParamSmooth(dryGain?.gain, 1.0, 0.12);
+                    setAudioParamSmooth(wetGain?.gain, 0.50, 0.12);
+                    setAudioParamSmooth(makeupGain?.gain, 1.25, 0.12);
                 }
                 if(video) {
-                    setPlaybackSpeedSafe(0.85, { isManual: false, preservePitch: false, debounceMs: 0 });
+                    setPlaybackSpeedSafe(0.85, { isManual: false, preservePitch: false, debounceMs: 0, resync: false });
                 }
                 if(showToastNotice) showToast("🐢 Slowed + Reverb: ON");
             } else if(spatialState === 6) {
                 if(spatialStatus) spatialStatus.textContent = "Slow+Rev+LoFi";
                 if(spatialBtn) spatialBtn.classList.add('tool-active', 'active-icon');
                 if(audioInited && audioCtx) {
-                    if(vocalNode) { vocalNode.frequency.value = 2100; vocalNode.gain.setTargetAtTime(2.0, audioCtx.currentTime, 0.2); }
-                    if(bassNode) { bassNode.frequency.value = 100; bassNode.gain.setTargetAtTime(4.0, audioCtx.currentTime, 0.2); }
-                    if(spatialBass) { spatialBass.frequency.value = 90; spatialBass.gain.setTargetAtTime(4.5, audioCtx.currentTime, 0.2); }
-                    if(trebleNode) { trebleNode.frequency.value = 6000; trebleNode.gain.setTargetAtTime(-3.0, audioCtx.currentTime, 0.2); }
-                    if(effectNode) effectNode.frequency.setTargetAtTime(3400, audioCtx.currentTime, 0.2);
-                    if(dryGain) dryGain.gain.setTargetAtTime(0.90, audioCtx.currentTime, 0.2);
-                    if(wetGain) wetGain.gain.setTargetAtTime(0.55, audioCtx.currentTime, 0.2);
-                    if(makeupGain) makeupGain.gain.setTargetAtTime(1.25, audioCtx.currentTime, 0.2);
+                    if(vocalNode) { vocalNode.frequency.value = 2100; setAudioParamSmooth(vocalNode.gain, 2.0, 0.12); }
+                    if(bassNode) { bassNode.frequency.value = 100; setAudioParamSmooth(bassNode.gain, 4.0, 0.12); }
+                    if(spatialBass) { spatialBass.frequency.value = 90; setAudioParamSmooth(spatialBass.gain, 4.5, 0.12); }
+                    if(trebleNode) { trebleNode.frequency.value = 6000; setAudioParamSmooth(trebleNode.gain, -3.0, 0.12); }
+                    setAudioParamSmooth(effectNode?.frequency, 3400, 0.12);
+                    setAudioParamSmooth(dryGain?.gain, 0.90, 0.12);
+                    setAudioParamSmooth(wetGain?.gain, 0.55, 0.12);
+                    setAudioParamSmooth(makeupGain?.gain, 1.25, 0.12);
                 }
                 if(video) {
-                    setPlaybackSpeedSafe(0.8, { isManual: false, preservePitch: false, debounceMs: 0 });
+                    setPlaybackSpeedSafe(0.8, { isManual: false, preservePitch: false, debounceMs: 0, resync: false });
                 }
                 if(showToastNotice) showToast("✨ Slowed + Reverb + Lo-Fi: ON");
             }
@@ -18059,12 +18584,28 @@
             if(save) saveCurrentModeSettings();
         }
 
+        // Re-assert active 3D Spatial Audio across pause, seek/scrub, and track/video changes in ALL modes
+        function reassertSpatialAudioState() {
+            if (!video) return;
+            if (audioInited && audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+                audioCtx.resume().catch(() => {});
+            }
+            if (spatialState !== 0) {
+                applySpatialState(false, false);
+                if (spatialState === 3 && !video.paused && !video.ended && !isOrbiting) {
+                    startOrbit();
+                }
+            }
+        }
+        window.reassertSpatialAudioState = reassertSpatialAudioState;
+
         spatialBtn?.addEventListener('click', () => {
-            if(!audioInited) initAudio();
-            if(isMusicMode) {
-                spatialState = (spatialState + 1) % 7;
-            } else {
-                spatialState = (spatialState === 0) ? 1 : 0;
+            const nextState = isMusicMode ? ((spatialState + 1) % 7) : ((spatialState === 0) ? 1 : 0);
+            spatialState = nextState;
+            saveCurrentModeSettings();
+            if(!audioInited) {
+                _suppressInitModeReload = true;
+                try { initAudio(); } finally { _suppressInitModeReload = false; }
             }
             applySpatialState(true, true);
         });
@@ -18218,10 +18759,14 @@
             const eyecareBtnEl = document.getElementById('eyecare-btn');
             const silenceSkipBtnEl = document.getElementById('silence-skip-btn');
             const topPdfBtn = document.getElementById('top-pdf-btn');
+            const aspectBtnEl = document.getElementById('aspect-btn');
+            const aspectMenuEl = document.getElementById('aspect-menu');
             const pipBtnEl = document.getElementById('pip-btn');
             const screenshotBtnEl = document.getElementById('screenshot-btn');
             const menuVisStyleBtn = document.getElementById('menu-vis-style-btn');
             const visPanelEl = document.getElementById('visualizer-panel');
+            const visShapePopupEl = document.getElementById('vis-shape-popup');
+            const visColorPopupEl = document.getElementById('vis-color-popup');
 
             if(isMusicMode) {
                 menuNewMusic.style.display = 'flex';
@@ -18233,6 +18778,8 @@
                 silenceSkipBtnEl.style.display = 'none';
                 if(menuVisStyleBtn) menuVisStyleBtn.style.display = 'flex';
                 if(topPdfBtn) topPdfBtn.style.display = 'none';
+                if(aspectBtnEl) aspectBtnEl.style.display = 'none';
+                if(aspectMenuEl) aspectMenuEl.classList.remove('open');
                 if(typeof closePdfSplitPanel === 'function') closePdfSplitPanel();
                 if(pipBtnEl) pipBtnEl.style.display = 'none';
                 if(screenshotBtnEl) screenshotBtnEl.style.display = 'none';
@@ -18247,7 +18794,10 @@
                 silenceSkipBtnEl.style.display = 'none';
                 if(menuVisStyleBtn) menuVisStyleBtn.style.display = 'none';
                 if(visPanelEl) visPanelEl.classList.remove('open');
+                if(visShapePopupEl) visShapePopupEl.classList.remove('open');
+                if(visColorPopupEl) visColorPopupEl.classList.remove('open');
                 if(topPdfBtn) topPdfBtn.style.display = 'none';
+                if(aspectBtnEl) aspectBtnEl.style.display = '';
                 if(typeof closePdfSplitPanel === 'function') closePdfSplitPanel();
                 if(pipBtnEl) pipBtnEl.style.display = 'inline-flex';
                 if(screenshotBtnEl) screenshotBtnEl.style.display = 'inline-flex';
@@ -18261,7 +18811,10 @@
                 silenceSkipBtnEl.style.display = 'none';
                 if(menuVisStyleBtn) menuVisStyleBtn.style.display = 'none';
                 if(visPanelEl) visPanelEl.classList.remove('open');
+                if(visShapePopupEl) visShapePopupEl.classList.remove('open');
+                if(visColorPopupEl) visColorPopupEl.classList.remove('open');
                 if(topPdfBtn) topPdfBtn.style.display = 'none';
+                if(aspectBtnEl) aspectBtnEl.style.display = '';
                 if(typeof closePdfSplitPanel === 'function') closePdfSplitPanel();
                 if(pipBtnEl) pipBtnEl.style.display = 'inline-flex';
                 if(screenshotBtnEl) screenshotBtnEl.style.display = 'inline-flex';
@@ -18276,7 +18829,10 @@
                 silenceSkipBtnEl.style.display = 'flex';
                 if(menuVisStyleBtn) menuVisStyleBtn.style.display = 'none';
                 if(visPanelEl) visPanelEl.classList.remove('open');
+                if(visShapePopupEl) visShapePopupEl.classList.remove('open');
+                if(visColorPopupEl) visColorPopupEl.classList.remove('open');
                 if(topPdfBtn) topPdfBtn.style.display = 'flex';
+                if(aspectBtnEl) aspectBtnEl.style.display = '';
                 if(pipBtnEl) pipBtnEl.style.display = 'inline-flex';
                 if(screenshotBtnEl) screenshotBtnEl.style.display = 'inline-flex';
             }
@@ -18353,10 +18909,14 @@
             resizeSquiggly();
             resetHideControls();
             checkAndLoadEmbeddedSubtitles();
-            if(AppState.defaultSpeed && AppState.defaultSpeed !== 1.0) {
-                setPlaybackSpeedSafe(AppState.defaultSpeed, { isManual: true, resync: false });
-            } else {
-                setPlaybackSpeedSafe(1.0, { isManual: true, resync: false });
+            const modeSavedSettings = getModeSettings(getCurrentMode());
+            const savedSpatialForMode = modeSavedSettings ? (modeSavedSettings.spatialState ?? 0) : 0;
+            if (savedSpatialForMode < 4) {
+                if(AppState.defaultSpeed && AppState.defaultSpeed !== 1.0) {
+                    setPlaybackSpeedSafe(AppState.defaultSpeed, { isManual: true, resync: false });
+                } else {
+                    setPlaybackSpeedSafe(1.0, { isManual: true, resync: false });
+                }
             }
             startAVSyncWatchdog();
             
@@ -18367,16 +18927,18 @@
                 audioCtx.resume().catch(() => {});
             }
 
+            applyModeSettings(getCurrentMode(), false);
+
             if (video) {
                 safePlay(video).then(() => {
                     updatePlayState();
                     updateButtonMorphStates();
+                    if (typeof reassertSpatialAudioState === 'function') reassertSpatialAudioState();
                 });
             }
 
             updatePlayState();
             updateButtonMorphStates();
-            applyModeSettings(getCurrentMode(), false);
             requestAnimationFrame(() => {
                 if (typeof refreshProgressBarColors === 'function') refreshProgressBarColors();
                 if (typeof resizeSquiggly === 'function') resizeSquiggly();
@@ -18412,11 +18974,13 @@
         }
 
         function checkAndSetMusicMode(file) {
-            const isAudio = file ? ((file.type && file.type.startsWith('audio/')) || file.isAudio || (file.name && file.name.match(/\.(mp3|m4a|flac|aac|wav|ogg)$/i))) : false;
+            const isAudio = file ? ((file.type && file.type.startsWith('audio/')) || file.isAudio || (file.name && file.name.match(/\.(mp3|m4a|flac|alac|aac|wav|aiff|ogg|opus|wma|ape|dsd|dsf)$/i))) : false;
             if(isAudio) {
                 setPlayerMode('music', file);
             } else if(isTheaterMode) {
                 setPlayerMode('theater', file);
+            } else if(isPlaylistMode) {
+                setPlayerMode('playlist', file);
             } else {
                 setPlayerMode('lecture', file);
             }
@@ -18440,11 +19004,13 @@
 
             // Check if item in mediaLibrary already has an extracted thumbnail strictly by unique fileKey
             let cachedThumb = null;
+            let cachedIsEmbedded = false;
             const audioUniqueKey = file ? getUniqueMediaFileKey(file) : currentLoadedFileKey;
             if (file && audioUniqueKey) {
                 const match = mediaLibrary.find(m => m.fileKey === audioUniqueKey);
                 if (match && match.thumb && match.thumb.startsWith('data:image')) {
                     cachedThumb = match.thumb;
+                    cachedIsEmbedded = match.hasEmbeddedCover === true;
                 }
             }
 
@@ -18456,17 +19022,18 @@
                 if (defWrap) defWrap.style.display = 'none';
                 syncMiniPlayer(cachedThumb);
                 fg.onload = () => extractDynamicColor(fg);
-                return;
+                if (cachedIsEmbedded) return;
             }
 
-            // Extract cover art using unified getAudioCoverDataUrl
+            // Extract cover art using unified getAudioCoverDataUrl (always upgrades non-embedded cached covers)
             try {
                 const coverRes = await getAudioCoverDataUrl(file);
                 const coverUrl = coverRes ? coverRes.coverUrl : null;
+                const isEmbeddedCover = Boolean(coverRes && coverRes.isEmbedded);
                 const vinyl = document.getElementById('music-vinyl-disc');
                 if (video && !video.paused && vinyl) vinyl.classList.add('playing');
                 
-                if (coverUrl) {
+                if (coverUrl && (!cachedThumb || isEmbeddedCover)) {
                     bg.src = coverUrl;
                     fg.src = coverUrl;
                     bg.style.display = 'block';
@@ -18478,7 +19045,10 @@
                     // Update mediaLibrary item and persist in history & IDB strictly by unique fileKey
                     if (file && audioUniqueKey) {
                         const match = mediaLibrary.find(m => m.fileKey === audioUniqueKey);
-                        if (match) match.thumb = coverUrl;
+                        if (match) {
+                            match.thumb = coverUrl;
+                            if (isEmbeddedCover) match.hasEmbeddedCover = true;
+                        }
                         if (typeof saveMediaToRecents === 'function') {
                             saveMediaToRecents(file.name || cleanName, currentMediaSrc, 0, 0, coverUrl, false, null, {
                                 fileKey: audioUniqueKey,
@@ -18492,7 +19062,7 @@
                         }
                         if (!activeFolderId) renderLibraryItems();
                     }
-                } else {
+                } else if (!cachedThumb) {
                     // No cover art found in file - generate procedural vinyl artwork with track title
                     const fallbackThumb = generateProceduralAudioCover(cleanName, (file && file.artist) || '');
                     bg.src = fallbackThumb;
@@ -18585,6 +19155,7 @@
             checkAndLoadEmbeddedSubtitles();
             updateNowPlayingDisplay();
             updateButtonMorphStates();
+            if (typeof reassertSpatialAudioState === 'function') reassertSpatialAudioState();
             if (video) saveMediaToRecents(currentFilename, currentMediaSrc, video.duration, video.currentTime);
 
             if (window.IDBStorage) {
@@ -19082,7 +19653,7 @@
             if (moreMenu?.classList.contains('open') && moreToggleBtn) anchorPopupToTrigger(moreMenu, moreToggleBtn);
         });
         document.addEventListener('click', (e) => {
-            if(!e.target.closest('.popup-menu') && e.target !== moreToggleBtn && !e.target.closest('#more-toggle-btn') && e.target !== document.getElementById('speed-btn') && !e.target.closest('#speed-btn') && e.target !== document.getElementById('pomo-toggle-btn') && !e.target.closest('#pomo-toggle-btn') && e.target !== aspectBtn && !e.target.closest('#aspect-btn') && !e.target.closest('#vis-style-btn')) {
+            if(!e.target.closest('.popup-menu') && e.target !== moreToggleBtn && !e.target.closest('#more-toggle-btn') && e.target !== document.getElementById('speed-btn') && !e.target.closest('#speed-btn') && e.target !== document.getElementById('pomo-toggle-btn') && !e.target.closest('#pomo-toggle-btn') && e.target !== document.getElementById('screenshot-btn') && !e.target.closest('#screenshot-btn') && e.target !== aspectBtn && !e.target.closest('#aspect-btn') && !e.target.closest('#vis-style-btn') && !e.target.closest('#music-vis-shape-btn') && !e.target.closest('#music-vis-color-btn')) {
                 document.querySelectorAll('.popup-menu').forEach(m => m.classList.remove('open'));
             }
         });
@@ -19974,7 +20545,7 @@
                     }
                 }
 
-                // 3. Disintegrate the target video card into 60fps dust particles + play sand dissolve sound + zero-jump FLIP collapse
+                // 3. Pause 0.5s (500ms) so card is clearly visible inside its folder, then disintegrate into 1.5x denser 60fps dust + sound + zero-jump FLIP collapse
                 if (targetCard && window.AMDustDisintegrator) {
                     targetCard.dataset.amDeleting = 'true';
                     try {
@@ -19983,13 +20554,15 @@
                         targetCard.scrollIntoView({ block: 'center' });
                     }
                     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                    await new Promise(resolve => setTimeout(resolve, 500));
                     await window.AMDustDisintegrator.disintegrateAndCollapse(targetCard, {
                         sound: true,
                         waveDuration: 340,
-                        maxParticles: 320,
+                        maxParticles: 340,
                         onRemove: () => targetCard.remove()
                     });
                 } else {
+                    await new Promise(resolve => setTimeout(resolve, 500));
                     window.AMDustDisintegrator?.playDustSound(1.0);
                 }
 
@@ -21904,7 +22477,7 @@
                 if (isMusicMode) setPlayerMode('lecture');
                 else setPlayerMode('music');
             },
-            aspectRatio: () => document.getElementById('aspect-btn')?.click(),
+            aspectRatio: () => { if (!isMusicMode) document.getElementById('aspect-btn')?.click(); },
             toggleNotes: () => document.getElementById('notes-btn')?.click(),
             studyTimer: () => document.getElementById('pomo-toggle-btn')?.click(),
             moreOptions: () => document.getElementById('more-toggle-btn')?.click(),
@@ -22403,9 +22976,9 @@
         let recordStartTime = 0;
         let recordTimerInterval = null;
 
-        const captureDialogOverlay = document.getElementById('capture-dialog-overlay');
-        const captureDialogBackdrop = document.getElementById('capture-dialog-backdrop');
-        const captureDialogCloseBtn = document.getElementById('capture-dialog-close-btn');
+        const captureDialogOverlay = document.getElementById('capture-dialog-card');
+        const captureDialogBackdrop = null;
+        const captureDialogCloseBtn = null;
         const captureScreenshotChoice = document.getElementById('capture-screenshot-choice');
         const captureRecordChoice = document.getElementById('capture-record-choice');
         const recordingPillIndicator = document.getElementById('recording-pill-indicator');
@@ -22416,77 +22989,27 @@
             const card = document.getElementById('capture-dialog-card');
             const trigger = document.getElementById('screenshot-btn');
             if (!card) return;
-
-            if (trigger) {
-                const rect = trigger.getBoundingClientRect();
-                const screenWidth = window.innerWidth;
-                const screenHeight = window.innerHeight;
-                const cardWidth = Math.min(340, screenWidth - 24);
-                card.style.width = `${cardWidth}px`;
-
-                const cardHeight = card.offsetHeight || 210;
-                const gap = 12;
-
-                // Horizontally align centered above the button within viewport
-                let left = (rect.left + rect.width / 2) - (cardWidth / 2);
-                if (left + cardWidth > screenWidth - 12) {
-                    left = screenWidth - cardWidth - 12;
-                }
-                if (left < 12) left = 12;
-
-                // Vertically position right above the button, or below if insufficient space above
-                const spaceAbove = rect.top - 12;
-                let top;
-                let isAbove = true;
-
-                if (spaceAbove >= cardHeight + gap) {
-                    top = rect.top - cardHeight - gap;
-                    isAbove = true;
-                } else if (screenHeight - rect.bottom - 12 >= cardHeight + gap) {
-                    top = rect.bottom + gap;
-                    isAbove = false;
-                } else {
-                    top = Math.max(12, screenHeight - cardHeight - 80);
-                    isAbove = true;
-                }
-
-                card.style.top = `${Math.round(top)}px`;
-                card.style.left = `${Math.round(left)}px`;
-                card.style.right = 'auto';
-                card.style.bottom = 'auto';
-
-                const originX = Math.max(20, Math.min(cardWidth - 20, Math.round((rect.left + rect.width / 2) - left)));
-                const originY = isAbove ? 'bottom' : 'top';
-                card.style.transformOrigin = `${originX}px ${originY}`;
-
-                if (isAbove) {
-                    card.classList.add('emerge-above');
-                    card.classList.remove('emerge-below');
-                } else {
-                    card.classList.add('emerge-below');
-                    card.classList.remove('emerge-above');
-                }
-            } else {
-                card.style.top = '50%';
-                card.style.left = '50%';
-                card.style.transform = 'translate(-50%, -50%)';
+            if (trigger && typeof anchorPopupToTrigger === 'function') {
+                anchorPopupToTrigger(card, trigger);
             }
         }
 
         function toggleCaptureDialog(show = true) {
-            if (!captureDialogOverlay) return;
+            const card = document.getElementById('capture-dialog-card');
+            if (!card) return;
             if (show) {
+                document.querySelectorAll('.popup-menu').forEach(m => { if (m !== card) m.classList.remove('open'); });
                 updateRecordDialogState();
+                card.classList.add('open');
                 positionCaptureDialog();
-                captureDialogOverlay.classList.add('open');
-                requestAnimationFrame(() => positionCaptureDialog());
             } else {
-                captureDialogOverlay.classList.remove('open');
+                card.classList.remove('open');
             }
         }
 
         window.addEventListener('resize', () => {
-            if (captureDialogOverlay && captureDialogOverlay.classList.contains('open')) {
+            const card = document.getElementById('capture-dialog-card');
+            if (card && card.classList.contains('open')) {
                 positionCaptureDialog();
             }
         });
@@ -22503,19 +23026,16 @@
                     iconSymbol.style.color = '#FF2A85';
                 }
                 if (titleEl) titleEl.textContent = 'Stop Recording & Save Clip';
-                if (subEl) subEl.textContent = 'Finish recording and download high-quality video clip';
+                if (subEl) subEl.textContent = 'Finish recording and download clip';
             } else {
                 if (iconSymbol) {
                     iconSymbol.textContent = 'fiber_manual_record';
                     iconSymbol.style.color = '';
                 }
                 if (titleEl) titleEl.textContent = 'Record Video Clip';
-                if (subEl) subEl.textContent = 'Sync with player, saves clean clip on stop';
+                if (subEl) subEl.textContent = 'Sync with player, saves clean clip';
             }
         }
-
-        captureDialogCloseBtn?.addEventListener('click', () => toggleCaptureDialog(false));
-        captureDialogBackdrop?.addEventListener('click', () => toggleCaptureDialog(false));
 
         function formatPlaybackTimestampForFile(seconds) {
             const totalSec = Math.max(0, Math.floor(Number(seconds) || 0));
@@ -22877,14 +23397,17 @@
             stopSmartRecording();
         });
 
-        screenshotBtn?.addEventListener('click', () => {
+        screenshotBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
             screenshotBtn.classList.add('is-morph-rect');
             setTimeout(() => screenshotBtn.classList.remove('is-morph-rect'), 400);
 
             if (isMusicMode) {
                 captureSmartScreenshot();
             } else {
-                toggleCaptureDialog(true);
+                const card = document.getElementById('capture-dialog-card');
+                const isOpen = card && card.classList.contains('open');
+                toggleCaptureDialog(!isOpen);
             }
         });
 
@@ -24323,6 +24846,8 @@
                 'home-btn': { title: 'Home: Return to Media Library', shortcutAction: 'goHome', fallbackKey: 'Alt+H' },
                 'home-btn-standalone': { title: 'Home: Return to Media Library', shortcutAction: 'goHome', fallbackKey: 'Alt+H' },
                 'aspect-btn': { title: 'Screen Ratio: Change video aspect fit', shortcutAction: 'aspectRatio', fallbackKey: 'A' },
+                'music-vis-shape-btn': { title: 'Visualizer Shape: Switch audio visualizer style live' },
+                'music-vis-color-btn': { title: 'Visualizer Color: Switch audio visualizer color palette live' },
                 'notes-btn': { title: 'Lecture Notes: Open timestamped notes', shortcutAction: 'toggleNotes', fallbackKey: 'Alt+N' },
                 'top-pdf-btn': { title: 'Split PDF: Toggle side-by-side PDF', shortcutAction: 'togglePdf', fallbackKey: 'Ctrl+P' },
                 'pdf-toggle-btn': { title: 'Split PDF: Toggle side-by-side PDF', shortcutAction: 'togglePdf', fallbackKey: 'Ctrl+P' },
