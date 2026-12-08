@@ -135,10 +135,20 @@ class PlayerStorageEngine {
     }
   }
 
-  // Generates collision-proof identifier based on filename, size, and modified date
-  generateFileKey(name, size = 0, lastModified = 0) {
+  // Generates collision-proof identifier based on filename, full path hash, size, and modified date
+  generateFileKey(name, size = 0, lastModified = 0, fullPath = '') {
     const cleanName = (name || 'unknown').replace(/[^a-zA-Z0-9_-]/g, '_');
-    return `${cleanName}_${size}_${lastModified}`;
+    const normPath = (fullPath || '').replace(/\\/g, '/').trim().toLowerCase();
+    let pathHash = '';
+    if (normPath && normPath !== (name || '').trim().toLowerCase()) {
+      let h = 2166136261;
+      for (let i = 0; i < normPath.length; i++) {
+        h ^= normPath.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      pathHash = '_' + (h >>> 0).toString(36);
+    }
+    return `${cleanName}${pathHash}_${size || 0}_${Math.round(lastModified || 0)}`;
   }
 
   /* --- 6-HOUR AUTO-PURGE ENGINE --- */
@@ -178,7 +188,8 @@ class PlayerStorageEngine {
     try {
       const store = await this._getStore('mediaFiles', 'readwrite');
       if (!store) return null;
-      const fileKey = this.generateFileKey(file.name, file.size, file.lastModified);
+      const filePath = extraMeta.path || file.path || file.webkitRelativePath || '';
+      const fileKey = extraMeta.fileKey || this.generateFileKey(file.name, file.size, file.lastModified, filePath);
       
       // Prevent browser crashing by avoiding raw blob persistence for giant files
       const canStoreBlob = file.size <= MAX_BLOB_STORAGE_BYTES;
@@ -332,7 +343,7 @@ class PlayerStorageEngine {
     try {
       const store = await this._getStore('recentHistory', 'readwrite');
       if (!store) return false;
-      const fileKey = item.fileKey || this.generateFileKey(item.title, item.size || 0, item.lastModified || 0);
+      const fileKey = item.fileKey || this.generateFileKey(item.title || item.name, item.size || 0, item.lastModified || 0, item.path || '');
 
       const record = {
         id: fileKey,
@@ -344,8 +355,10 @@ class PlayerStorageEngine {
         thumbUrl: item.thumbUrl || null,
         size: item.size || 0,
         lastModified: item.lastModified || 0,
+        path: item.path || '',
         mode: item.mode || item.playedMode || (item.isAudio ? 'music' : 'lecture'),
         playedMode: item.playedMode || item.mode || (item.isAudio ? 'music' : 'lecture'),
+        played: true,
         timestamp: Date.now()
       };
 
@@ -478,6 +491,20 @@ class PlayerStorageEngine {
     }
   }
 
+  async clearNotes() {
+    try {
+      const store = await this._getStore('lectureNotes', 'readwrite');
+      if (!store) return false;
+      return new Promise((resolve) => {
+        const request = store.clear();
+        request.onsuccess = () => resolve(true);
+        request.onerror = () => resolve(false);
+      });
+    } catch (err) {
+      return false;
+    }
+  }
+
   /* --- THUMBNAIL CACHE OPERATIONS --- */
   async saveThumbnail(fileKey, dataUrl) {
     try {
@@ -548,12 +575,13 @@ class PlayerStorageEngine {
       // Check physical disk cache if not found or expired in IDB
       if (typeof window !== 'undefined' && window.electronVLC && typeof window.electronVLC.getThumbnailDisk === 'function') {
         const diskRes = await window.electronVLC.getThumbnailDisk(fileKey).catch(() => null);
-        if (diskRes && diskRes.dataUrl) {
+        const diskDataUrl = typeof diskRes === 'string' ? diskRes : (diskRes && diskRes.dataUrl);
+        if (diskDataUrl) {
           // Re-populate in IDB for fast in-memory access
           this._getStore('thumbnails', 'readwrite').then(wStore => {
-            if (wStore) wStore.put({ id: fileKey, dataUrl: diskRes.dataUrl, timestamp: Date.now() });
+            if (wStore) wStore.put({ id: fileKey, dataUrl: diskDataUrl, timestamp: Date.now() });
           }).catch(() => {});
-          return diskRes.dataUrl;
+          return diskDataUrl;
         }
       }
 

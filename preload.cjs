@@ -32,10 +32,12 @@ contextBridge.exposeInMainWorld('electronVLC', {
   // Hardware-Accelerated LibVLC Configuration
   getVlcConfig: () => ipcRenderer.invoke('vlc:getConfig'),
 
-  // Natural Episode/File Detection & Subtitle Auto-Detection
+  // Natural Episode/File Detection, Subtitle & PDF Auto-Detection, and Direct Capture Save
   getAdjacentEpisodes: (filePath) => ipcRenderer.invoke('media:getAdjacentEpisodes', filePath),
   findMatchingSubtitles: (filePath) => ipcRenderer.invoke('media:findMatchingSubtitles', filePath),
   readSubtitleFile: (subPath) => ipcRenderer.invoke('media:readSubFile', subPath),
+  findMatchingPdf: (filePath) => ipcRenderer.invoke('media:findMatchingPdf', filePath),
+  saveCaptureInVideoFolder: (payload) => ipcRenderer.invoke('media:saveCaptureInVideoFolder', payload),
 
   // Native Audio Metadata & Cover Art Extraction
   extractAudioCover: (filePath) => ipcRenderer.invoke('media:extractAudioCover', filePath),
@@ -72,6 +74,14 @@ contextBridge.exposeInMainWorld('electronVLC', {
   windowClose: () => ipcRenderer.invoke('window:close'),
   quitCompletely: () => ipcRenderer.invoke('window:quitCompletely'),
   isMaximized: () => ipcRenderer.invoke('window:isMaximized'),
+
+  // Custom Picture-in-Picture (PiP) Window Controls
+  pipMinimize: () => ipcRenderer.invoke('pip:minimize'),
+  pipClose: () => ipcRenderer.invoke('pip:close'),
+  pipRestoreMain: () => ipcRenderer.invoke('pip:restoreMain'),
+  pipFocus: () => ipcRenderer.invoke('pip:focus'),
+  pipGetBounds: () => ipcRenderer.invoke('pip:getBounds'),
+  pipSetBounds: (bounds) => ipcRenderer.send('pip:setBounds', bounds),
 
   // System Autostart & Close-to-System-Tray Configuration
   getAutoStartTrayConfig: () => ipcRenderer.invoke('system:getAutoStartTrayConfig'),

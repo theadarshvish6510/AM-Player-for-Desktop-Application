@@ -276,6 +276,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 let mainWindow = null;
+let pipWindow = null;
 let tray = null;
 let isQuitting = false;
 let musicBackgroundMode = false;
@@ -547,6 +548,71 @@ async function createMainWindow() {
   });
 
   mainWindow.setMenuBarVisibility(false);
+
+  // Custom Always-On-Top Frameless Picture-in-Picture (PiP) Child Window
+  mainWindow.webContents.setWindowOpenHandler(({ frameName }) => {
+    if (frameName === 'am-player-pip') {
+      const display = screen.getPrimaryDisplay();
+      const wa = display.workArea || { x: 0, y: 0, width: 1280, height: 720 };
+      const pipW = Math.min(540, Math.max(360, Math.round(wa.width * 0.34)));
+      const pipH = Math.round(pipW * 9 / 16);
+      const pipX = wa.x + wa.width - pipW - 24;
+      const pipY = wa.y + wa.height - pipH - 24;
+
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: pipW,
+          height: pipH,
+          x: pipX,
+          y: pipY,
+          minWidth: 320,
+          minHeight: 185,
+          frame: false,
+          transparent: false,
+          backgroundColor: '#000000',
+          alwaysOnTop: true,
+          resizable: true,
+          minimizable: true,
+          maximizable: false,
+          fullscreenable: false,
+          skipTaskbar: false,
+          autoHideMenuBar: true,
+          roundedCorners: true,
+          hasShadow: true,
+          title: "AM Player - Picture in Picture",
+          icon: fs.existsSync(appIconPath) ? appIconPath : undefined,
+          webPreferences: {
+            nodeIntegration: false,
+            contextIsolation: true,
+            sandbox: false,
+            webSecurity: false,
+            backgroundThrottling: false
+          }
+        }
+      };
+    }
+    return { action: 'allow' };
+  });
+
+  mainWindow.webContents.on('did-create-window', (childWin, details) => {
+    if (details && details.frameName === 'am-player-pip') {
+      if (pipWindow && !pipWindow.isDestroyed() && pipWindow !== childWin) {
+        try { pipWindow.close(); } catch (e) {}
+      }
+      pipWindow = childWin;
+      childWin.setMenuBarVisibility(false);
+      childWin.setAlwaysOnTop(true, 'screen-saver');
+      try {
+        childWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+      } catch (e) {}
+      childWin.on('closed', () => {
+        if (pipWindow === childWin) {
+          pipWindow = null;
+        }
+      });
+    }
+  });
 
   // Load the application
   const htmlPath = path.join(__dirname, 'index.html');
@@ -1381,6 +1447,127 @@ function setupIpcHandlers() {
     return null;
   });
 
+  // Lecture Mode Automatic Matching PDF Detection in Same Folder
+  ipcMain.handle('media:findMatchingPdf', async (event, videoFilePath) => {
+    if (!videoFilePath || typeof videoFilePath !== 'string') return { found: false };
+    try {
+      const dir = path.dirname(videoFilePath);
+      if (!dir || !fs.existsSync(dir)) return { found: false };
+
+      const videoExt = path.extname(videoFilePath);
+      const rawBase = path.basename(videoFilePath, videoExt);
+      const normalize = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const normalizeLoose = (s) => String(s || '').toLowerCase().replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const baseNorm = normalize(rawBase);
+      const baseLoose = normalizeLoose(rawBase);
+      if (!baseNorm) return { found: false };
+
+      const isValidPrefixBoundary = (candidateStr, prefixStr) => {
+        if (!candidateStr.startsWith(prefixStr)) return false;
+        if (candidateStr.length === prefixStr.length) return true;
+        const nextChar = candidateStr.charAt(prefixStr.length);
+        // Prevent "Lecture No. 1" from matching "Lecture No. 10"
+        if (/\d$/.test(prefixStr) && /\d/.test(nextChar)) return false;
+        // Require a natural separator after the matched video name
+        return /[\s._\-(\[\]|,:;+]/.test(nextChar);
+      };
+
+      const dirFiles = fs.readdirSync(dir);
+      const candidates = [];
+
+      for (const f of dirFiles) {
+        if (path.extname(f).toLowerCase() !== '.pdf') continue;
+        const fBaseRaw = path.basename(f, path.extname(f));
+        const fNorm = normalize(fBaseRaw);
+        const fLoose = normalizeLoose(fBaseRaw);
+
+        let priority = null;
+        if (fNorm === baseNorm) {
+          priority = 1;
+        } else if (isValidPrefixBoundary(fNorm, baseNorm)) {
+          const suffix = fNorm.slice(baseNorm.length).trim();
+          priority = /(class\s*notes?|notes?|slides?)/i.test(suffix) ? 2 : 3;
+        } else if (fLoose === baseLoose) {
+          priority = 4;
+        } else if (isValidPrefixBoundary(fLoose, baseLoose)) {
+          const suffix = fLoose.slice(baseLoose.length).trim();
+          priority = /(class\s*notes?|notes?|slides?)/i.test(suffix) ? 5 : 6;
+        }
+
+        if (priority !== null) {
+          candidates.push({
+            file: f,
+            priority,
+            fullPath: path.join(dir, f)
+          });
+        }
+      }
+
+      if (candidates.length === 0) return { found: false };
+
+      candidates.sort((a, b) => (a.priority - b.priority) || (a.file.length - b.file.length) || a.file.localeCompare(b.file));
+      const bestMatch = candidates[0];
+      const buffer = fs.readFileSync(bestMatch.fullPath);
+
+      return {
+        found: true,
+        filename: bestMatch.file,
+        fullPath: bestMatch.fullPath,
+        dataBase64: buffer.toString('base64')
+      };
+    } catch (err) {
+      console.error('[Main] Auto-PDF detection error:', err);
+      return { found: false, error: err.message };
+    }
+  });
+
+  // Direct Auto-Save / Overwrite Screenshots & Screen Recordings in Same Folder as Playing Video (No Save As Dialog)
+  ipcMain.handle('media:saveCaptureInVideoFolder', async (event, payload = {}) => {
+    try {
+      const { videoFilePath, fileName, bytes, dataBase64 } = payload || {};
+      let targetDir = '';
+      if (videoFilePath && typeof videoFilePath === 'string') {
+        const candidateDir = path.dirname(videoFilePath);
+        if (candidateDir && fs.existsSync(candidateDir)) {
+          targetDir = candidateDir;
+        }
+      }
+      if (!targetDir) {
+        try {
+          targetDir = app.getPath('videos') || app.getPath('downloads');
+        } catch (e) {
+          targetDir = app.getPath('downloads');
+        }
+      }
+
+      const safeFileName = path.basename(String(fileName || `Capture_${Date.now()}_Snapshot.png`))
+        .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+        .trim() || `Capture_${Date.now()}_Snapshot.png`;
+
+      const targetPath = path.join(targetDir, safeFileName);
+      let fileBuffer;
+      if (bytes) {
+        fileBuffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
+      } else if (typeof dataBase64 === 'string') {
+        const cleanB64 = dataBase64.replace(/^data:[^;]+;base64,/, '');
+        fileBuffer = Buffer.from(cleanB64, 'base64');
+      } else {
+        return { success: false, error: 'Missing capture data payload' };
+      }
+
+      fs.writeFileSync(targetPath, fileBuffer);
+      return {
+        success: true,
+        savedPath: targetPath,
+        fileName: safeFileName,
+        folderPath: targetDir
+      };
+    } catch (err) {
+      console.error('[Main] saveCaptureInVideoFolder error:', err);
+      return { success: false, error: err.message };
+    }
+  });
+
   // Music Mode System Tray Background Playback Setting
   ipcMain.handle('app:setMusicBackgroundMode', (event, enabled) => {
     musicBackgroundMode = Boolean(enabled);
@@ -1609,6 +1796,55 @@ function setupIpcHandlers() {
     return mainWindow?.isMaximized() || false;
   });
 
+  // Custom Picture-in-Picture (PiP) Window Controls
+  ipcMain.handle('pip:minimize', () => {
+    if (pipWindow && !pipWindow.isDestroyed()) {
+      pipWindow.minimize();
+    }
+  });
+
+  ipcMain.handle('pip:close', () => {
+    if (pipWindow && !pipWindow.isDestroyed()) {
+      pipWindow.close();
+    }
+  });
+
+  ipcMain.handle('pip:restoreMain', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      if (!mainWindow.isVisible()) mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+
+  ipcMain.handle('pip:focus', () => {
+    if (pipWindow && !pipWindow.isDestroyed()) {
+      if (pipWindow.isMinimized()) pipWindow.restore();
+      pipWindow.focus();
+    }
+  });
+
+  ipcMain.handle('pip:getBounds', () => {
+    if (pipWindow && !pipWindow.isDestroyed()) {
+      return pipWindow.getBounds();
+    }
+    return null;
+  });
+
+  ipcMain.on('pip:setBounds', (_event, bounds) => {
+    if (pipWindow && !pipWindow.isDestroyed() && bounds && typeof bounds.x === 'number' && typeof bounds.y === 'number') {
+      try {
+        const cur = pipWindow.getBounds();
+        pipWindow.setBounds({
+          x: Math.round(bounds.x),
+          y: Math.round(bounds.y),
+          width: typeof bounds.width === 'number' ? Math.round(bounds.width) : cur.width,
+          height: typeof bounds.height === 'number' ? Math.round(bounds.height) : cur.height
+        }, false);
+      } catch (e) {}
+    }
+  });
+
   // System Autostart & System Tray Settings IPC
   ipcMain.handle('system:getAutoStartTrayConfig', () => {
     const cfg = loadAppConfig();
@@ -1715,6 +1951,12 @@ app.whenReady().then(async () => {
 
 app.on('before-quit', () => {
   isQuitting = true;
+  if (pipWindow && !pipWindow.isDestroyed()) {
+    try {
+      pipWindow.close();
+    } catch (e) {}
+    pipWindow = null;
+  }
   if (internalStreamServer) {
     try {
       internalStreamServer.close();
