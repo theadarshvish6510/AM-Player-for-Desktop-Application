@@ -277,12 +277,110 @@ protocol.registerSchemesAsPrivileged([
 
 let mainWindow = null;
 let pipWindow = null;
+let pipAspectRatio = 16 / 9;
+let isProgrammaticPipResize = false;
+let pipResizeVerifyTimer = null;
 let tray = null;
 let isQuitting = false;
 let musicBackgroundMode = false;
 let internalStreamServer = null;
 let streamServerPort = 0;
 let pendingLaunchFile = null;
+
+function clampPipAspectRatio(ratio) {
+  const r = Number(ratio);
+  if (!Number.isFinite(r) || r <= 0) return 16 / 9;
+  return Math.max(0.35, Math.min(3.5, r));
+}
+
+function getPipSizeLimits(ratio, workArea) {
+  const r = clampPipAspectRatio(ratio);
+  const wa = workArea || { x: 0, y: 0, width: 1280, height: 720 };
+  let minW, minH;
+  if (r >= 1) {
+    minW = 280;
+    minH = Math.max(120, Math.round(minW / r));
+    minW = Math.round(minH * r);
+  } else {
+    minW = 190;
+    minH = Math.round(minW / r);
+  }
+  const maxWByWidth = Math.floor(wa.width * 0.86);
+  const maxWByHeight = Math.floor(wa.height * 0.86 * r);
+  const maxW = Math.max(minW, Math.min(maxWByWidth, maxWByHeight));
+  const maxH = Math.max(minH, Math.round(maxW / r));
+  return { minW, minH, maxW, maxH, ratio: r };
+}
+
+function computeProportionalPipBounds(newBounds, oldBounds, edge, ratio, workArea) {
+  const wa = workArea || { x: 0, y: 0, width: 1280, height: 720 };
+  const { minW, minH, maxW, maxH, ratio: r } = getPipSizeLimits(ratio, wa);
+  const oldB = oldBounds || newBounds;
+
+  let targetW = Math.round(newBounds.width);
+  let targetH = Math.round(newBounds.height);
+
+  if (edge === 'top' || edge === 'bottom') {
+    targetH = Math.max(minH, Math.min(maxH, targetH));
+    targetW = Math.round(targetH * r);
+    if (targetW < minW || targetW > maxW) {
+      targetW = Math.max(minW, Math.min(maxW, targetW));
+      targetH = Math.round(targetW / r);
+    }
+  } else if (edge === 'left' || edge === 'right') {
+    targetW = Math.max(minW, Math.min(maxW, targetW));
+    targetH = Math.round(targetW / r);
+    if (targetH < minH || targetH > maxH) {
+      targetH = Math.max(minH, Math.min(maxH, targetH));
+      targetW = Math.round(targetH * r);
+    }
+  } else {
+    const dwRel = Math.abs(targetW - oldB.width) / Math.max(1, oldB.width);
+    const dhRel = Math.abs(targetH - oldB.height) / Math.max(1, oldB.height);
+    if (dhRel > dwRel) {
+      targetH = Math.max(minH, Math.min(maxH, targetH));
+      targetW = Math.round(targetH * r);
+      if (targetW < minW || targetW > maxW) {
+        targetW = Math.max(minW, Math.min(maxW, targetW));
+        targetH = Math.round(targetW / r);
+      }
+    } else {
+      targetW = Math.max(minW, Math.min(maxW, targetW));
+      targetH = Math.round(targetW / r);
+      if (targetH < minH || targetH > maxH) {
+        targetH = Math.max(minH, Math.min(maxH, targetH));
+        targetW = Math.round(targetH * r);
+      }
+    }
+  }
+
+  let x = oldB.x;
+  let y = oldB.y;
+
+  if (edge === 'top' || edge === 'bottom') {
+    x = Math.round(oldB.x + (oldB.width - targetW) / 2);
+    y = edge === 'top' ? (oldB.y + oldB.height - targetH) : oldB.y;
+  } else if (edge === 'left' || edge === 'right') {
+    x = edge === 'left' ? (oldB.x + oldB.width - targetW) : oldB.x;
+    y = Math.round(oldB.y + (oldB.height - targetH) / 2);
+  } else {
+    const anchorRight = edge === 'top-left' || edge === 'bottom-left' || (!edge && newBounds.x !== oldB.x);
+    const anchorBottom = edge === 'top-left' || edge === 'top-right' || (!edge && newBounds.y !== oldB.y);
+    x = anchorRight ? (oldB.x + oldB.width - targetW) : oldB.x;
+    y = anchorBottom ? (oldB.y + oldB.height - targetH) : oldB.y;
+  }
+
+  // Keep inside display work area
+  x = Math.max(wa.x, Math.min(wa.x + wa.width - targetW, x));
+  y = Math.max(wa.y, Math.min(wa.y + wa.height - targetH, y));
+
+  return {
+    x: Math.round(x),
+    y: Math.round(y),
+    width: Math.round(targetW),
+    height: Math.round(targetH)
+  };
+}
 
 // ============================================================================
 // SINGLE INSTANCE LOCK & SECOND INSTANCE MEDIA LAUNCH HANDLING
@@ -550,12 +648,36 @@ async function createMainWindow() {
   mainWindow.setMenuBarVisibility(false);
 
   // Custom Always-On-Top Frameless Picture-in-Picture (PiP) Child Window
-  mainWindow.webContents.setWindowOpenHandler(({ frameName }) => {
+  mainWindow.webContents.setWindowOpenHandler(({ frameName, features }) => {
     if (frameName === 'am-player-pip') {
       const display = screen.getPrimaryDisplay();
       const wa = display.workArea || { x: 0, y: 0, width: 1280, height: 720 };
-      const pipW = Math.min(540, Math.max(360, Math.round(wa.width * 0.34)));
-      const pipH = Math.round(pipW * 9 / 16);
+
+      // Preserve exact floating-point aspect ratio already sent via pip:setAspectRatio;
+      // only derive from features if it differs materially (not just integer rounding)
+      let requestedW = 0;
+      let requestedH = 0;
+      if (typeof features === 'string') {
+        const wMatch = features.match(/\bwidth=(\d+)/i);
+        const hMatch = features.match(/\bheight=(\d+)/i);
+        if (wMatch) requestedW = parseInt(wMatch[1], 10);
+        if (hMatch) requestedH = parseInt(hMatch[1], 10);
+      }
+      if (requestedW > 0 && requestedH > 0) {
+        const featRatio = clampPipAspectRatio(requestedW / requestedH);
+        if (Math.abs(featRatio - pipAspectRatio) > 0.025) {
+          pipAspectRatio = featRatio;
+        }
+      }
+
+      const limits = getPipSizeLimits(pipAspectRatio, wa);
+      let pipW = requestedW > 0 ? requestedW : Math.min(540, Math.max(360, Math.round(wa.width * 0.34)));
+      pipW = Math.max(limits.minW, Math.min(limits.maxW, pipW));
+      let pipH = Math.round(pipW / limits.ratio);
+      if (pipH < limits.minH || pipH > limits.maxH) {
+        pipH = Math.max(limits.minH, Math.min(limits.maxH, pipH));
+        pipW = Math.round(pipH * limits.ratio);
+      }
       const pipX = wa.x + wa.width - pipW - 24;
       const pipY = wa.y + wa.height - pipH - 24;
 
@@ -566,8 +688,8 @@ async function createMainWindow() {
           height: pipH,
           x: pipX,
           y: pipY,
-          minWidth: 320,
-          minHeight: 185,
+          minWidth: limits.minW,
+          minHeight: limits.minH,
           frame: false,
           transparent: false,
           backgroundColor: '#000000',
@@ -601,12 +723,79 @@ async function createMainWindow() {
         try { pipWindow.close(); } catch (e) {}
       }
       pipWindow = childWin;
+      let lastPipBounds = null;
+      try { lastPipBounds = childWin.getBounds(); } catch (e) {}
+
       childWin.setMenuBarVisibility(false);
       childWin.setAlwaysOnTop(true, 'screen-saver');
       try {
         childWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
       } catch (e) {}
+
+      // Strict aspect-ratio lock at both OS level and Electron resize events (zero letterboxing)
+      const enforceNativeAspectRatio = () => {
+        if (!childWin || childWin.isDestroyed()) return;
+        try { childWin.setAspectRatio(pipAspectRatio); } catch (e) {}
+      };
+      enforceNativeAspectRatio();
+      childWin.once('ready-to-show', enforceNativeAspectRatio);
+      childWin.once('show', enforceNativeAspectRatio);
+
+      childWin.on('will-resize', (event, newBounds, resizeDetails) => {
+        if (isProgrammaticPipResize || childWin.isDestroyed()) return;
+        try {
+          const oldBounds = childWin.getBounds();
+          const disp = screen.getDisplayMatching(oldBounds) || screen.getPrimaryDisplay();
+          const wa = disp.workArea || { x: 0, y: 0, width: 1280, height: 720 };
+          const edge = resizeDetails && resizeDetails.edge ? resizeDetails.edge : undefined;
+          const constrained = computeProportionalPipBounds(newBounds, oldBounds, edge, pipAspectRatio, wa);
+
+          if (Math.abs(constrained.width - newBounds.width) > 1 || Math.abs(constrained.height - newBounds.height) > 1) {
+            event.preventDefault();
+            isProgrammaticPipResize = true;
+            childWin.setBounds(constrained, false);
+            lastPipBounds = constrained;
+            setImmediate(() => { isProgrammaticPipResize = false; });
+          } else {
+            lastPipBounds = newBounds;
+          }
+        } catch (e) {
+          isProgrammaticPipResize = false;
+        }
+      });
+
+      childWin.on('resize', () => {
+        if (isProgrammaticPipResize || childWin.isDestroyed()) return;
+        if (pipResizeVerifyTimer) clearTimeout(pipResizeVerifyTimer);
+        pipResizeVerifyTimer = setTimeout(() => {
+          pipResizeVerifyTimer = null;
+          if (!childWin || childWin.isDestroyed() || isProgrammaticPipResize) return;
+          try {
+            const cur = childWin.getBounds();
+            if (!cur || cur.width <= 0 || cur.height <= 0) return;
+            const curRatio = cur.width / cur.height;
+            if (Math.abs(curRatio - pipAspectRatio) > 0.012) {
+              const disp = screen.getDisplayMatching(cur) || screen.getPrimaryDisplay();
+              const wa = disp.workArea || { x: 0, y: 0, width: 1280, height: 720 };
+              const constrained = computeProportionalPipBounds(cur, lastPipBounds || cur, undefined, pipAspectRatio, wa);
+              isProgrammaticPipResize = true;
+              childWin.setBounds(constrained, false);
+              lastPipBounds = constrained;
+              setImmediate(() => { isProgrammaticPipResize = false; });
+            } else {
+              lastPipBounds = cur;
+            }
+          } catch (e) {
+            isProgrammaticPipResize = false;
+          }
+        }, 40);
+      });
+
       childWin.on('closed', () => {
+        if (pipResizeVerifyTimer) {
+          clearTimeout(pipResizeVerifyTimer);
+          pipResizeVerifyTimer = null;
+        }
         if (pipWindow === childWin) {
           pipWindow = null;
         }
@@ -1860,60 +2049,178 @@ function setupIpcHandlers() {
     return null;
   });
 
-  // Lecture Mode Automatic Matching PDF Detection in Same Folder
+  // Lecture Mode Automatic Matching PDF Detection in Same Folder & Notes Subfolders
   ipcMain.handle('media:findMatchingPdf', async (event, videoFilePath) => {
     if (!videoFilePath || typeof videoFilePath !== 'string') return { found: false };
     try {
-      const dir = path.dirname(videoFilePath);
+      let resolvedVideoPath = videoFilePath.trim();
+      if (/^file:\/\//i.test(resolvedVideoPath)) {
+        try {
+          resolvedVideoPath = require('url').fileURLToPath(resolvedVideoPath);
+        } catch (urlErr) {
+          resolvedVideoPath = decodeURIComponent(resolvedVideoPath.replace(/^file:\/\/\/?/i, process.platform === 'win32' ? '' : '/'));
+        }
+      }
+      if (!fs.existsSync(resolvedVideoPath)) {
+        try {
+          const decoded = decodeURIComponent(resolvedVideoPath);
+          if (fs.existsSync(decoded)) resolvedVideoPath = decoded;
+        } catch (e) {}
+      }
+
+      const dir = path.dirname(resolvedVideoPath);
       if (!dir || !fs.existsSync(dir)) return { found: false };
 
-      const videoExt = path.extname(videoFilePath);
-      const rawBase = path.basename(videoFilePath, videoExt);
+      const videoExt = path.extname(resolvedVideoPath);
+      const rawBase = path.basename(resolvedVideoPath, videoExt);
       const normalize = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
-      const normalizeLoose = (s) => String(s || '').toLowerCase().replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const normalizeLoose = (s) => String(s || '').toLowerCase().replace(/[_\-()[\]{}.,]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const stripMediaTags = (s) => normalizeLoose(s)
+        .replace(/\b(2160p|1440p|1080p|720p|540p|480p|360p|240p|4k|8k|uhd|fhd|hd|sd|x264|x265|h264|h265|hevc|av1|aac|webrip|web\s*dl|bluray|dvdrip|hdrip|remux|proper|repack|60fps|30fps|mp4|mkv|webm|mov|avi)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const stripPdfSuffixes = (s) => normalizeLoose(s)
+        .replace(/\b(class\s*notes?|lecture\s*notes?|handwritten\s*notes?|annotated\s*notes?|short\s*notes?|notes?|slides?|ppt|pptx|pdf|handouts?|worksheet|sheet|solution|solutions|dpp|assignment|material|annotated|board\s*pdf)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const extractLectureNum = (s) => {
+        const str = String(s || '').toLowerCase();
+        const labeled = str.match(/(?:lec(?:ture)?|class|ep(?:isode)?|ch(?:apter)?|part|day|session|unit|module|week|vid(?:eo)?|no\.?|#)\s*[-_.:#]?\s*0*(\d{1,4})\b/i);
+        if (labeled) return parseInt(labeled[1], 10);
+        const leading = str.match(/^\s*0*(\d{1,4})(?:[\s._\-)\]:]|$)/);
+        if (leading) return parseInt(leading[1], 10);
+        const trailing = str.match(/(?:[\s._\-(\[])0*(\d{1,3})\s*$/);
+        if (trailing) return parseInt(trailing[1], 10);
+        return null;
+      };
+
+      const STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'this', 'that', 'class', 'lecture', 'lec', 'notes', 'note', 'slides', 'slide', 'pdf', 'video', 'part', 'session', 'unit', 'chapter', 'day', 'week', 'by', 'of', 'in', 'on', 'to', 'at', 'no', 'hd', 'new', 'full', 'live', 'recorded']);
+      const getTokens = (s) => stripPdfSuffixes(stripMediaTags(s))
+        .split(' ')
+        .filter((t) => t.length >= 2 && !STOP_WORDS.has(t));
+
       const baseNorm = normalize(rawBase);
       const baseLoose = normalizeLoose(rawBase);
+      const baseClean = stripMediaTags(rawBase);
+      const baseNum = extractLectureNum(rawBase);
+      const baseTokens = getTokens(rawBase);
       if (!baseNorm) return { found: false };
 
       const isValidPrefixBoundary = (candidateStr, prefixStr) => {
-        if (!candidateStr.startsWith(prefixStr)) return false;
+        if (!prefixStr || !candidateStr.startsWith(prefixStr)) return false;
         if (candidateStr.length === prefixStr.length) return true;
         const nextChar = candidateStr.charAt(prefixStr.length);
-        // Prevent "Lecture No. 1" from matching "Lecture No. 10"
         if (/\d$/.test(prefixStr) && /\d/.test(nextChar)) return false;
-        // Require a natural separator after the matched video name
         return /[\s._\-(\[\]|,:;+]/.test(nextChar);
       };
 
-      const dirFiles = fs.readdirSync(dir);
+      const scanDirs = [{ dirPath: dir, isSubfolder: false }];
+      const SUBFOLDER_RE = /^(notes?|pdfs?|slides?|class[\s_-]*notes?|lecture[\s_-]*notes?|handouts?|materials?|study[\s_-]*materials?|docs?|documents?)$/i;
+      let dirEntries = [];
+      try {
+        dirEntries = fs.readdirSync(dir, { withFileTypes: true });
+      } catch (e) {
+        dirEntries = fs.readdirSync(dir).map((name) => ({ name, isDirectory: () => false, isFile: () => true }));
+      }
+      for (const entry of dirEntries) {
+        if (entry.isDirectory && entry.isDirectory() && SUBFOLDER_RE.test(entry.name)) {
+          scanDirs.push({ dirPath: path.join(dir, entry.name), isSubfolder: true });
+        }
+      }
+      // If videos live in a dedicated "Videos"/"Lectures" subfolder, also check sibling "Notes"/"PDF"/"Slides" folder
+      const dirName = path.basename(dir);
+      if (/^(videos?|lectures?|recordings?|classes)$/i.test(dirName)) {
+        const parentDir = path.dirname(dir);
+        if (parentDir && parentDir !== dir && fs.existsSync(parentDir)) {
+          try {
+            const siblingEntries = fs.readdirSync(parentDir, { withFileTypes: true });
+            for (const entry of siblingEntries) {
+              if (entry.isDirectory && entry.isDirectory() && SUBFOLDER_RE.test(entry.name)) {
+                scanDirs.push({ dirPath: path.join(parentDir, entry.name), isSubfolder: true });
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
       const candidates = [];
+      const sameDirPdfs = [];
+      const VIDEO_EXT_RE = /\.(mp4|mkv|webm|mov|avi|m4v|ts|flv|wmv|ogv)$/i;
+      const sameDirVideoCount = dirEntries.filter((e) => (!e.isDirectory || !e.isDirectory()) && VIDEO_EXT_RE.test(e.name)).length;
 
-      for (const f of dirFiles) {
-        if (path.extname(f).toLowerCase() !== '.pdf') continue;
-        const fBaseRaw = path.basename(f, path.extname(f));
-        const fNorm = normalize(fBaseRaw);
-        const fLoose = normalizeLoose(fBaseRaw);
-
-        let priority = null;
-        if (fNorm === baseNorm) {
-          priority = 1;
-        } else if (isValidPrefixBoundary(fNorm, baseNorm)) {
-          const suffix = fNorm.slice(baseNorm.length).trim();
-          priority = /(class\s*notes?|notes?|slides?)/i.test(suffix) ? 2 : 3;
-        } else if (fLoose === baseLoose) {
-          priority = 4;
-        } else if (isValidPrefixBoundary(fLoose, baseLoose)) {
-          const suffix = fLoose.slice(baseLoose.length).trim();
-          priority = /(class\s*notes?|notes?|slides?)/i.test(suffix) ? 5 : 6;
+      for (const { dirPath, isSubfolder } of scanDirs) {
+        let files = [];
+        try {
+          files = fs.readdirSync(dirPath);
+        } catch (e) {
+          continue;
         }
+        for (const f of files) {
+          if (path.extname(f).toLowerCase() !== '.pdf') continue;
+          const fullPath = path.join(dirPath, f);
+          if (!isSubfolder) sameDirPdfs.push({ file: f, fullPath });
 
-        if (priority !== null) {
-          candidates.push({
-            file: f,
-            priority,
-            fullPath: path.join(dir, f)
-          });
+          const fBaseRaw = path.basename(f, path.extname(f));
+          const fNorm = normalize(fBaseRaw);
+          const fLoose = normalizeLoose(fBaseRaw);
+          const fClean = stripPdfSuffixes(stripMediaTags(fBaseRaw));
+          const fNum = extractLectureNum(fBaseRaw);
+
+          let priority = null;
+          if (fNorm === baseNorm) {
+            priority = 1;
+          } else if (isValidPrefixBoundary(fNorm, baseNorm)) {
+            const suffix = fNorm.slice(baseNorm.length).trim();
+            priority = /(class\s*notes?|notes?|slides?|handout|ppt|annotated)/i.test(suffix) ? 2 : 3;
+          } else if (fLoose === baseLoose) {
+            priority = 4;
+          } else if (isValidPrefixBoundary(fLoose, baseLoose)) {
+            const suffix = fLoose.slice(baseLoose.length).trim();
+            priority = /(class\s*notes?|notes?|slides?|handout|ppt|annotated)/i.test(suffix) ? 5 : 6;
+          } else if (baseClean && fClean && fClean === baseClean) {
+            priority = 7;
+          } else if (baseClean && fClean && (isValidPrefixBoundary(fClean, baseClean) || (fClean.length >= 4 && isValidPrefixBoundary(baseClean, fClean)))) {
+            priority = 8;
+          } else if (baseNum !== null && fNum !== null && baseNum === fNum) {
+            // Same lecture/class number — boost if any non-stop token overlaps or PDF is short label like "Lec 5 Notes.pdf"
+            const fTokens = getTokens(fBaseRaw);
+            const overlap = fTokens.filter((t) => baseTokens.includes(t)).length;
+            if (overlap > 0 || fTokens.length <= 2 || baseTokens.length <= 2) {
+              priority = overlap > 0 ? 9 : 10;
+            }
+          } else if (baseTokens.length >= 2) {
+            // High token overlap check, strictly rejecting conflicting lecture numbers
+            const numbersConflict = baseNum !== null && fNum !== null && baseNum !== fNum;
+            if (!numbersConflict) {
+              const fTokens = getTokens(fBaseRaw);
+              if (fTokens.length >= 2) {
+                const overlap = fTokens.filter((t) => baseTokens.includes(t)).length;
+                const minLen = Math.min(fTokens.length, baseTokens.length);
+                if (overlap >= 2 && overlap / minLen >= 0.65) {
+                  priority = 11;
+                }
+              }
+            }
+          }
+
+          if (priority !== null) {
+            candidates.push({
+              file: f,
+              priority: priority + (isSubfolder ? 0.5 : 0),
+              fullPath
+            });
+          }
         }
+      }
+
+      // Fallback: if folder contains exactly 1 video and exactly 1 PDF, pair them unambiguously
+      if (candidates.length === 0 && sameDirPdfs.length === 1 && sameDirVideoCount <= 1) {
+        candidates.push({
+          file: sameDirPdfs[0].file,
+          priority: 12,
+          fullPath: sameDirPdfs[0].fullPath
+        });
       }
 
       if (candidates.length === 0) return { found: false };
@@ -2248,13 +2555,61 @@ function setupIpcHandlers() {
     if (pipWindow && !pipWindow.isDestroyed() && bounds && typeof bounds.x === 'number' && typeof bounds.y === 'number') {
       try {
         const cur = pipWindow.getBounds();
+        isProgrammaticPipResize = true;
         pipWindow.setBounds({
           x: Math.round(bounds.x),
           y: Math.round(bounds.y),
           width: typeof bounds.width === 'number' ? Math.round(bounds.width) : cur.width,
           height: typeof bounds.height === 'number' ? Math.round(bounds.height) : cur.height
         }, false);
-      } catch (e) {}
+        setImmediate(() => { isProgrammaticPipResize = false; });
+      } catch (e) {
+        isProgrammaticPipResize = false;
+      }
+    }
+  });
+
+  ipcMain.on('pip:setAspectRatio', (_event, payload) => {
+    const nextRatio = clampPipAspectRatio(payload && typeof payload === 'object' ? payload.ratio : payload);
+    const resizeNow = Boolean(payload && typeof payload === 'object' ? payload.resizeNow : false);
+    pipAspectRatio = nextRatio;
+
+    if (pipWindow && !pipWindow.isDestroyed()) {
+      try {
+        const cur = pipWindow.getBounds();
+        const disp = screen.getDisplayMatching(cur) || screen.getPrimaryDisplay();
+        const wa = disp.workArea || { x: 0, y: 0, width: 1280, height: 720 };
+        const limits = getPipSizeLimits(pipAspectRatio, wa);
+        pipWindow.setMinimumSize(limits.minW, limits.minH);
+        pipWindow.setAspectRatio(pipAspectRatio);
+
+        if (resizeNow || Math.abs((cur.width / Math.max(1, cur.height)) - pipAspectRatio) > 0.015) {
+          // Preserve approximate visual size while strictly locking to the new aspect ratio around bottom-right anchor
+          const curArea = Math.max(limits.minW * limits.minH, cur.width * cur.height);
+          let targetW = Math.round(Math.sqrt(curArea * limits.ratio));
+          targetW = Math.max(limits.minW, Math.min(limits.maxW, targetW));
+          let targetH = Math.round(targetW / limits.ratio);
+          if (targetH < limits.minH || targetH > limits.maxH) {
+            targetH = Math.max(limits.minH, Math.min(limits.maxH, targetH));
+            targetW = Math.round(targetH * limits.ratio);
+          }
+          const rightEdge = cur.x + cur.width;
+          const bottomEdge = cur.y + cur.height;
+          const targetX = Math.max(wa.x, Math.min(wa.x + wa.width - targetW, rightEdge - targetW));
+          const targetY = Math.max(wa.y, Math.min(wa.y + wa.height - targetH, bottomEdge - targetH));
+
+          isProgrammaticPipResize = true;
+          pipWindow.setBounds({
+            x: Math.round(targetX),
+            y: Math.round(targetY),
+            width: targetW,
+            height: targetH
+          }, false);
+          setImmediate(() => { isProgrammaticPipResize = false; });
+        }
+      } catch (e) {
+        isProgrammaticPipResize = false;
+      }
     }
   });
 

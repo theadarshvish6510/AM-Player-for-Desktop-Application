@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_APP_SHELL = 'media-app-shell-v2.2.1';
+const CACHE_APP_SHELL = 'media-app-shell-v2.2.2';
 const CACHE_THUMBNAILS = 'media-thumbnails-v2.2.1';
 const CACHE_OFFLINE_SUBS = 'media-offline-subs-v2.2.1';
 
@@ -304,6 +304,31 @@ self.addEventListener('fetch', (event) => {
     !url.hostname.includes('fonts.gstatic.com')
   ) {
     event.respondWith(cacheFirst(request, CACHE_THUMBNAILS));
+    return;
+  }
+
+  // Network-First for HTML navigations so fresh app updates load immediately (offline cache fallback preserved)
+  if (request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
+    event.respondWith(
+      fetch(request)
+        .then(async (networkResponse) => {
+          if (networkResponse && networkResponse.ok) {
+            await safeCachePut(CACHE_APP_SHELL, request, networkResponse.clone());
+          }
+          return networkResponse;
+        })
+        .catch(async () => {
+          const cache = await caches.open(CACHE_APP_SHELL);
+          return (
+            (await cache.match(request)) ||
+            (await cache.match('./index.html')) ||
+            (await cache.match('/index.html')) ||
+            (await cache.match('./')) ||
+            (await cache.match('/')) ||
+            new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } })
+          );
+        })
+    );
     return;
   }
 

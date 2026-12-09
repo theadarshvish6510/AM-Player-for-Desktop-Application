@@ -12,7 +12,7 @@ app.use(express.json());
 app.use(express.static(__dirname, {
   maxAge: '1h',
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
+    if (filePath.endsWith('.html') || filePath.endsWith('sw.js')) {
       res.setHeader('Cache-Control', 'no-cache');
     }
     if (filePath.endsWith('.wasm')) {

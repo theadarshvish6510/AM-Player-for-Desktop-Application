@@ -82,6 +82,7 @@ contextBridge.exposeInMainWorld('electronVLC', {
   pipFocus: () => ipcRenderer.invoke('pip:focus'),
   pipGetBounds: () => ipcRenderer.invoke('pip:getBounds'),
   pipSetBounds: (bounds) => ipcRenderer.send('pip:setBounds', bounds),
+  pipSetAspectRatio: (ratio, resizeNow = false) => ipcRenderer.send('pip:setAspectRatio', { ratio, resizeNow }),
 
   // System Autostart & Close-to-System-Tray Configuration
   getAutoStartTrayConfig: () => ipcRenderer.invoke('system:getAutoStartTrayConfig'),
