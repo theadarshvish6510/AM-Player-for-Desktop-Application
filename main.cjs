@@ -13,11 +13,10 @@ process.on('unhandledRejection', (reason) => {
   console.error('[AM Player] Unhandled Rejection:', reason);
 });
 
-const { app, BrowserWindow, ipcMain, dialog, Menu, Tray, nativeImage, protocol, screen, shell, net } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu, Tray, nativeImage, protocol, screen, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
-const os = require('os');
 const crypto = require('crypto');
 const { exec } = require('child_process');
 
@@ -250,10 +249,12 @@ function parseMediaArg(argv) {
 app.commandLine.appendSwitch('enable-gpu-rasterization');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 app.commandLine.appendSwitch('enable-zero-copy');
+app.commandLine.appendSwitch('enable-native-gpu-memory-buffers');
 app.commandLine.appendSwitch('enable-accelerated-video-decode');
+app.commandLine.appendSwitch('enable-accelerated-mjpeg-decode');
 app.commandLine.appendSwitch('enable-accelerated-2d-canvas');
 app.commandLine.appendSwitch('force-high-performance-gpu');
-app.commandLine.appendSwitch('enable-features', 'CanvasOopRasterization,PlatformHEVCDecoderSupport,DirectCompositionVideoOverlays,D3D11VideoDecoder,MediaFoundationD3D11VideoCapture');
+app.commandLine.appendSwitch('enable-features', 'CanvasOopRasterization,PlatformHEVCDecoderSupport,DirectCompositionVideoOverlays,D3D11VideoDecoder,MediaFoundationD3D11VideoCapture,VaapiVideoDecoder,VaapiVideoDecodeLinuxGL');
 app.commandLine.appendSwitch('disable-features', 'UseChromeOSDirectVideoDecoder,MediaFoundationAsyncH264Encoding');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
@@ -286,6 +287,7 @@ let musicBackgroundMode = false;
 let internalStreamServer = null;
 let streamServerPort = 0;
 let pendingLaunchFile = null;
+let autoPurgeInterval = null;
 
 function clampPipAspectRatio(ratio) {
   const r = Number(ratio);
@@ -411,6 +413,8 @@ if (!gotTheSingleInstanceLock) {
 // preventing Chromium memory ballooning and buffer stalls.
 // Speculative range chunk buffer cache (LRU / fast in-memory map for adjacent read-ahead)
 const speculativeBufferCache = new Map();
+const inFlightPrefetches = new Set();
+let lastStreamedFilePath = '';
 const MAX_SPECULATIVE_CACHE_ENTRIES = 8; // Optimal memory footprint (< 32MB)
 
 function getSpeculativeCacheKey(filePath, start, end) {
@@ -418,20 +422,31 @@ function getSpeculativeCacheKey(filePath, start, end) {
 }
 
 function prefetchSpeculativeChunk(filePath, start, chunkSize, fileSize) {
+  if (lastStreamedFilePath && lastStreamedFilePath !== filePath) {
+    // Evict stale 4MB chunks belonging to previously played media files immediately
+    speculativeBufferCache.clear();
+  }
+  lastStreamedFilePath = filePath;
+
   const nextStart = start + chunkSize;
   if (nextStart >= fileSize) return;
   const nextEnd = Math.min(fileSize - 1, nextStart + (4 * 1024 * 1024) - 1);
   const cacheKey = getSpeculativeCacheKey(filePath, nextStart, nextEnd);
 
-  if (speculativeBufferCache.has(cacheKey)) return;
+  if (speculativeBufferCache.has(cacheKey) || inFlightPrefetches.has(cacheKey)) return;
+  inFlightPrefetches.add(cacheKey);
 
   fs.open(filePath, 'r', (err, fd) => {
-    if (err || !fd) return;
+    if (err || !fd) {
+      inFlightPrefetches.delete(cacheKey);
+      return;
+    }
     const toRead = (nextEnd - nextStart) + 1;
-    const buf = Buffer.alloc(toRead);
+    const buf = Buffer.allocUnsafe(toRead);
     fs.read(fd, buf, 0, toRead, nextStart, (readErr, bytesRead) => {
       fs.close(fd, () => {});
-      if (!readErr && bytesRead > 0) {
+      inFlightPrefetches.delete(cacheKey);
+      if (!readErr && bytesRead > 0 && lastStreamedFilePath === filePath) {
         if (speculativeBufferCache.size >= MAX_SPECULATIVE_CACHE_ENTRIES) {
           const oldestKey = speculativeBufferCache.keys().next().value;
           speculativeBufferCache.delete(oldestKey);
@@ -865,12 +880,24 @@ async function createMainWindow() {
     }
   });
 
+  try {
+    mainWindow.webContents.setBackgroundThrottling(false);
+  } catch (e) {}
+
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    console.warn('[AM Player] Renderer process exited unexpectedly:', details && details.reason);
+  });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+
   mainWindow.on('maximize', () => {
-    mainWindow.webContents.send('window-state-changed', { isMaximized: true });
+    mainWindow?.webContents.send('window-state-changed', { isMaximized: true });
   });
 
   mainWindow.on('unmaximize', () => {
-    mainWindow.webContents.send('window-state-changed', { isMaximized: false });
+    mainWindow?.webContents.send('window-state-changed', { isMaximized: false });
   });
 }
 
@@ -2697,7 +2724,8 @@ app.whenReady().then(async () => {
   // Run 6-Hour Auto Purge on app startup and every 30 minutes
   try {
     purgeCacheOlderThan(initialCfg.cacheDir);
-    setInterval(() => {
+    if (autoPurgeInterval) clearInterval(autoPurgeInterval);
+    autoPurgeInterval = setInterval(() => {
       try {
         const currentCfg = loadAppConfig();
         purgeCacheOlderThan(currentCfg.cacheDir);
@@ -2719,6 +2747,12 @@ app.whenReady().then(async () => {
 
 app.on('before-quit', () => {
   isQuitting = true;
+  if (autoPurgeInterval) {
+    clearInterval(autoPurgeInterval);
+    autoPurgeInterval = null;
+  }
+  speculativeBufferCache.clear();
+  inFlightPrefetches.clear();
   if (pipWindow && !pipWindow.isDestroyed()) {
     try {
       pipWindow.close();
@@ -2729,6 +2763,7 @@ app.on('before-quit', () => {
     try {
       internalStreamServer.close();
     } catch (e) {}
+    internalStreamServer = null;
   }
 });
 

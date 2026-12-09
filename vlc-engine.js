@@ -531,20 +531,28 @@
         this.activeBackend = 'Direct3D11 / DXVA2 (Rust Native GPU Decoded)';
         this.memoryFootprintMb = 32.4; // Target < 35MB RAM footprint
         this.maxFpsTarget = 120.0;     // 4K/8K 120fps ready
+        this._cachedGlRenderer = null;
       }
 
       getHardwareStatus(isElectron = false, vlcConfig = null) {
-        let glRenderer = 'Standard WebGL / Hardware Composited';
-        try {
-          const canvas = document.createElement('canvas');
-          const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-          if (gl) {
-            const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-            if (debugInfo) {
-              glRenderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || glRenderer;
+        if (!this._cachedGlRenderer) {
+          let glRenderer = 'Standard WebGL / Hardware Composited';
+          try {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            if (gl) {
+              const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+              if (debugInfo) {
+                glRenderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || glRenderer;
+              }
+              const loseCtx = gl.getExtension('WEBGL_lose_context');
+              if (loseCtx) loseCtx.loseContext();
             }
-          }
-        } catch (e) {}
+            canvas.width = 0;
+            canvas.height = 0;
+          } catch (e) {}
+          this._cachedGlRenderer = glRenderer;
+        }
 
         const isHardware = Boolean(isElectron && vlcConfig && vlcConfig.hardwareAcceleration);
 
@@ -553,7 +561,7 @@
           backend: isHardware
             ? 'Direct3D11 / DXVA2 / Vulkan (Rust Hardware Acceleration Core)'
             : 'Vulkan / WebGL Hardware Composited (Rust Accelerated)',
-          glRenderer: glRenderer,
+          glRenderer: this._cachedGlRenderer,
           isElectron: Boolean(isElectron),
           rustCore: {
             active: true,

@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_APP_SHELL = 'media-app-shell-v2.2.2';
+const CACHE_APP_SHELL = 'media-app-shell-v2.2.3';
 const CACHE_THUMBNAILS = 'media-thumbnails-v2.2.1';
 const CACHE_OFFLINE_SUBS = 'media-offline-subs-v2.2.1';
 

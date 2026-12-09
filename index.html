@@ -489,11 +489,17 @@
         [data-mode="light"] .quick-link-card,
         [data-mode="light"] .shortcut-chip-item,
         [data-mode="light"] .shortcut-card,
-        [data-mode="light"] .m3-dialog,
-        [data-mode="light"] .menu-dropdown {
+        [data-mode="light"] .m3-dialog {
             background: #FFFFFF !important;
             color: #111814 !important;
             border-color: rgba(0, 0, 0, 0.1) !important;
+        }
+        [data-mode="light"] .menu-dropdown {
+            background: var(--md-sys-color-surface-container) !important;
+            backdrop-filter: blur(32px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+            color: var(--md-sys-color-on-background) !important;
+            border-color: var(--md-sys-color-outline) !important;
         }
         /* Home screen right panel & folders pure light theme */
         [data-mode="light"] body.material-workspace-layout #library-panel,
@@ -4646,12 +4652,12 @@
             gap: 0 !important;
             padding: 0 !important;
             overflow: hidden !important;
-            background: var(--md-sys-color-surface-container-high) !important;
-            backdrop-filter: blur(28px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-            border: 1px solid var(--md-sys-color-outline-variant) !important;
+            background: var(--md-sys-color-surface-container) !important;
+            backdrop-filter: blur(32px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+            border: 1px solid var(--md-sys-color-outline) !important;
             border-radius: 20px !important;
-            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42), 0 2px 10px rgba(0, 0, 0, 0.22) !important;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), 0 0 28px var(--glow-primary) !important;
             opacity: 0;
             transform: scale(0.95) translateY(-6px);
             transform-origin: center top;
@@ -4673,9 +4679,11 @@
         }
         [data-mode="light"] .am-dropdown-menu,
         [data-mode="light"] .popup-menu.am-popup-dropdown {
-            background: #FFFFFF !important;
-            border-color: rgba(15, 23, 42, 0.12) !important;
-            box-shadow: 0 12px 34px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+            background: var(--md-sys-color-surface-container) !important;
+            backdrop-filter: blur(32px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+            border-color: var(--md-sys-color-outline) !important;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32), 0 0 28px var(--glow-primary) !important;
         }
         .am-dropdown-search-wrap {
             position: relative;
@@ -4724,12 +4732,12 @@
             box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
         }
         [data-mode="light"] .am-dropdown-search-input {
-            background: #F8FAFC !important;
+            background: rgba(255, 255, 255, 0.38) !important;
             color: #111827 !important;
             border-color: rgba(15, 23, 42, 0.14) !important;
         }
         [data-mode="light"] .am-dropdown-search-input:focus {
-            background: #FFFFFF !important;
+            background: rgba(255, 255, 255, 0.58) !important;
             border-color: var(--md-sys-color-primary) !important;
         }
         .am-dropdown-search-clear {
@@ -13205,14 +13213,21 @@
         }
 
         // Live digital clock in Material Nav Rail (Very Sunny Clock) and Status Bar
+        let _lastRenderedClockKey = '';
         function updateMaterialClock() {
+            if (document.hidden) return;
+            const startEl = document.getElementById('start-screen');
+            if (startEl && startEl.style.display === 'none') return;
             const now = new Date();
-            let hours = now.getHours();
+            const h24Num = now.getHours();
             const minutes = String(now.getMinutes()).padStart(2, '0');
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            hours = hours % 12;
-            hours = hours ? hours : 12; // 12-hour format for the Very Sunny Clock
-            const formattedHours = String(hours).padStart(2, '0');
+            const clockKey = `${h24Num}:${minutes}`;
+            if (clockKey === _lastRenderedClockKey) return;
+            _lastRenderedClockKey = clockKey;
+
+            const ampm = h24Num >= 12 ? 'PM' : 'AM';
+            const hours12 = (h24Num % 12) || 12;
+            const formattedHours = String(hours12).padStart(2, '0');
 
             const sunnyTimeEl = document.getElementById('very-sunny-clock-time');
             const sunnyAmPmEl = document.getElementById('very-sunny-clock-ampm');
@@ -13221,8 +13236,7 @@
 
             const clockEl = document.getElementById('material-clock-time');
             if (clockEl) {
-                const h24 = String(now.getHours()).padStart(2, '0');
-                clockEl.textContent = `${h24}:${minutes}`;
+                clockEl.textContent = `${String(h24Num).padStart(2, '0')}:${minutes}`;
             }
         }
         setInterval(updateMaterialClock, 1000);
@@ -14774,7 +14788,7 @@
         let lastAmbilightDrawTime = 0;
         function drawAmbilight(timestamp) {
             if (!ambilightCanvas || !ambilightCtx) return;
-            if(AppState.ambilight && !video.paused && !video.ended && playerWrapper.style.display !== 'none' && !isMusicMode) {
+            if(AppState.ambilight && !document.hidden && !video.paused && !video.ended && playerWrapper.style.display !== 'none' && !isMusicMode) {
                 // Throttle Ambilight rendering to ~24fps (every ~42ms) to prevent GPU decode pipeline stalls on heavy 4K / 60fps videos
                 if (!timestamp || timestamp - lastAmbilightDrawTime >= 42) {
                     lastAmbilightDrawTime = timestamp || performance.now();
@@ -14826,6 +14840,12 @@
                 if (AppState.visualizer && isMusicMode) {
                     if (typeof ensureVisualizerRunning === 'function') ensureVisualizerRunning();
                 }
+            }
+            if (typeof syncSilenceSkipperLoop === 'function') {
+                syncSilenceSkipperLoop();
+            }
+            if (typeof ensure3DOrbitLoop === 'function') {
+                ensure3DOrbitLoop();
             }
             if (typeof syncMiniPlayer === 'function') {
                 syncMiniPlayer();
@@ -15088,6 +15108,9 @@
             if (typeof resizeSquiggly === 'function') resizeSquiggly();
             if (typeof ensureSquigglyRender === 'function') ensureSquigglyRender(true);
             if (isMusicMode && typeof ensureVisualizerRunning === 'function') ensureVisualizerRunning();
+            if (!isMusicMode && AppState.ambilight && video && !video.paused && !ambilightAnimFrame && typeof drawAmbilight === 'function') {
+                drawAmbilight();
+            }
             requestAnimationFrame(() => {
                 if (typeof resizeSquiggly === 'function') resizeSquiggly();
                 if (typeof ensureSquigglyRender === 'function') ensureSquigglyRender(true);
@@ -16079,9 +16102,14 @@
             progressResizeObserver.observe(progressContainer);
         }
 
+        function isSquigglyVisibleOnScreen() {
+            if (document.hidden || !playerWrapper || playerWrapper.style.display === 'none') return false;
+            return Boolean(isScrubbing || playerWrapper.classList.contains('show-controls') || (video && video.paused));
+        }
+
         function ensureSquigglyRender(forceFrame = false) {
             if (!_squigglyEngineReady || !sCtx || !squigglyCanvas || !progressContainer) return;
-            if (!isSquigglyProgressActive() || !playerWrapper || playerWrapper.style.display === 'none') {
+            if (!isSquigglyProgressActive() || !isSquigglyVisibleOnScreen()) {
                 if (squigglyRaf) {
                     cancelAnimationFrame(squigglyRaf);
                     squigglyRaf = null;
@@ -16112,7 +16140,7 @@
         function drawSquigglyWave(ts) {
             squigglyRaf = null;
             if (!sCtx || !squigglyCanvas || !progressContainer) return;
-            if (!isSquigglyProgressActive() || !playerWrapper || playerWrapper.style.display === 'none') {
+            if (!isSquigglyProgressActive() || !isSquigglyVisibleOnScreen()) {
                 return;
             }
 
@@ -17257,7 +17285,7 @@
 
         function renderVisualizer(ts) {
             visAnimFrame = null;
-            if (!visCanvas || !visCtx || !analyserNode || !AppState.visualizer || !isMusicMode || (video && video.paused)) {
+            if (!visCanvas || !visCtx || !analyserNode || !AppState.visualizer || !isMusicMode || document.hidden || !playerWrapper || playerWrapper.style.display === 'none' || (video && video.paused)) {
                 if (visCanvas) {
                     visCanvas.classList.remove('active');
                     if (!isMusicMode) visCanvas.classList.remove('vis-stage-full');
@@ -17281,7 +17309,6 @@
                 const w = visCanvas.offsetWidth;
                 const h = visCanvas.offsetHeight;
                 if (w <= 0 || h <= 0) {
-                    visAnimFrame = requestAnimationFrame(renderVisualizer);
                     return;
                 }
                 const targetW = Math.round(w * dpr);
@@ -18656,7 +18683,10 @@
             const useEffect = Boolean(effectNode && spatialState >= 4);
             const canFullSpatial = Boolean(dryGain && wetGain && convolverNode && spatialBass && bassPanner && pinnaElevationFilter && behindFilter && surroundPanner && pannerSplitter && delayL && delayR && gainL && gainR && pannerMerger);
             let spatialTopology = 'off';
-            if (spatialState === 3 && dryGain && bassPanner) {
+            if (spatialState === 2 && dryGain && bassPanner && surroundPanner && behindFilter && pinnaElevationFilter && pannerSplitter && delayL && delayR && gainL && gainR && pannerMerger) {
+                // 8D/16D Orbit: Smooth 60% slower HRTF binaural orbit with ZERO ConvolverNode and ZERO echo/reverb
+                spatialTopology = 'orbit-dry';
+            } else if (spatialState === 3 && dryGain && bassPanner) {
                 // Ear Flip: Pure crystal-clear stereo panning — completely bypass ConvolverNode, DelayNode & reverb feedback
                 spatialTopology = 'ear-flip-dry';
             } else if (spatialState === 5 && dryGain) {
@@ -18707,7 +18737,25 @@
 
             current.connect(makeupGain);
 
-            if (spatialTopology === 'ear-flip-dry') {
+            if (spatialTopology === 'orbit-dry') {
+                // Echo-free 8D/16D HRTF Orbit: ConvolverNode & wetGain completely disconnected
+                makeupGain.connect(dryGain);
+                dryGain.connect(pinnaElevationFilter);
+                pinnaElevationFilter.connect(behindFilter);
+                behindFilter.connect(surroundPanner);
+
+                surroundPanner.connect(pannerSplitter);
+                pannerSplitter.connect(delayL, 0);
+                delayL.connect(gainL);
+                gainL.connect(pannerMerger, 0, 0);
+
+                pannerSplitter.connect(delayR, 1);
+                delayR.connect(gainR);
+                gainR.connect(pannerMerger, 0, 1);
+
+                pannerMerger.connect(bassPanner);
+                bassPanner.connect(gainNode);
+            } else if (spatialTopology === 'ear-flip-dry') {
                 // Pure StereoPannerNode chain with zero echo, zero convolver, zero delay nodes
                 makeupGain.connect(dryGain);
                 dryGain.connect(bassPanner);
@@ -19030,36 +19078,21 @@
                         applyModeSettings(getCurrentMode(), false);
                     }
                     startAVSyncWatchdog();
-                    if (!is3DOrbitLoopRunning) {
-                        is3DOrbitLoopRunning = true;
-                        requestAnimationFrame(update3DOrbit);
-                    }
+                    ensure3DOrbitLoop();
                     if (typeof ensureVisualizerRunning === 'function') ensureVisualizerRunning();
-                    initSilenceSkipperLoop();
+                    syncSilenceSkipperLoop();
                 } catch(e) {
                     console.warn("Web Audio API initialization notice:", e);
                 }
             }
         }
 
-        /* =========================================================
-           16D CINEMATIC ORBIT — SPATIAL AUDIO LOGIC
-           =========================================================
-           High-performance 16D spatial sound & binaural HRTF panning:
-             1. initSpatialAudio(audioElementRef)
-                  -> Initialize Web Audio graph once media element is ready
-             2. startOrbit() / stopOrbit()
-                  -> Toggle 3D spatial rotation around listener
-             3. onOrbitStatusChange(callback)
-                  -> Receive live status updates (Left, Right, Orbit, etc.)
-           ========================================================= */
-
         // Register a callback to receive live status updates (optional)
         function onOrbitStatusChange(callback) {
             _statusCallback = callback;
         }
 
-        // Creates a short synthetic "room" impulse response for reverb
+        // Creates a short synthetic "room" impulse response for reverb (used by Lo-Fi / 3D Deep presets)
         function createAcousticTail(ctx) {
             const length = Math.floor(ctx.sampleRate * 0.7);
             const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
@@ -19074,101 +19107,14 @@
             return impulse;
         }
 
-        // Call this ONCE, after passing your <audio> element reference
+        // Unified entry point — delegates to master initAudio() graph (zero duplicate/orphaned DSP nodes)
         function initSpatialAudio(audioElementRef) {
-            if (audioCtx) {
-                _audioEl = audioElementRef || video;
-                if (!panner && surroundPanner) panner = surroundPanner;
-                if (!convolver && convolverNode) convolver = convolverNode;
-                return;
-            }
-
             _audioEl = audioElementRef || video;
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            source = audioCtx.createMediaElementSource(_audioEl);
-
-            const splitter = audioCtx.createChannelSplitter(2);
-            const monoSum = audioCtx.createGain();
-            monoSum.gain.value = 0.52;
-
-            source.connect(splitter);
-            splitter.connect(monoSum, 0);
-            splitter.connect(monoSum, 1);
-
-            pinnaElevationFilter = audioCtx.createBiquadFilter();
-            pinnaElevationFilter.type = 'peaking';
-            pinnaElevationFilter.frequency.value = 7800;
-            pinnaElevationFilter.Q.value = 1.8;
-            pinnaElevationFilter.gain.value = 0;
-
-            behindFilter = audioCtx.createBiquadFilter();
-            behindFilter.type = 'lowpass';
-            behindFilter.frequency.value = 20000;
-
-            panner = audioCtx.createPanner();
-            panner.panningModel = 'HRTF';
-            panner.distanceModel = 'inverse';
-            panner.maxDistance = 100;
-            panner.refDistance = 1.2;
-            panner.rolloffFactor = 0.4;
-
-            const listener = audioCtx.listener;
-            if (listener) {
-                if (listener.forwardX) {
-                    listener.forwardX.value = 0; listener.forwardY.value = 0; listener.forwardZ.value = -1;
-                    listener.upX.value = 0; listener.upY.value = 1; listener.upZ.value = 0;
-                } else if (listener.setOrientation) {
-                    listener.setOrientation(0, 0, -1, 0, 1, 0);
-                }
+            if (!audioInited) {
+                initAudio();
             }
-
-            delayL = audioCtx.createDelay(0.1);
-            delayR = audioCtx.createDelay(0.1);
-            gainL = audioCtx.createGain();
-            gainR = audioCtx.createGain();
-
-            convolver = audioCtx.createConvolver();
-            convolver.buffer = createAcousticTail(audioCtx);
-
-            dryGain = audioCtx.createGain();
-            wetGain = audioCtx.createGain();
-            dryGain.gain.value = 0.94;
-            wetGain.gain.value = 0.26;
-
-            const merger = audioCtx.createChannelMerger(2);
-
-            monoSum.connect(pinnaElevationFilter);
-            pinnaElevationFilter.connect(behindFilter);
-            behindFilter.connect(panner);
-
-            const pannerSplitter = audioCtx.createChannelSplitter(2);
-            panner.connect(pannerSplitter);
-
-            pannerSplitter.connect(delayL, 0);
-            delayL.connect(gainL);
-            gainL.connect(merger, 0, 0);
-
-            pannerSplitter.connect(delayR, 1);
-            delayR.connect(gainR);
-            gainR.connect(merger, 0, 1);
-
-            merger.connect(dryGain);
-            merger.connect(convolver);
-            convolver.connect(wetGain);
-
-            dryGain.connect(audioCtx.destination);
-            wetGain.connect(audioCtx.destination);
-
-            try {
-                if (audioDestinationNode) {
-                    dryGain.connect(audioDestinationNode);
-                    wetGain.connect(audioDestinationNode);
-                }
-            } catch(e) {}
-
-            surroundPanner = panner;
-            convolverNode = convolver;
-            audioInited = true;
+            if (!panner && surroundPanner) panner = surroundPanner;
+            if (!convolver && convolverNode) convolver = convolverNode;
         }
 
         // Ear Flip & 8D Orbit Speed Controller (60% slower = 0.4x of previous 0.034 rate -> smooth ~7.7s sweep)
@@ -19293,17 +19239,45 @@
         };
         window.earFlipSpeed = earFlipSpeed;
 
+        let orbit3DRafId = null;
+        function ensure3DOrbitLoop() {
+            const shouldRun = Boolean(
+                (spatialState === 2 || spatialState === 6) &&
+                audioInited && audioCtx && surroundPanner &&
+                !document.hidden &&
+                (!video || (!video.paused && !video.ended))
+            );
+            if (!shouldRun) {
+                is3DOrbitLoopRunning = false;
+                if (orbit3DRafId) {
+                    cancelAnimationFrame(orbit3DRafId);
+                    orbit3DRafId = null;
+                }
+                return;
+            }
+            if (!is3DOrbitLoopRunning) {
+                is3DOrbitLoopRunning = true;
+                _lastOrbitFrameTs = performance.now();
+                orbit3DRafId = requestAnimationFrame(update3DOrbit);
+            }
+        }
+
         function update3DOrbit(ts) {
+            orbit3DRafId = null;
+            const isPlayingMedia = !video || (!video.paused && !video.ended);
+            if (!audioInited || !audioCtx || !surroundPanner || document.hidden || !isPlayingMedia || (spatialState !== 2 && spatialState !== 6)) {
+                is3DOrbitLoopRunning = false;
+                return;
+            }
             const nowTs = typeof ts === 'number' ? ts : performance.now();
             const dtScale = _lastOrbitFrameTs ? Math.min(2.5, Math.max(0.2, (nowTs - _lastOrbitFrameTs) / 16.6667)) : 1.0;
             _lastOrbitFrameTs = nowTs;
-            const isPlayingMedia = !video || (!video.paused && !video.ended);
-            if(spatialState === 2 && surroundPanner && audioInited && audioCtx) {
-                if (isPlayingMedia) {
-                    const step = (typeof earFlipSpeed === 'number' && earFlipSpeed > 0) ? earFlipSpeed : 0.0136;
-                    orbitAngle += step * dtScale; // 60% slower smooth 8D/16D Orbit (~7.7s per full circle)
-                    if (orbitAngle > Math.PI * 2000) orbitAngle %= (Math.PI * 2);
-                }
+
+            if (spatialState === 2) {
+                const step = (typeof earFlipSpeed === 'number' && earFlipSpeed > 0) ? earFlipSpeed : 0.0136;
+                orbitAngle += step * dtScale; // 60% slower smooth 8D/16D Orbit (~7.7s per full circle)
+                if (orbitAngle > Math.PI * 2000) orbitAngle %= (Math.PI * 2);
+
                 const x = Math.sin(orbitAngle) * 3.5;
                 const z = Math.cos(orbitAngle) * 3.5;
                 const y = Math.sin(orbitAngle) * 0.45;
@@ -19313,7 +19287,7 @@
                 surroundPanner.positionZ.setTargetAtTime(z, audioCtx.currentTime, 0.025);
                 
                 const stereoPan = Math.sin(orbitAngle) * 0.95;
-                if(bassPanner) bassPanner.pan.setTargetAtTime(stereoPan, audioCtx.currentTime, 0.025);
+                if (bassPanner) bassPanner.pan.setTargetAtTime(stereoPan, audioCtx.currentTime, 0.025);
 
                 const itd = Math.sin(orbitAngle) * 0.00055;
                 if (delayL && delayR) {
@@ -19324,25 +19298,18 @@
                     const cutoff = z > 0.4 ? Math.max(4200, 20000 - (z / 3.5) * 12000) : 20000;
                     behindFilter.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.04);
                 }
-            } else if(spatialState === 6 && surroundPanner && audioInited && audioCtx) {
-                if (isPlayingMedia) {
-                    orbitAngle += 0.026 * dtScale; // Lush Slow+Rev+LoFi Spatial Orbit
-                    if (orbitAngle > Math.PI * 2000) orbitAngle %= (Math.PI * 2);
-                }
+            } else if (spatialState === 6) {
+                orbitAngle += 0.026 * dtScale; // Lush Slow+Rev+LoFi Spatial Orbit
+                if (orbitAngle > Math.PI * 2000) orbitAngle %= (Math.PI * 2);
+
                 const sx = Math.sin(orbitAngle * 0.9) * 2.6;
                 const sz = Math.cos(orbitAngle * 0.9) * 2.6;
                 surroundPanner.positionX.setTargetAtTime(sx, audioCtx.currentTime, 0.03);
                 surroundPanner.positionY.setTargetAtTime(0.2, audioCtx.currentTime, 0.03);
                 surroundPanner.positionZ.setTargetAtTime(sz, audioCtx.currentTime, 0.03);
-                if(bassPanner) bassPanner.pan.setTargetAtTime(Math.sin(orbitAngle) * 0.65, audioCtx.currentTime, 0.03);
-            } else if(spatialState === 5 && audioInited && audioCtx) {
-                // Slow + Reverb (Echo-Free): keep centered, zero reverb/delay modulation
-                if (bassPanner) bassPanner.pan.setTargetAtTime(0, audioCtx.currentTime, 0.05);
-                if (wetGain) wetGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
-            } else if(bassPanner && audioInited && audioCtx && spatialState !== 3) {
-                bassPanner.pan.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+                if (bassPanner) bassPanner.pan.setTargetAtTime(Math.sin(orbitAngle) * 0.65, audioCtx.currentTime, 0.03);
             }
-            requestAnimationFrame(update3DOrbit);
+            orbit3DRafId = requestAnimationFrame(update3DOrbit);
         }
 
         // Pro Equalizer (Mode Isolated & Persistent)
@@ -19472,6 +19439,7 @@
             }
 
             if(save) saveCurrentModeSettings();
+            syncSilenceSkipperLoop();
         }
 
         silenceSkipBtn?.addEventListener('click', () => {
@@ -19485,52 +19453,74 @@
         let smoothedRms = 0.0;
         let silenceTimeData = new Uint8Array(512);
 
-        function initSilenceSkipperLoop() {
-            if (silenceCheckTimer) clearInterval(silenceCheckTimer);
+        function syncSilenceSkipperLoop() {
+            const shouldPoll = Boolean(isSilenceSkipEnabled && audioInited && analyserNode && video && !video.paused && !video.ended && !isMusicMode);
+            if (!shouldPoll) {
+                if (silenceCheckTimer) {
+                    clearInterval(silenceCheckTimer);
+                    silenceCheckTimer = null;
+                }
+                return;
+            }
+            if (silenceCheckTimer) return;
             silenceCheckTimer = setInterval(() => {
-                if (isSilenceSkipEnabled && analyserNode && video && !video.paused && !isMusicMode) {
-                    if (!silenceTimeData || silenceTimeData.length !== analyserNode.fftSize) {
-                        silenceTimeData = new Uint8Array(analyserNode.fftSize);
-                    }
-                    analyserNode.getByteTimeDomainData(silenceTimeData);
-                    let sumSquares = 0.0;
-                    const len = silenceTimeData.length;
-                    for (let i = 0; i < len; i++) {
-                        const normVal = (silenceTimeData[i] - 128) / 128;
-                        sumSquares += normVal * normVal;
-                    }
-                    const rawRms = Math.sqrt(sumSquares / len);
-                    // Fast attack / gentle release RMS envelope to detect acoustic transients without jitter
-                    if (rawRms > smoothedRms) {
-                        smoothedRms = (smoothedRms * 0.3) + (rawRms * 0.7);
-                    } else {
-                        smoothedRms = (smoothedRms * 0.85) + (rawRms * 0.15);
-                    }
-                    const now = performance.now();
+                if (!isSilenceSkipEnabled || !analyserNode || !video || video.paused || video.ended || isMusicMode) {
+                    clearInterval(silenceCheckTimer);
+                    silenceCheckTimer = null;
+                    return;
+                }
+                if (!silenceTimeData || silenceTimeData.length !== analyserNode.fftSize) {
+                    silenceTimeData = new Uint8Array(analyserNode.fftSize);
+                }
+                analyserNode.getByteTimeDomainData(silenceTimeData);
+                let sumSquares = 0.0;
+                const len = silenceTimeData.length;
+                for (let i = 0; i < len; i++) {
+                    const normVal = (silenceTimeData[i] - 128) / 128;
+                    sumSquares += normVal * normVal;
+                }
+                const rawRms = Math.sqrt(sumSquares / len);
+                // Fast attack / gentle release RMS envelope to detect acoustic transients without jitter
+                if (rawRms > smoothedRms) {
+                    smoothedRms = (smoothedRms * 0.3) + (rawRms * 0.7);
+                } else {
+                    smoothedRms = (smoothedRms * 0.85) + (rawRms * 0.15);
+                }
+                const now = performance.now();
 
-                    // Silence threshold: RMS < 0.016 indicates speech pause / silence
-                    if (rawRms < 0.018 && smoothedRms < 0.020) {
-                        if (silenceDetectedTime === 0) silenceDetectedTime = now;
-                        // Speed up to 3.0x during detected silence (>1.0s)
-                        if (now - silenceDetectedTime >= 1000 && !isCurrentlySkipping && (now - lastSpeedTransitionTime > 250)) {
-                            isCurrentlySkipping = true;
-                            lastSpeedTransitionTime = now;
-                            userPreSilenceSpeed = (video.playbackRate === 3.0) ? (userPreSilenceSpeed || 1.0) : (video.playbackRate || 1.0);
-                            setPlaybackSpeedSafe(3.0, { isManual: false, preservePitch: AppState.pitchRetention !== false, badgeText: '3.0x⚡', debounceMs: 0, updateMorph: false });
-                        }
-                    } else if (rawRms >= 0.018 || smoothedRms >= 0.020) {
-                        // Speech / Audio onset detected: Instant fluid restoration 0.2s before speech resumes without clipping words
-                        silenceDetectedTime = 0;
-                        if (isCurrentlySkipping && (now - lastSpeedTransitionTime > 120)) {
-                            isCurrentlySkipping = false;
-                            lastSpeedTransitionTime = now;
-                            const targetSpeed = userPreSilenceSpeed || 1.0;
-                            setPlaybackSpeedSafe(targetSpeed, { isManual: false, preservePitch: AppState.pitchRetention !== false, debounceMs: 0 });
-                        }
+                // Silence threshold: RMS < 0.018 indicates speech pause / silence
+                if (rawRms < 0.018 && smoothedRms < 0.020) {
+                    if (silenceDetectedTime === 0) silenceDetectedTime = now;
+                    // Speed up to 3.0x during detected silence (>1.0s)
+                    if (now - silenceDetectedTime >= 1000 && !isCurrentlySkipping && (now - lastSpeedTransitionTime > 250)) {
+                        isCurrentlySkipping = true;
+                        lastSpeedTransitionTime = now;
+                        userPreSilenceSpeed = (video.playbackRate === 3.0) ? (userPreSilenceSpeed || 1.0) : (video.playbackRate || 1.0);
+                        setPlaybackSpeedSafe(3.0, { isManual: false, preservePitch: AppState.pitchRetention !== false, badgeText: '3.0x⚡', debounceMs: 0, updateMorph: false });
+                    }
+                } else if (rawRms >= 0.018 || smoothedRms >= 0.020) {
+                    // Speech / Audio onset detected: Instant fluid restoration without clipping words
+                    silenceDetectedTime = 0;
+                    if (isCurrentlySkipping && (now - lastSpeedTransitionTime > 120)) {
+                        isCurrentlySkipping = false;
+                        lastSpeedTransitionTime = now;
+                        const targetSpeed = userPreSilenceSpeed || 1.0;
+                        setPlaybackSpeedSafe(targetSpeed, { isManual: false, preservePitch: AppState.pitchRetention !== false, debounceMs: 0 });
                     }
                 }
             }, 25);
         }
+        const initSilenceSkipperLoop = syncSilenceSkipperLoop;
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                if (typeof ensure3DOrbitLoop === 'function') ensure3DOrbitLoop();
+                if (typeof ensureVisualizerRunning === 'function') ensureVisualizerRunning();
+                if (typeof ensureSquigglyRender === 'function') ensureSquigglyRender(true);
+                if (typeof drawAmbilight === 'function' && AppState.ambilight && !isMusicMode && video && !video.paused) drawAmbilight();
+                if (typeof updateMaterialClock === 'function') updateMaterialClock();
+            }
+        });
 
         // 3D Spatial Audio Options (Full 7 Modes in Audio Mode, Mode Isolated & Persistent)
         const spatialBtn = document.getElementById('spatial-btn');
@@ -19586,14 +19576,10 @@
                 }
                 // Only rewire graph when active topology changes (never force-disconnect live audio on seek/resume)
                 rebuildAudioRouting(false);
-                if (spatialState !== 0 && spatialState !== 3 && spatialState !== 5 && convolverNode && !convolverNode.buffer) {
+                if (spatialState !== 0 && spatialState !== 2 && spatialState !== 3 && spatialState !== 5 && convolverNode && !convolverNode.buffer) {
                     convolverNode.buffer = createAcousticTail(audioCtx);
                 }
-                if (!is3DOrbitLoopRunning) {
-                    is3DOrbitLoopRunning = true;
-                    _lastOrbitFrameTs = performance.now();
-                    requestAnimationFrame(update3DOrbit);
-                }
+                ensure3DOrbitLoop();
 
                 if(spatialState < 4) {
                     if(eqState === 0) {
@@ -19635,6 +19621,9 @@
                     if (spatialState !== 1) {
                         setAudioParamSmooth(delayL?.delayTime, 0, 0.08);
                         setAudioParamSmooth(delayR?.delayTime, 0, 0.08);
+                    }
+                    if (spatialState !== 3) {
+                        setAudioParamSmooth(bassPanner?.pan, 0, 0.08);
                     }
                 }
 
@@ -19683,16 +19672,16 @@
                 if(spatialStatus) spatialStatus.textContent = "8D/16D Orbit";
                 if(spatialBtn) spatialBtn.classList.add('tool-active', 'active-icon');
                 if(audioInited && audioCtx) {
+                    // 60% slower echo-free 8D/16D HRTF Orbit: zero ConvolverNode, wetGain = 0
                     if(bassNode) { bassNode.frequency.value = 80; setAudioParamSmooth(bassNode.gain, 3.8, 0.12); }
-                    if(spatialBass) { spatialBass.frequency.value = 60; setAudioParamSmooth(spatialBass.gain, 3.5, 0.12); }
                     if(vocalNode) { vocalNode.frequency.value = 2800; setAudioParamSmooth(vocalNode.gain, 4.5, 0.12); vocalNode.Q.value = 0.95; }
                     if(trebleNode) { trebleNode.frequency.value = 9000; setAudioParamSmooth(trebleNode.gain, 5.5, 0.12); }
                     setAudioParamSmooth(effectNode?.frequency, 22050, 0.12);
-                    setAudioParamSmooth(dryGain?.gain, 1.15, 0.12);
-                    setAudioParamSmooth(wetGain?.gain, 0.30, 0.12);
-                    setAudioParamSmooth(makeupGain?.gain, 1.65, 0.12);
+                    setAudioParamSmooth(dryGain?.gain, 1.0, 0.12);
+                    setAudioParamSmooth(wetGain?.gain, 0, 0.05);
+                    setAudioParamSmooth(makeupGain?.gain, 1.25, 0.12);
                 }
-                if(showToastNotice) showToast("🎧 8D/16D Orbit: ON (Smooth Slow)");
+                if(showToastNotice) showToast("🎧 8D/16D Orbit: ON (Smooth Slow, Zero Echo)");
             } else if(spatialState === 3) {
                 if(spatialStatus) spatialStatus.textContent = "Ear Flip";
                 if(spatialBtn) spatialBtn.classList.add('tool-active', 'active-icon');
@@ -19867,22 +19856,26 @@
                 isEyeCare = 0; // Eye Care is exclusively available in Lecture Mode
             }
 
-            let filterStr = 'brightness(' + brightness + ')';
+            // Preserve DirectComposition Hardware Video Overlays by emitting filter: none when all video filters are neutral
+            const filterParts = [];
+            if (Math.abs((Number(brightness) || 1) - 1) > 0.005) {
+                filterParts.push('brightness(' + brightness + ')');
+            }
             if (isSharp) {
                 if(isTheaterMode) {
-                    filterStr += ' url(#ai-enhance-theater)';
+                    filterParts.push('url(#ai-enhance-theater)');
                 } else {
-                    filterStr += ' url(#ai-enhance-lecture) contrast(1.10) saturate(1.08) brightness(0.98)';
+                    filterParts.push('url(#ai-enhance-lecture) contrast(1.10) saturate(1.08) brightness(0.98)');
                 }
             }
             if (isEyeCare === 1 || isEyeCare === true) {
                 // State 1: Enhanced Warm Amber reading shield (Anti blue-light & soft contrast)
-                filterStr += ' sepia(0.58) hue-rotate(-18deg) saturate(1.22) brightness(0.93) contrast(0.98)';
+                filterParts.push('sepia(0.58) hue-rotate(-18deg) saturate(1.22) brightness(0.93) contrast(0.98)');
             } else if (isEyeCare === 2) {
                 // State 2: High-Contrast Monochromatic Black & White E-Ink study mode
-                filterStr += ' grayscale(100%) contrast(1.22) brightness(0.95)';
+                filterParts.push('grayscale(100%) contrast(1.22) brightness(0.95)');
             }
-            video.style.filter = filterStr;
+            video.style.filter = filterParts.length > 0 ? filterParts.join(' ') : 'none';
 
             const sharpBtn = document.getElementById('sharp-btn');
             const sharpStatus = document.getElementById('sharp-status');
@@ -20766,19 +20759,25 @@
             }
         }
 
+        let _lastMediaSessionPosSync = 0;
         video?.addEventListener('timeupdate', () => {
             if (!video) return;
-            const pct = (video.currentTime / video.duration) * 100 || 0;
-            if (swirlyFill) swirlyFill.style.width = pct + '%';
-            if (simpleFill) simpleFill.style.width = pct + '%';
-            ensureSquigglyRender(true);
-            updateTimeDisplay();
+            const controlsVisible = Boolean(playerWrapper && playerWrapper.style.display !== 'none' && (isScrubbing || playerWrapper.classList.contains('show-controls') || video.paused));
+            if (controlsVisible) {
+                const pct = (video.currentTime / video.duration) * 100 || 0;
+                if (swirlyFill) swirlyFill.style.width = pct + '%';
+                if (simpleFill) simpleFill.style.width = pct + '%';
+                ensureSquigglyRender(true);
+                updateTimeDisplay();
+            }
             
             if (loopA !== -1 && loopB !== -1 && loopB > loopA && video.currentTime >= loopB) { 
                 fastSeekTo(loopA); 
                 safePlay(video); 
             }
-            if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && video && !isNaN(video.duration) && video.duration > 0) {
+            const nowMs = performance.now();
+            if ((nowMs - _lastMediaSessionPosSync > 2000) && 'mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && video && !isNaN(video.duration) && video.duration > 0) {
+                _lastMediaSessionPosSync = nowMs;
                 try {
                     navigator.mediaSession.setPositionState({
                         duration: video.duration,

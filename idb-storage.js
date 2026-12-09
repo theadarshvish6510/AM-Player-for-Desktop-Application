@@ -153,16 +153,15 @@ class PlayerStorageEngine {
 
   /* --- 6-HOUR AUTO-PURGE ENGINE --- */
   async purgeExpiredData(maxAgeMs = SIX_HOURS_MS) {
-    if (!this.db) {
-      await this.initDB();
-    }
+    const db = await this._ensureDB();
+    if (!db) return;
     const now = Date.now();
     const threshold = now - maxAgeMs;
     const storesToPurge = ['mediaFiles', 'recentHistory', 'lectureNotes', 'thumbnails'];
 
     for (const storeName of storesToPurge) {
       try {
-        const tx = this.db.transaction(storeName, 'readwrite');
+        const tx = db.transaction(storeName, 'readwrite');
         const store = tx.objectStore(storeName);
         const req = store.openCursor();
 
