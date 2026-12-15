@@ -610,7 +610,7 @@
           isElectron: Boolean(isElectron),
           rustCore: {
             active: true,
-            version: '2.2.3',
+            version: '2.2.4',
             ramFootprint: `${this.memoryFootprintMb.toFixed(1)} MB (< 35MB)`,
             targetFrameRate: '120 FPS / 4K Ultra HD',
             zeroCopyPointers: true
@@ -951,46 +951,77 @@
       return { hasPrev: false, hasNext: false };
     }
 
+    async releaseFileLock(filePath) {
+      if (!filePath) return { success: true };
+      if (window.electronVLC && typeof window.electronVLC.releaseFileLock === 'function') {
+        try {
+          return await window.electronVLC.releaseFileLock(filePath);
+        } catch (e) {
+          console.warn('[VLCEngine] releaseFileLock notice:', e);
+        }
+      }
+      return { success: true };
+    }
+
     async permanentlyDeleteFile(filePath) {
-      if (!filePath) return { success: false, error: 'No file path provided' };
+      if (!filePath && !(window.currentActiveFileHandle && typeof window.currentActiveFileHandle.remove === 'function')) {
+        return { success: false, error: 'No file path provided' };
+      }
 
       // 1. Tauri Native Rust File Deletion (Direct OS System-Level)
-      if (this.isTauri && window.__TAURI__ && window.__TAURI__.core) {
+      const hasTauriCore = Boolean(window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function');
+      if (filePath && (this.isTauri || hasTauriCore) && hasTauriCore) {
         try {
           await window.__TAURI__.core.invoke('am_delete_file', { path: filePath });
           console.log('[VLCEngine] 🗑️ Tauri deleted file directly from disk:', filePath);
           return { success: true };
         } catch (e) {
           console.warn('[VLCEngine] Tauri delete error:', e);
-          return { success: false, error: typeof e === 'string' ? e : e.message };
+          return { success: false, error: typeof e === 'string' ? e : (e && e.message) || 'Tauri delete failed' };
         }
       }
 
-      // 2. Electron Desktop IPC File Deletion
-      if (this.isElectron && window.electronVLC && window.electronVLC.permanentlyDeleteFile) {
+      // 2. Electron Desktop IPC File Deletion (Windows / Core Delete Bridge)
+      const electronBridge = window.electronVLC;
+      const electronDeleteFn = electronBridge && (electronBridge.permanentlyDeleteFile || electronBridge.deleteFile || electronBridge.deleteMediaFile || electronBridge.trashItem);
+      if (filePath && typeof electronDeleteFn === 'function') {
         try {
-          return await window.electronVLC.permanentlyDeleteFile(filePath);
+          await this.releaseFileLock(filePath);
+          const res = await electronDeleteFn(filePath);
+          if (res && typeof res === 'object') {
+            return res;
+          }
+          return { success: Boolean(res), error: res ? undefined : 'Desktop delete bridge returned failure' };
         } catch (e) {
           console.warn('[VLCEngine] permanentlyDeleteFile error:', e);
-          return { success: false, error: e.message };
+          return { success: false, error: (e && e.message) || 'Desktop delete bridge error' };
         }
       }
 
       // 3. Local Server API File Deletion (Web Fullstack / Dev Server)
-      try {
-        const resp = await fetch('/api/fs/delete', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ filePath })
-        });
-        if (resp.ok) {
-          const json = await resp.json();
-          if (json.success) {
+      let serverError = '';
+      if (filePath && typeof fetch === 'function' && /^https?:\/\//i.test(window.location.origin || '')) {
+        try {
+          const resp = await fetch('/api/fs/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filePath })
+          });
+          let json = null;
+          try { json = await resp.json(); } catch (_) {}
+          if (resp.ok && json && json.success) {
             console.log('[VLCEngine] 🗑️ Local Server deleted file from disk:', filePath);
             return { success: true };
           }
+          if (json && json.error) {
+            serverError = json.error;
+          } else if (!resp.ok) {
+            serverError = `Delete API failed (HTTP ${resp.status})`;
+          }
+        } catch (e) {
+          serverError = (e && e.message) || '';
         }
-      } catch (e) {}
+      }
 
       // 4. FileSystemFileHandle Direct Deletion
       if (window.currentActiveFileHandle && typeof window.currentActiveFileHandle.remove === 'function') {
@@ -998,10 +1029,12 @@
           await window.currentActiveFileHandle.remove();
           console.log('[VLCEngine] 🗑️ File handle removed from disk via File System API');
           return { success: true };
-        } catch (e) {}
+        } catch (e) {
+          return { success: false, error: (e && e.message) || 'File System API delete failed' };
+        }
       }
 
-      return { success: false, error: 'File deletion requires desktop runtime or file system access' };
+      return { success: false, error: serverError || 'File deletion requires desktop runtime or file system access' };
     }
 
     // =========================================================================

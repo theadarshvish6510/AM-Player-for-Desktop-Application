@@ -429,14 +429,120 @@ if (!gotTheSingleInstanceLock) {
 // Speculative range chunk buffer cache (LRU / fast in-memory map for adjacent read-ahead)
 const speculativeBufferCache = new Map();
 const inFlightPrefetches = new Set();
+const activeMediaStreams = new Map(); // normPath -> Set<{ stream, res }>
+const pendingDeletePaths = new Set(); // normPath entries currently being deleted
 let lastStreamedFilePath = '';
 const MAX_SPECULATIVE_CACHE_ENTRIES = 8; // Optimal memory footprint (< 32MB)
+
+function normalizeNativePath(filePath) {
+  if (!filePath || typeof filePath !== 'string') return '';
+  let out = filePath.trim();
+  if (/^file:\/\//i.test(out)) {
+    try {
+      out = decodeURIComponent(out.replace(/^file:\/\//i, ''));
+      if (process.platform === 'win32' && /^\/[A-Za-z]:\//.test(out)) {
+        out = out.slice(1);
+      }
+    } catch (e) {}
+  }
+  try {
+    return path.resolve(out);
+  } catch (e) {
+    return out;
+  }
+}
+
+function getStreamLockKey(filePath) {
+  const resolved = normalizeNativePath(filePath);
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+}
+
+function registerActiveMediaStream(filePath, stream, res) {
+  const key = getStreamLockKey(filePath);
+  if (!key || !stream) return;
+  let set = activeMediaStreams.get(key);
+  if (!set) {
+    set = new Set();
+    activeMediaStreams.set(key, set);
+  }
+  const entry = { stream, res };
+  set.add(entry);
+  const cleanup = () => {
+    const cur = activeMediaStreams.get(key);
+    if (cur) {
+      cur.delete(entry);
+      if (cur.size === 0) activeMediaStreams.delete(key);
+    }
+  };
+  stream.once('close', cleanup);
+  stream.once('end', cleanup);
+  stream.once('error', cleanup);
+}
+
+async function releaseActiveStreamsForFile(filePath) {
+  const key = getStreamLockKey(filePath);
+  if (!key) return;
+
+  let hadActiveHandles = false;
+
+  // 1. Evict any speculative read-ahead cache entries for this file
+  if (lastStreamedFilePath && getStreamLockKey(lastStreamedFilePath) === key) {
+    lastStreamedFilePath = '';
+  }
+  for (const cacheKey of Array.from(speculativeBufferCache.keys())) {
+    const lastColon = cacheKey.lastIndexOf(':');
+    const prevColon = lastColon > 0 ? cacheKey.lastIndexOf(':', lastColon - 1) : -1;
+    const cachedPath = prevColon > 0 ? cacheKey.slice(0, prevColon) : '';
+    if (cachedPath && getStreamLockKey(cachedPath) === key) {
+      speculativeBufferCache.delete(cacheKey);
+    }
+  }
+
+  // 2. Destroy all active HTTP ReadStreams & close sockets holding OS file locks
+  const activeSet = activeMediaStreams.get(key);
+  if (activeSet && activeSet.size > 0) {
+    hadActiveHandles = true;
+    for (const entry of Array.from(activeSet)) {
+      try {
+        if (entry.stream && !entry.stream.destroyed) {
+          entry.stream.destroy();
+        }
+      } catch (e) {}
+      try {
+        if (entry.res && !entry.res.writableEnded) {
+          entry.res.end();
+        }
+        if (entry.res && entry.res.socket && !entry.res.socket.destroyed) {
+          entry.res.socket.destroy();
+        }
+      } catch (e) {}
+    }
+    activeMediaStreams.delete(key);
+  }
+
+  // 3. Check if any speculative fs.open prefetch is currently in flight for this file
+  for (const pfKey of Array.from(inFlightPrefetches)) {
+    const lastColon = pfKey.lastIndexOf(':');
+    const prevColon = lastColon > 0 ? pfKey.lastIndexOf(':', lastColon - 1) : -1;
+    const pfPath = prevColon > 0 ? pfKey.slice(0, prevColon) : '';
+    if (pfPath && getStreamLockKey(pfPath) === key) {
+      hadActiveHandles = true;
+      break;
+    }
+  }
+
+  // Brief settle delay so Windows kernel releases closed file descriptors before unlink
+  if (hadActiveHandles) {
+    await new Promise((resolve) => setTimeout(resolve, 90));
+  }
+}
 
 function getSpeculativeCacheKey(filePath, start, end) {
   return `${filePath}:${start}:${end}`;
 }
 
 function prefetchSpeculativeChunk(filePath, start, chunkSize, fileSize) {
+  if (pendingDeletePaths.has(getStreamLockKey(filePath))) return;
   if (lastStreamedFilePath && lastStreamedFilePath !== filePath) {
     // Evict stale 4MB chunks belonging to previously played media files immediately
     speculativeBufferCache.clear();
@@ -456,12 +562,17 @@ function prefetchSpeculativeChunk(filePath, start, chunkSize, fileSize) {
       inFlightPrefetches.delete(cacheKey);
       return;
     }
+    if (pendingDeletePaths.has(getStreamLockKey(filePath))) {
+      fs.close(fd, () => {});
+      inFlightPrefetches.delete(cacheKey);
+      return;
+    }
     const toRead = (nextEnd - nextStart) + 1;
     const buf = Buffer.allocUnsafe(toRead);
     fs.read(fd, buf, 0, toRead, nextStart, (readErr, bytesRead) => {
       fs.close(fd, () => {});
       inFlightPrefetches.delete(cacheKey);
-      if (!readErr && bytesRead > 0 && lastStreamedFilePath === filePath) {
+      if (!readErr && bytesRead > 0 && lastStreamedFilePath === filePath && !pendingDeletePaths.has(getStreamLockKey(filePath))) {
         if (speculativeBufferCache.size >= MAX_SPECULATIVE_CACHE_ENTRIES) {
           const oldestKey = speculativeBufferCache.keys().next().value;
           speculativeBufferCache.delete(oldestKey);
@@ -493,7 +604,7 @@ function startZeroCopyStreamServer() {
           // searchParams.get() already percent-decodes once; calling decodeURIComponent again breaks filenames with '%'
           const filePath = urlObj.searchParams.get('file') || '';
 
-          if (!filePath || filePath.includes('\0') || !fs.existsSync(filePath)) {
+          if (!filePath || filePath.includes('\0') || pendingDeletePaths.has(getStreamLockKey(filePath)) || !fs.existsSync(filePath)) {
             res.writeHead(404, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
             res.end('File Not Found');
             return;
@@ -578,6 +689,7 @@ function startZeroCopyStreamServer() {
 
             // High-throughput 4MB read stream chunks for instant buffer saturation and zero-lag scrubbing
             const fileStream = fs.createReadStream(filePath, { start, end, highWaterMark: 4 * 1024 * 1024 });
+            registerActiveMediaStream(filePath, fileStream, res);
             res.writeHead(206, {
               'Content-Range': `bytes ${start}-${end}/${fileSize}`,
               'Accept-Ranges': 'bytes',
@@ -606,6 +718,7 @@ function startZeroCopyStreamServer() {
               'Expires': '0'
             });
             const fullStream = fs.createReadStream(filePath, { highWaterMark: 4 * 1024 * 1024 });
+            registerActiveMediaStream(filePath, fullStream, res);
             req.on('close', () => { if (!fullStream.destroyed) fullStream.destroy(); });
             fullStream.on('error', () => {
               if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
@@ -2829,32 +2942,87 @@ function setupIpcHandlers() {
     };
   });
 
-  // Permanent Media File Deletion on Disk
+  // Explicitly release any active HTTP stream / read-ahead file handles before deleting on Windows
+  ipcMain.handle('media:releaseFileLock', async (_event, filePath) => {
+    if (!filePath || typeof filePath !== 'string') return { success: true };
+    try {
+      await releaseActiveStreamsForFile(filePath);
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: err.message };
+    }
+  });
+
+  // Permanent Media File Deletion on Disk (Windows lock-release + retry bridge)
   ipcMain.handle('media:permanentlyDeleteFile', async (event, filePath) => {
-    if (!filePath || typeof filePath !== 'string') {
+    if (!filePath || typeof filePath !== 'string' || !filePath.trim()) {
       return { success: false, error: 'Invalid or missing file path' };
     }
+    const resolvedPath = normalizeNativePath(filePath);
+    if (!resolvedPath || resolvedPath.includes('\0')) {
+      return { success: false, error: 'Invalid file path' };
+    }
+    const lockKey = getStreamLockKey(resolvedPath);
+    pendingDeletePaths.add(lockKey);
+
     try {
-      if (fs.existsSync(filePath)) {
-        try {
-          fs.unlinkSync(filePath);
-          console.log('[Main] 🗑️ Permanently deleted file from disk:', filePath);
-          return { success: true };
-        } catch (unlinkErr) {
-          try {
-            await shell.trashItem(filePath);
-            console.log('[Main] 🗑️ Moved file to trash via shell:', filePath);
-            return { success: true };
-          } catch (trashErr) {
-            throw unlinkErr;
-          }
-        }
-      } else {
+      // Release any open stream server handles or speculative read-ahead descriptors first
+      await releaseActiveStreamsForFile(resolvedPath);
+
+      if (!fs.existsSync(resolvedPath)) {
         return { success: true, note: 'File does not exist on disk' };
       }
+
+      const retryDelays = [0, 120, 250, 450, 700, 1000];
+      let lastErr = null;
+
+      for (let attempt = 0; attempt < retryDelays.length; attempt++) {
+        if (retryDelays[attempt] > 0) {
+          await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+          await releaseActiveStreamsForFile(resolvedPath);
+        }
+
+        if (!fs.existsSync(resolvedPath)) {
+          return { success: true };
+        }
+
+        try {
+          await fs.promises.unlink(resolvedPath);
+          console.log('[Main] 🗑️ Permanently deleted file from disk:', resolvedPath);
+          return { success: true, method: 'unlink' };
+        } catch (unlinkErr) {
+          if (unlinkErr && unlinkErr.code === 'ENOENT') {
+            return { success: true };
+          }
+          lastErr = unlinkErr;
+
+          // Fallback to Windows Recycle Bin / OS Trash when direct unlink is blocked
+          const isLockError = unlinkErr && (unlinkErr.code === 'EBUSY' || unlinkErr.code === 'EPERM' || unlinkErr.code === 'EACCES' || unlinkErr.code === 'EMFILE');
+          if (!isLockError || attempt >= 2) {
+            try {
+              await shell.trashItem(resolvedPath);
+              if (!fs.existsSync(resolvedPath)) {
+                console.log('[Main] 🗑️ Moved file to trash via shell:', resolvedPath);
+                return { success: true, method: 'trash' };
+              }
+            } catch (trashErr) {
+              lastErr = unlinkErr || trashErr;
+            }
+          }
+        }
+      }
+
+      console.error('[Main] Failed to permanently delete file after retries:', resolvedPath, lastErr);
+      return {
+        success: false,
+        error: (lastErr && lastErr.message) ? lastErr.message : 'File could not be deleted (file may be locked by another process)',
+        code: (lastErr && lastErr.code) ? lastErr.code : 'DELETE_FAILED'
+      };
     } catch (err) {
       console.error('[Main] Failed to permanently delete file:', err);
-      return { success: false, error: err.message };
+      return { success: false, error: err.message || 'Unknown deletion error' };
+    } finally {
+      pendingDeletePaths.delete(lockKey);
     }
   });
 }

@@ -75,7 +75,7 @@ pub struct VlcStatusResult {
 pub fn am_get_engine_status() -> EngineTelemetry {
     EngineTelemetry {
         status: "online".into(),
-        version: "2.2.3".into(),
+        version: "2.2.4".into(),
         engine: "AM Player Rust Native Core (Tauri Desktop)".into(),
         modules: vec!["dsp".into(), "metadata".into(), "vlc_bridge".into()],
         hardware_acceleration: "Direct3D11 / DXVA2 / Vulkan Video Decode".into(),
@@ -238,7 +238,26 @@ pub fn am_delete_file(path: String) -> Result<bool, String> {
     if !p.exists() {
         return Ok(true);
     }
-    std::fs::remove_file(p).map(|_| true).map_err(|e| e.to_string())
+    let delays_ms = [0u64, 120, 250, 450, 700];
+    let mut last_err = String::new();
+    for delay in delays_ms {
+        if delay > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(delay));
+        }
+        if !p.exists() {
+            return Ok(true);
+        }
+        match std::fs::remove_file(p) {
+            Ok(_) => return Ok(true),
+            Err(e) => {
+                if e.kind() == std::io::ErrorKind::NotFound {
+                    return Ok(true);
+                }
+                last_err = e.to_string();
+            }
+        }
+    }
+    Err(last_err)
 }
 
 #[tauri::command]

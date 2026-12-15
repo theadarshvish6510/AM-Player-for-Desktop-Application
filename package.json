@@ -1,6 +1,6 @@
 {
   "name": "am-player",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "Adarsh's Media Player - High-Performance Workstation Media Player with Native LibVLC & Hardware Acceleration",
   "main": "main.cjs",
   "scripts": {

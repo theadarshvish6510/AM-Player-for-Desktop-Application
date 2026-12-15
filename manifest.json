@@ -2,7 +2,7 @@
   "id": "/?source=pwa",
   "name": "Adarsh's Media Player",
   "short_name": "AM Player",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "Industrial-strength high-performance workstation media player with 3D Spatial Audio, Multi-band EQ, Lecture Notes, Subtitle Engine, and Theater Ambilight.",
   "start_url": "./index.html",
   "scope": "./",

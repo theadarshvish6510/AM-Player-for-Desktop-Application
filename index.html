@@ -6713,8 +6713,8 @@
                 <span style="font-size:20px; font-weight:800; color:#E4EAFF; letter-spacing:-0.2px; font-family:var(--md-sys-font-family);">Adarsh's Media Player</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
-                <span style="font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:12px; background:rgba(0,30,255,0.18); color:var(--md-sys-color-on-primary-container, #D8E0FF); border:1px solid rgba(0,30,255,0.45);">v2.2.3 Production Stable</span>
-                <span style="font-size:11px; color:rgba(255,255,255,0.6); font-weight:600;">Engine v2.2.3</span>
+                <span style="font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:12px; background:rgba(0,30,255,0.18); color:var(--md-sys-color-on-primary-container, #D8E0FF); border:1px solid rgba(0,30,255,0.45);">v2.2.4 Production Stable</span>
+                <span style="font-size:11px; color:rgba(255,255,255,0.6); font-weight:600;">Engine v2.2.4</span>
             </div>
         </div>
     </div>
@@ -7847,7 +7847,7 @@
                         <!-- App Version Badge -->
                         <div style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:24px; background:var(--md-sys-color-surface-container-high); border:1px solid var(--md-sys-color-primary); font-size:12.5px; font-weight:800; color:var(--md-sys-color-on-primary-container); box-shadow:0 2px 10px var(--glow-primary);">
                             <span class="material-symbols-rounded" style="font-size:17px;">verified</span>
-                            <span>v2.2.3</span>
+                            <span>v2.2.4</span>
                         </div>
                     </div>
 
@@ -7902,7 +7902,7 @@
                         </div>
                         <div style="padding:10px 14px; background:rgba(0,0,0,0.18); border-radius:10px; border:1px solid var(--md-sys-color-outline-variant);">
                             <div style="font-size:11px; color:var(--md-sys-color-secondary);">Build Version</div>
-                            <div style="font-size:13px; font-weight:700; color:var(--md-sys-color-primary); margin-top:2px;">v2.2.3 (Engine v2.2.3)</div>
+                            <div style="font-size:13px; font-weight:700; color:var(--md-sys-color-primary); margin-top:2px;">v2.2.4 (Engine v2.2.4)</div>
                         </div>
                         <div style="padding:10px 14px; background:rgba(0,0,0,0.18); border-radius:10px; border:1px solid var(--md-sys-color-outline-variant);">
                             <div style="font-size:11px; color:var(--md-sys-color-secondary);">License</div>
@@ -22048,16 +22048,57 @@
 
         let pendingDeleteLinkedPdfPath = '';
         let pendingDeleteLinkedPdfName = '';
+        let pendingDeleteLinkedPdfWebFile = null;
+        let deleteConfirmModalToken = 0;
+
+        function resolveEffectiveDiskPath(pathCandidate, mediaSrcCandidate) {
+            if (pathCandidate && typeof pathCandidate === 'string' && pathCandidate.trim()) {
+                const trimmed = pathCandidate.trim();
+                if (!/^blob:|^data:|^https?:/i.test(trimmed)) return trimmed;
+            }
+            const srcStr = String(mediaSrcCandidate || (video && (video.currentSrc || video.src)) || '');
+            if (srcStr) {
+                try {
+                    if (/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(srcStr)) {
+                        const u = new URL(srcStr);
+                        const f = u.searchParams.get('file');
+                        if (f && f.trim()) return f.trim();
+                    } else if (/^file:\/\//i.test(srcStr)) {
+                        let decoded = decodeURIComponent(srcStr.replace(/^file:\/\//i, ''));
+                        if (/^\/[A-Za-z]:\//.test(decoded)) decoded = decoded.slice(1);
+                        return decoded;
+                    }
+                } catch (e) {}
+            }
+            return '';
+        }
+
+        function isCurrentLecturePdfModified(pdfPath, pdfName) {
+            if (typeof pdfDeletedPages !== 'undefined' && pdfDeletedPages && pdfDeletedPages.size > 0) return true;
+            if (typeof currentPdfModified !== 'undefined' && currentPdfModified) return true;
+            if (typeof modifiedPdfKeys !== 'undefined' && modifiedPdfKeys && modifiedPdfKeys.size > 0) {
+                const normKey = (v) => String(v || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase().trim();
+                const pKey = normKey(pdfPath);
+                if (pKey && modifiedPdfKeys.has(`path:${pKey}`)) return true;
+                const nKey = normKey(pdfName);
+                const mediaScope = normKey(currentLoadedFileKey || currentLoadedFilePath || currentFilename);
+                if (nKey && mediaScope && modifiedPdfKeys.has(`name:${mediaScope}::${nKey}`)) return true;
+            }
+            return false;
+        }
 
         async function resolveAssociatedPdfForVideo(videoPath, videoName) {
-            // 1. Currently loaded Lecture Mode PDF for this video
-            if (typeof currentPdfSourcePath === 'string' && currentPdfSourcePath) {
-                return { fullPath: currentPdfSourcePath, fileName: currentPdfFileName || '', webFile: null };
+            const effectiveVideoPath = resolveEffectiveDiskPath(videoPath, currentMediaSrc);
+            // 1. Currently loaded Lecture Mode PDF for this video (excluding Make a PDF mode)
+            if (!(typeof isMakePdfMode !== 'undefined' && isMakePdfMode)) {
+                if (typeof currentPdfSourcePath === 'string' && currentPdfSourcePath) {
+                    return { fullPath: currentPdfSourcePath, fileName: currentPdfFileName || '', webFile: null };
+                }
             }
             // 2. Electron native matching PDF lookup in same folder/subfolders
-            if (videoPath && window.electronVLC && typeof window.electronVLC.findMatchingPdf === 'function') {
+            if (effectiveVideoPath && window.electronVLC && typeof window.electronVLC.findMatchingPdf === 'function') {
                 try {
-                    const res = await window.electronVLC.findMatchingPdf(videoPath);
+                    const res = await window.electronVLC.findMatchingPdf(effectiveVideoPath);
                     if (res && res.found && res.fullPath) {
                         return { fullPath: res.fullPath, fileName: res.filename || '', webFile: null };
                     }
@@ -22078,7 +22119,7 @@
                     });
                 }
                 if (pdfPool.length > 0) {
-                    const matched = matchBestPdfCandidateFromList(videoName || '', videoPath || '', pdfPool);
+                    const matched = matchBestPdfCandidateFromList(videoName || '', effectiveVideoPath || videoPath || '', pdfPool);
                     if (matched) {
                         return { fullPath: matched.path || '', fileName: matched.name || '', webFile: matched };
                     }
@@ -22088,33 +22129,59 @@
         }
 
         function showDeleteConfirmModal() {
+            const modalToken = ++deleteConfirmModalToken;
             const targetNameEl = document.getElementById('hud-delete-target-filename');
             if (targetNameEl) targetNameEl.textContent = currentFilename || 'Current Video';
             const isLectureModeActive = (typeof getCurrentMode === 'function')
                 ? (getCurrentMode() === 'lecture')
                 : (!isMusicMode && !isTheaterMode && !isPlaylistMode);
+
+            // Always hide and uncheck by default until strict conditions (a) Lecture Mode,
+            // (b) associated PDF exists, and (c) no PDF page deleted/modified are all verified.
             if (deleteAssociatedPdfWrap) {
-                deleteAssociatedPdfWrap.style.display = isLectureModeActive ? '' : 'none';
+                deleteAssociatedPdfWrap.style.display = 'none';
             }
             if (deleteAssociatedPdfCheckbox) deleteAssociatedPdfCheckbox.checked = false;
+            pendingDeleteLinkedPdfPath = '';
+            pendingDeleteLinkedPdfName = '';
+            pendingDeleteLinkedPdfWebFile = null;
 
-            if (isLectureModeActive) {
-                pendingDeleteLinkedPdfPath = (typeof currentPdfSourcePath === 'string' && currentPdfSourcePath) ? currentPdfSourcePath : '';
-                pendingDeleteLinkedPdfName = (typeof currentPdfFileName === 'string' && currentPdfFileName) ? currentPdfFileName : '';
+            const inMakePdfMode = Boolean(typeof isMakePdfMode !== 'undefined' && isMakePdfMode);
 
-                if (!pendingDeleteLinkedPdfPath && (currentLoadedFilePath || currentFilename)) {
-                    const snapPath = currentLoadedFilePath;
+            if (isLectureModeActive && !inMakePdfMode && !isCurrentLecturePdfModified(typeof currentPdfSourcePath === 'string' ? currentPdfSourcePath : '', typeof currentPdfFileName === 'string' ? currentPdfFileName : '')) {
+                const loadedPdfPath = (typeof currentPdfSourcePath === 'string' && currentPdfSourcePath) ? currentPdfSourcePath : '';
+                const hasLoadedPdfDoc = Boolean((typeof currentPdfDoc !== 'undefined' && currentPdfDoc) || (typeof currentPdfData !== 'undefined' && currentPdfData) || (typeof currentPdfNativeFallbackUrl !== 'undefined' && currentPdfNativeFallbackUrl));
+                const loadedPdfName = (hasLoadedPdfDoc && typeof currentPdfFileName === 'string' && currentPdfFileName) ? currentPdfFileName : '';
+
+                if (loadedPdfPath) {
+                    pendingDeleteLinkedPdfPath = loadedPdfPath;
+                    pendingDeleteLinkedPdfName = loadedPdfName;
+                    if (deleteAssociatedPdfWrap && !isCurrentLecturePdfModified(loadedPdfPath, loadedPdfName)) {
+                        deleteAssociatedPdfWrap.style.display = '';
+                    }
+                } else if (currentLoadedFilePath || currentFilename || currentMediaSrc) {
+                    const snapPath = resolveEffectiveDiskPath(currentLoadedFilePath, currentMediaSrc);
                     const snapName = currentFilename;
                     resolveAssociatedPdfForVideo(snapPath, snapName).then((found) => {
-                        if (found && (found.fullPath || found.fileName)) {
-                            pendingDeleteLinkedPdfPath = found.fullPath || '';
-                            pendingDeleteLinkedPdfName = found.fileName || '';
+                        if (modalToken !== deleteConfirmModalToken) return;
+                        if (!deleteConfirmModal || !deleteConfirmModal.classList.contains('active')) return;
+                        const stillLecture = (typeof getCurrentMode === 'function')
+                            ? (getCurrentMode() === 'lecture')
+                            : (!isMusicMode && !isTheaterMode && !isPlaylistMode);
+                        if (!stillLecture || (typeof isMakePdfMode !== 'undefined' && isMakePdfMode)) return;
+
+                        const hasAssociatedPdf = Boolean(found && (found.fullPath || found.webFile));
+                        if (!hasAssociatedPdf) return;
+                        if (isCurrentLecturePdfModified(found.fullPath || '', found.fileName || '')) return;
+
+                        pendingDeleteLinkedPdfPath = found.fullPath || '';
+                        pendingDeleteLinkedPdfName = found.fileName || '';
+                        pendingDeleteLinkedPdfWebFile = found.webFile || null;
+                        if (deleteAssociatedPdfWrap) {
+                            deleteAssociatedPdfWrap.style.display = '';
                         }
                     }).catch(() => {});
                 }
-            } else {
-                pendingDeleteLinkedPdfPath = '';
-                pendingDeleteLinkedPdfName = '';
             }
 
             if (deleteConfirmBackdrop) deleteConfirmBackdrop.classList.add('active');
@@ -22122,8 +22189,41 @@
         }
 
         function hideDeleteConfirmModal() {
+            deleteConfirmModalToken++;
             if (deleteConfirmModal) deleteConfirmModal.classList.remove('active');
             if (deleteConfirmBackdrop) deleteConfirmBackdrop.classList.remove('active');
+        }
+
+        async function invokeCoreFileDeleteBridge(filePath) {
+            if (window.VLCEngine && typeof window.VLCEngine.permanentlyDeleteFile === 'function') {
+                return await window.VLCEngine.permanentlyDeleteFile(filePath);
+            }
+            if (filePath && window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function') {
+                try {
+                    await window.__TAURI__.core.invoke('am_delete_file', { path: filePath });
+                    return { success: true };
+                } catch (e) {
+                    return { success: false, error: typeof e === 'string' ? e : (e && e.message) || 'Tauri delete failed' };
+                }
+            }
+            const electronBridge = window.electronVLC;
+            const electronDeleteFn = electronBridge && (electronBridge.permanentlyDeleteFile || electronBridge.deleteFile || electronBridge.deleteMediaFile || electronBridge.trashItem);
+            if (filePath && typeof electronDeleteFn === 'function') {
+                if (typeof electronBridge.releaseFileLock === 'function') {
+                    await electronBridge.releaseFileLock(filePath).catch(() => {});
+                }
+                const res = await electronDeleteFn(filePath);
+                return (res && typeof res === 'object') ? res : { success: Boolean(res), error: res ? undefined : 'Desktop delete failed' };
+            }
+            if (window.currentActiveFileHandle && typeof window.currentActiveFileHandle.remove === 'function') {
+                try {
+                    await window.currentActiveFileHandle.remove();
+                    return { success: true };
+                } catch (e) {
+                    return { success: false, error: (e && e.message) || 'File System API delete failed' };
+                }
+            }
+            return { success: false, error: 'Native file deletion bridge is unavailable' };
         }
 
         let _isDeletingCurrentVideo = false;
@@ -22133,7 +22233,9 @@
             try {
                 triggerHaptic(25);
                 const alsoDeletePdf = Boolean(options && options.alsoDeletePdf);
-                const targetPath = currentLoadedFilePath;
+                const prevMediaSrc = currentMediaSrc;
+                const prevVideoSrcAttr = video ? (video.getAttribute('src') || video.src || '') : '';
+                const targetPath = resolveEffectiveDiskPath(currentLoadedFilePath, currentMediaSrc);
                 const targetTitle = currentFilename || "Current Video";
                 const targetFileKey = currentLoadedFileKey
                     || (window.IDBStorage ? window.IDBStorage.generateFileKey(targetTitle, currentLoadedFileSize || 0, currentLoadedFileLastMod || 0, targetPath || '') : targetTitle);
@@ -22144,18 +22246,19 @@
                 let linkedPdfInfo = {
                     fullPath: (typeof currentPdfSourcePath === 'string' && currentPdfSourcePath) ? currentPdfSourcePath : (pendingDeleteLinkedPdfPath || ''),
                     fileName: (typeof currentPdfFileName === 'string' && currentPdfFileName) ? currentPdfFileName : (pendingDeleteLinkedPdfName || ''),
-                    webFile: null
+                    webFile: pendingDeleteLinkedPdfWebFile || null
                 };
-                if (alsoDeletePdf && !linkedPdfInfo.fullPath) {
+                if (alsoDeletePdf && !linkedPdfInfo.fullPath && !linkedPdfInfo.webFile) {
                     try {
                         linkedPdfInfo = await resolveAssociatedPdfForVideo(targetPath, targetTitle);
                     } catch (e) {}
                 }
 
-                // 1. IMMEDIATELY transition to the Home Screen with zero waiting
+                // 1. Close prompts/menus & release ALL active media source/file locks before disk deletion
                 hideDeleteConfirmModal();
                 hidePlaybackCompletionHud();
-                hideVideoDeletedSuccessModal();
+                const deletedDialogEl = document.getElementById('video-deleted-dialog');
+                if (deletedDialogEl) deletedDialogEl.classList.remove('active');
                 document.querySelectorAll('.popup-menu').forEach(m => m.classList.remove('open'));
 
                 if (document.fullscreenElement) {
@@ -22168,11 +22271,91 @@
                     try { document.exitPictureInPicture().catch(() => {}); } catch (e) {}
                 }
 
+                // Release active <video> media handle & HTTP range connection on Windows
                 if (video) {
-                    video.pause();
+                    try { video.pause(); } catch (e) {}
+                    try { video.srcObject = null; } catch (e) {}
+                    try {
+                        video.querySelectorAll('source').forEach((s) => s.remove());
+                    } catch (e) {}
                     video.removeAttribute('src');
-                    video.load();
+                    try { video.load(); } catch (e) {}
                 }
+                if (targetPath) {
+                    if (window.VLCEngine && typeof window.VLCEngine.releaseFileLock === 'function') {
+                        await window.VLCEngine.releaseFileLock(targetPath).catch(() => {});
+                    } else if (window.electronVLC && typeof window.electronVLC.releaseFileLock === 'function') {
+                        await window.electronVLC.releaseFileLock(targetPath).catch(() => {});
+                    }
+                    // Give Chromium media pipeline a brief tick to abort active range sockets cleanly
+                    await new Promise((resolve) => setTimeout(resolve, 50));
+                }
+
+                // 2. Execute Windows / Core File Deletion Bridge BEFORE removing card from UI
+                const isNativeDesktopRuntime = Boolean(
+                    (window.electronVLC && (window.electronVLC.isElectron || window.electronVLC.isNativeDesktop || typeof window.electronVLC.permanentlyDeleteFile === 'function'))
+                    || (window.__TAURI__ && window.__TAURI__.core)
+                    || (window.VLCEngine && (window.VLCEngine.isElectron || window.VLCEngine.isTauri))
+                );
+                const hasDeletableDiskTarget = Boolean(targetPath || (window.currentActiveFileHandle && typeof window.currentActiveFileHandle.remove === 'function'));
+
+                if (isNativeDesktopRuntime || hasDeletableDiskTarget) {
+                    if (!hasDeletableDiskTarget) {
+                        // Native desktop mode but could not determine file path — surface error visibly
+                        if (video && (prevMediaSrc || prevVideoSrcAttr)) {
+                            video.src = prevMediaSrc || prevVideoSrcAttr;
+                        }
+                        showToast(`❌ Failed to delete "${targetTitle}": Could not resolve original file path`);
+                        return;
+                    }
+
+                    let deleteResult = null;
+                    try {
+                        deleteResult = await invokeCoreFileDeleteBridge(targetPath);
+                    } catch (delErr) {
+                        deleteResult = { success: false, error: (delErr && delErr.message) || String(delErr || 'Unknown deletion error') };
+                    }
+
+                    if (!deleteResult || deleteResult.success === false) {
+                        const errReason = (deleteResult && deleteResult.error) ? deleteResult.error : 'File may be locked or permission denied';
+                        console.error('[AM Player] Video deletion failed:', targetPath, errReason);
+                        if (video && (prevMediaSrc || prevVideoSrcAttr)) {
+                            try {
+                                video.src = prevMediaSrc || prevVideoSrcAttr;
+                            } catch (e) {}
+                        }
+                        showToast(`❌ Failed to delete "${targetTitle}": ${errReason}`);
+                        return;
+                    }
+                }
+
+                // Revoke blob URL only after confirming deletion succeeded
+                if (prevMediaSrc && typeof prevMediaSrc === 'string' && prevMediaSrc.startsWith('blob:')) {
+                    try { URL.revokeObjectURL(prevMediaSrc); } catch (e) {}
+                }
+
+                // Delete associated PDF (if user explicitly checked it and it's linked)
+                let deletedLinkedPdf = false;
+                let linkedPdfDeleteError = '';
+                if (alsoDeletePdf && typeof resetPdfState === 'function') {
+                    resetPdfState(true);
+                }
+                if (alsoDeletePdf && linkedPdfInfo && linkedPdfInfo.fullPath) {
+                    try {
+                        const pdfDelRes = await invokeCoreFileDeleteBridge(linkedPdfInfo.fullPath);
+                        if (pdfDelRes && pdfDelRes.success !== false) {
+                            deletedLinkedPdf = true;
+                        } else {
+                            linkedPdfDeleteError = (pdfDelRes && pdfDelRes.error) ? pdfDelRes.error : 'Could not delete associated PDF';
+                            console.error('[AM Player] Associated PDF deletion failed:', linkedPdfInfo.fullPath, linkedPdfDeleteError);
+                        }
+                    } catch (e) {
+                        linkedPdfDeleteError = (e && e.message) || 'Could not delete associated PDF';
+                        console.error('[AM Player] Error deleting associated PDF:', e);
+                    }
+                }
+
+                // 3. Clear active player state and transition to the Home Screen
                 currentFilename = "";
                 currentMediaSrc = "";
                 currentLoadedFilePath = "";
@@ -22181,6 +22364,7 @@
                 currentLoadedFileLastMod = 0;
                 pendingDeleteLinkedPdfPath = "";
                 pendingDeleteLinkedPdfName = "";
+                pendingDeleteLinkedPdfWebFile = null;
 
                 if (playerWrapper) {
                     playerWrapper.style.display = 'none';
@@ -22199,15 +22383,12 @@
                 // Close any open side panels / PDF split view
                 const pdfPanel = document.getElementById('pdf-split-panel');
                 if (pdfPanel) pdfPanel.classList.remove('open');
-                if (alsoDeletePdf && typeof resetPdfState === 'function') {
-                    resetPdfState(true);
-                }
                 const notesSidebar = document.getElementById('notes-sidebar');
                 if (notesSidebar) notesSidebar.classList.remove('open');
                 const playlistSidebar = document.getElementById('playlist-sidebar');
                 if (playlistSidebar) playlistSidebar.style.display = 'none';
 
-                // 2. Navigate directly inside the video's folder on Home screen BEFORE deleting the file
+                // 4. Navigate directly inside the video's folder on Home screen to animate card removal
                 const findCardInGrid = () => {
                     if (!mediaExplorerGrid) return null;
                     const cards = Array.from(mediaExplorerGrid.querySelectorAll('.explorer-item'));
@@ -22307,7 +22488,7 @@
                     }
                 }
 
-                // 3. Pause 0.5s (500ms) so card is clearly visible inside its folder, then disintegrate into 1.5x denser 60fps dust + sound + zero-jump FLIP collapse
+                // 5. Pause 0.5s (500ms) so card is clearly visible inside its folder, then disintegrate into 1.5x denser 60fps dust + sound + zero-jump FLIP collapse
                 if (targetCard && window.AMDustDisintegrator) {
                     targetCard.dataset.amDeleting = 'true';
                     const cardRect = targetCard.getBoundingClientRect();
@@ -22332,7 +22513,7 @@
                     window.AMDustDisintegrator?.playDustSound(1.0);
                 }
 
-                // 4. Clean in-memory arrays and sync UI counts cleanly after disintegration completes
+                // 6. Clean in-memory arrays and sync UI counts cleanly after disintegration completes
                 mediaLibrary = mediaLibrary.filter(m => (m.fileKey !== targetFileKey && (!targetPath || normPath(m.path) !== normTargetPath)));
                 recentHistory = recentHistory.filter(r => (r.fileKey !== targetFileKey && (!targetPath || normPath(r.path) !== normTargetPath)));
                 if (currentBrowsedFolderFiles && currentBrowsedFolderFiles.length > 0) {
@@ -22373,7 +22554,7 @@
                 lectureNotes = lectureNotes.filter(n => (n.mediaTitle !== targetTitle && n.fileKey !== targetFileKey));
                 clearPlaybackProgress(targetTitle);
 
-                if (alsoDeletePdf && linkedPdfInfo && (linkedPdfInfo.webFile || linkedPdfInfo.fileName)) {
+                if (alsoDeletePdf && !linkedPdfDeleteError && linkedPdfInfo && (linkedPdfInfo.webFile || linkedPdfInfo.fileName)) {
                     const normPdfPath = normPath(linkedPdfInfo.fullPath);
                     if (typeof webFolderPdfFiles !== 'undefined') {
                         webFolderPdfFiles.forEach((list, fId) => {
@@ -22400,33 +22581,15 @@
                 renderRecents();
                 renderLectureNotes();
 
-                // 5. THEN perform Native Disk Deletion & IndexedDB Purge
-                if (window.VLCEngine && targetPath) {
-                    try {
-                        await window.VLCEngine.permanentlyDeleteFile(targetPath);
-                    } catch (e) {
-                        console.warn('[AM Player] Error calling native delete:', e);
-                    }
-                }
-
-                let deletedLinkedPdf = false;
-                if (alsoDeletePdf && linkedPdfInfo && linkedPdfInfo.fullPath && window.VLCEngine && typeof window.VLCEngine.permanentlyDeleteFile === 'function') {
-                    try {
-                        const pdfDelRes = await window.VLCEngine.permanentlyDeleteFile(linkedPdfInfo.fullPath);
-                        if (!pdfDelRes || pdfDelRes.success !== false) {
-                            deletedLinkedPdf = true;
-                        }
-                    } catch (e) {
-                        console.warn('[AM Player] Error deleting associated PDF:', e);
-                    }
-                }
-
-                if (alsoDeletePdf && (deletedLinkedPdf || (linkedPdfInfo && linkedPdfInfo.webFile))) {
+                if (alsoDeletePdf && linkedPdfDeleteError) {
+                    showToast(`🗑️ Deleted "${targetTitle}", but failed to delete PDF: ${linkedPdfDeleteError}`);
+                } else if (alsoDeletePdf && (deletedLinkedPdf || (linkedPdfInfo && linkedPdfInfo.webFile))) {
                     showToast(`🗑️ Deleted "${targetTitle}" & associated PDF`);
                 } else {
                     showToast(`🗑️ Deleted "${targetTitle}" — Returned to Home Screen`);
                 }
 
+                // 7. Purge thumbnail cache & IndexedDB records
                 if (window.VLCEngine && typeof window.VLCEngine.deleteThumbnailDisk === 'function') {
                     window.VLCEngine.deleteThumbnailDisk(targetFileKey).catch(() => {});
                 }
@@ -22442,6 +22605,9 @@
                         await window.IDBStorage.deleteThumbnail(targetFileKey).catch(() => {});
                     }
                 }
+            } catch (err) {
+                console.error('[AM Player] Unexpected error during video deletion:', err);
+                showToast(`❌ Failed to delete video: ${(err && err.message) || 'Unexpected error'}`);
             } finally {
                 _isDeletingCurrentVideo = false;
             }
@@ -22472,9 +22638,23 @@
             const isLectureModeActive = (typeof getCurrentMode === 'function')
                 ? (getCurrentMode() === 'lecture')
                 : (!isMusicMode && !isTheaterMode && !isPlaylistMode);
-            const alsoDeletePdf = Boolean(isLectureModeActive && deleteAssociatedPdfCheckbox && deleteAssociatedPdfCheckbox.checked);
+            const pdfOptionVisible = Boolean(deleteAssociatedPdfWrap && deleteAssociatedPdfWrap.style.display !== 'none');
+            const pdfUnmodified = !isCurrentLecturePdfModified(
+                (typeof currentPdfSourcePath === 'string' && currentPdfSourcePath) ? currentPdfSourcePath : pendingDeleteLinkedPdfPath,
+                (typeof currentPdfFileName === 'string' && currentPdfFileName) ? currentPdfFileName : pendingDeleteLinkedPdfName
+            );
+            const alsoDeletePdf = Boolean(
+                isLectureModeActive
+                && pdfOptionVisible
+                && pdfUnmodified
+                && deleteAssociatedPdfCheckbox
+                && deleteAssociatedPdfCheckbox.checked
+            );
             hideDeleteConfirmModal();
-            executeImmediateVideoDeleteAndGoHome({ alsoDeletePdf });
+            executeImmediateVideoDeleteAndGoHome({ alsoDeletePdf }).catch((err) => {
+                console.error('[AM Player] Delete confirmation handler error:', err);
+                showToast(`❌ Failed to delete video: ${(err && err.message) || 'Unexpected error'}`);
+            });
         });
 
         document.addEventListener('keydown', (e) => {
@@ -22843,8 +23023,20 @@
         let currentPdfSourcePath = '';
         let currentPdfFileHandle = null;
         let pdfDeletedPages = new Set();
+        let currentPdfModified = false;
+        const modifiedPdfKeys = new Set();
         let isMakePdfMode = false;
         let capturedLectureSlides = [];
+
+        function markCurrentPdfAsModified(overridePath = '', overrideName = '') {
+            currentPdfModified = true;
+            const normKey = (v) => String(v || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase().trim();
+            const pKey = normKey(overridePath || currentPdfSourcePath);
+            if (pKey) modifiedPdfKeys.add(`path:${pKey}`);
+            const nKey = normKey(overrideName || currentPdfFileName);
+            const mediaScope = normKey(currentLoadedFileKey || currentLoadedFilePath || currentFilename);
+            if (nKey && mediaScope) modifiedPdfKeys.add(`name:${mediaScope}::${nKey}`);
+        }
 
         function getRemainingPdfPages() {
             const total = pdfTotalPages || 0;
@@ -22879,6 +23071,7 @@
             if (targetCard && targetCard.dataset.amDeleting === 'true') return;
 
             pdfDeletedPages.add(origPageNum);
+            markCurrentPdfAsModified();
 
             if (pageRenderTasks.has(origPageNum)) {
                 try { pageRenderTasks.get(origPageNum).cancel(); } catch (e) {}
@@ -22987,6 +23180,7 @@
             currentPdfSourcePath = '';
             currentPdfFileHandle = null;
             pdfDeletedPages.clear();
+            currentPdfModified = false;
             isMakePdfMode = false;
             capturedLectureSlides = [];
             if (pdfSplitPanel) pdfSplitPanel.classList.remove('make-pdf-mode');
@@ -23444,11 +23638,13 @@
 
                     // Refresh in-memory PDF viewer state so deleted pages are now permanently applied
                     if (pdfDeletedPages.size > 0 && currentPdfData) {
+                        markCurrentPdfAsModified(savedPathResult, targetFileName);
                         await loadPdfDocument(outputBytes, targetFileName, {
                             autoOpen: isPdfOpen,
                             silent: true,
                             sourcePath: savedPathResult,
-                            fileHandle: preservedFileHandle
+                            fileHandle: preservedFileHandle,
+                            preserveModified: true
                         });
                     } else {
                         currentPdfData = outputBytes;
@@ -23843,6 +24039,8 @@
                 currentPdfSourcePath = (options && options.sourcePath) ? String(options.sourcePath) : '';
                 currentPdfFileHandle = (options && options.fileHandle) ? options.fileHandle : null;
                 pdfDeletedPages.clear();
+                currentPdfModified = Boolean(options && options.preserveModified)
+                    || (typeof isCurrentLecturePdfModified === 'function' && isCurrentLecturePdfModified(currentPdfSourcePath, currentPdfFileName));
                 isMakePdfMode = false;
                 capturedLectureSlides = [];
                 if (pdfSplitPanel) pdfSplitPanel.classList.remove('make-pdf-mode');

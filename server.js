@@ -60,7 +60,7 @@ app.use(express.static(__dirname, {
 app.get('/api/rust/status', (req, res) => {
   res.json({
     status: 'online',
-    version: '2.2.3',
+    version: '2.2.4',
     engine: 'AM Player Rust Native Core',
     modules: ['dsp', 'metadata', 'vlc_bridge'],
     hardwareAcceleration: 'Direct3D11 / DXVA2 / Vulkan Video Decode',

@@ -79,6 +79,7 @@ contextBridge.exposeInMainWorld('electronVLC', {
   onOpenFile: (callback) => addSafeIpcListener('app:open-file', callback),
 
   // Permanent & Recycle Bin File Deletion on Disk
+  releaseFileLock: (filePath) => ipcRenderer.invoke('media:releaseFileLock', filePath),
   permanentlyDeleteFile: (filePath) => ipcRenderer.invoke('media:permanentlyDeleteFile', filePath),
   deleteFile: (filePath) => ipcRenderer.invoke('media:permanentlyDeleteFile', filePath),
   trashItem: (filePath) => ipcRenderer.invoke('media:permanentlyDeleteFile', filePath),
