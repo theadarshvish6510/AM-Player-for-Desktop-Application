@@ -27,6 +27,7 @@ const filesToCopy = [
   'index.html',
   'vlc-engine.js',
   'idb-storage.js',
+  'pdf-lib.min.js',
   'sw.js',
   'manifest.json',
   'material-symbols-rounded.woff2',

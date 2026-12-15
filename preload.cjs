@@ -7,6 +7,23 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
+function addSafeIpcListener(channel, callback) {
+  if (typeof callback !== 'function') {
+    return () => {};
+  }
+  const handler = (_event, ...args) => {
+    try {
+      callback(...args);
+    } catch (err) {
+      console.error(`[Preload] IPC listener error on ${channel}:`, err);
+    }
+  };
+  ipcRenderer.on(channel, handler);
+  return () => {
+    ipcRenderer.removeListener(channel, handler);
+  };
+}
+
 contextBridge.exposeInMainWorld('electronVLC', {
   isElectron: true,
   isNativeDesktop: true,
@@ -38,6 +55,7 @@ contextBridge.exposeInMainWorld('electronVLC', {
   readSubtitleFile: (subPath) => ipcRenderer.invoke('media:readSubFile', subPath),
   findMatchingPdf: (filePath) => ipcRenderer.invoke('media:findMatchingPdf', filePath),
   saveCaptureInVideoFolder: (payload) => ipcRenderer.invoke('media:saveCaptureInVideoFolder', payload),
+  overwritePdfFile: (payload) => ipcRenderer.invoke('media:overwritePdfFile', payload),
 
   // Native Audio Metadata & Cover Art Extraction
   extractAudioCover: (filePath) => ipcRenderer.invoke('media:extractAudioCover', filePath),
@@ -58,9 +76,7 @@ contextBridge.exposeInMainWorld('electronVLC', {
 
   // Direct File Launch & Startup Parameter
   getLaunchFile: () => ipcRenderer.invoke('app:getLaunchFile'),
-  onOpenFile: (callback) => {
-    ipcRenderer.on('app:open-file', (_event, file) => callback(file));
-  },
+  onOpenFile: (callback) => addSafeIpcListener('app:open-file', callback),
 
   // Permanent & Recycle Bin File Deletion on Disk
   permanentlyDeleteFile: (filePath) => ipcRenderer.invoke('media:permanentlyDeleteFile', filePath),
@@ -83,21 +99,17 @@ contextBridge.exposeInMainWorld('electronVLC', {
   pipGetBounds: () => ipcRenderer.invoke('pip:getBounds'),
   pipSetBounds: (bounds) => ipcRenderer.send('pip:setBounds', bounds),
   pipSetAspectRatio: (ratio, resizeNow = false) => ipcRenderer.send('pip:setAspectRatio', { ratio, resizeNow }),
+  onPipClosed: (callback) => addSafeIpcListener('pip:window-closed', callback),
+  onPipBack: (callback) => addSafeIpcListener('pip:back-pressed', callback),
 
-  // System Autostart & Close-to-System-Tray Configuration
+  // System Autostart & System Tray Configuration
   getAutoStartTrayConfig: () => ipcRenderer.invoke('system:getAutoStartTrayConfig'),
   setAutoStart: (enabled) => ipcRenderer.invoke('system:setAutoStart', enabled),
   setCloseToTray: (enabled) => ipcRenderer.invoke('system:setCloseToTray', enabled),
-  onSystemConfigUpdated: (callback) => {
-    ipcRenderer.on('system-config-updated', (_event, config) => callback(config));
-  },
+  onSystemConfigUpdated: (callback) => addSafeIpcListener('system-config-updated', callback),
 
   // Event Listeners from Main Process
-  onTrayMediaAction: (callback) => {
-    ipcRenderer.on('tray-media-action', (_event, action) => callback(action));
-  },
-  onWindowStateChange: (callback) => {
-    ipcRenderer.on('window-state-changed', (_event, state) => callback(state));
-  }
+  onTrayMediaAction: (callback) => addSafeIpcListener('tray-media-action', callback),
+  onWindowStateChange: (callback) => addSafeIpcListener('window-state-changed', callback)
 });
 

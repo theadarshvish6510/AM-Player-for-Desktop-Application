@@ -151,6 +151,18 @@ class PlayerStorageEngine {
     return `${cleanName}${pathHash}_${size || 0}_${Math.round(lastModified || 0)}`;
   }
 
+  destroy() {
+    if (this._purgeInterval) {
+      clearInterval(this._purgeInterval);
+      this._purgeInterval = null;
+    }
+    if (this.db) {
+      try { this.db.close(); } catch (e) {}
+      this.db = null;
+    }
+    this._initPromise = null;
+  }
+
   /* --- 6-HOUR AUTO-PURGE ENGINE --- */
   async purgeExpiredData(maxAgeMs = SIX_HOURS_MS) {
     const db = await this._ensureDB();
@@ -161,21 +173,27 @@ class PlayerStorageEngine {
 
     for (const storeName of storesToPurge) {
       try {
-        const tx = db.transaction(storeName, 'readwrite');
-        const store = tx.objectStore(storeName);
-        const req = store.openCursor();
+        await new Promise((resolve) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.openCursor();
 
-        req.onsuccess = (e) => {
-          const cursor = e.target.result;
-          if (cursor) {
-            const item = cursor.value;
-            const itemTime = item.timestamp || item.lastModified || 0;
-            if (!itemTime || itemTime < threshold) {
-              cursor.delete();
+          req.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              const item = cursor.value;
+              const itemTime = (item && (item.timestamp || item.lastModified)) || 0;
+              if (!itemTime || itemTime < threshold) {
+                try { cursor.delete(); } catch (_delErr) {}
+              }
+              try { cursor.continue(); } catch (_contErr) {}
             }
-            cursor.continue();
-          }
-        };
+          };
+          req.onerror = () => resolve();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+          tx.onabort = () => resolve();
+        });
       } catch (err) {
         console.warn(`[IDB] Auto-purge failed for ${storeName}:`, err);
       }
@@ -184,6 +202,7 @@ class PlayerStorageEngine {
 
   /* --- MEDIA FILE OPERATIONS --- */
   async saveMediaFile(file, extraMeta = {}) {
+    if (!file) return null;
     try {
       const store = await this._getStore('mediaFiles', 'readwrite');
       if (!store) return null;
@@ -191,30 +210,34 @@ class PlayerStorageEngine {
       const fileKey = extraMeta.fileKey || this.generateFileKey(file.name, file.size, file.lastModified, filePath);
       
       // Prevent browser crashing by avoiding raw blob persistence for giant files
-      const canStoreBlob = file.size <= MAX_BLOB_STORAGE_BYTES;
+      const canStoreBlob = typeof file.size === 'number' && file.size <= MAX_BLOB_STORAGE_BYTES;
 
       const record = {
         id: fileKey,
         fileKey: fileKey,
         name: file.name,
         type: file.type || 'video/mp4',
-        size: file.size,
+        size: file.size || 0,
         blob: canStoreBlob ? file : null,
         hasBlob: canStoreBlob,
         lastModified: file.lastModified || Date.now(),
         duration: extraMeta.duration || 0,
         width: extraMeta.width || 0,
         height: extraMeta.height || 0,
-        path: file.webkitRelativePath || file.name,
+        path: filePath || file.name,
         mode: extraMeta.mode || extraMeta.playedMode || (file.isAudio ? 'music' : 'lecture'),
         playedMode: extraMeta.playedMode || extraMeta.mode || (file.isAudio ? 'music' : 'lecture'),
         timestamp: Date.now()
       };
 
       return new Promise((resolve) => {
-        const request = store.put(record);
-        request.onsuccess = () => resolve(record);
-        request.onerror = () => resolve(null);
+        try {
+          const request = store.put(record);
+          request.onsuccess = () => resolve(record);
+          request.onerror = () => resolve(null);
+        } catch (_putErr) {
+          resolve(null);
+        }
       });
     } catch (err) {
       console.warn('[IDB] saveMediaFile fallback:', err);
@@ -228,26 +251,50 @@ class PlayerStorageEngine {
       const id = record.id || record.fileKey || record.name || ('m_' + Date.now());
       const store = await this._getStore('mediaFiles', 'readwrite');
       if (!store) return id;
+      const tx = store.transaction;
       return new Promise((resolve) => {
-        const getReq = store.get(id);
-        getReq.onsuccess = () => {
-          const existing = getReq.result || {};
-          const merged = Object.assign({}, existing, record, {
-            id: id,
-            fileKey: record.fileKey || existing.fileKey || id,
-            name: record.name || existing.name || id,
-            blob: record.blob || record.file || existing.blob || null,
-            timestamp: record.timestamp || Date.now()
-          });
-          const putReq = store.put(merged);
-          putReq.onsuccess = () => resolve(id);
-          putReq.onerror = () => resolve(id);
+        let settled = false;
+        const done = (val) => {
+          if (!settled) {
+            settled = true;
+            resolve(val);
+          }
         };
-        getReq.onerror = () => {
-          const putReq = store.put(Object.assign({}, record, { id, timestamp: Date.now() }));
-          putReq.onsuccess = () => resolve(id);
-          putReq.onerror = () => resolve(null);
-        };
+        if (tx) {
+          tx.onerror = () => done(id);
+          tx.onabort = () => done(null);
+        }
+        try {
+          const getReq = store.get(id);
+          getReq.onsuccess = () => {
+            try {
+              const existing = getReq.result || {};
+              const merged = Object.assign({}, existing, record, {
+                id: id,
+                fileKey: record.fileKey || existing.fileKey || id,
+                name: record.name || existing.name || id,
+                blob: record.blob || record.file || existing.blob || null,
+                timestamp: record.timestamp || Date.now()
+              });
+              const putReq = store.put(merged);
+              putReq.onsuccess = () => done(id);
+              putReq.onerror = () => done(id);
+            } catch (_mergeErr) {
+              done(null);
+            }
+          };
+          getReq.onerror = () => {
+            try {
+              const putReq = store.put(Object.assign({}, record, { id, timestamp: Date.now() }));
+              putReq.onsuccess = () => done(id);
+              putReq.onerror = () => done(null);
+            } catch (_fallbackErr) {
+              done(null);
+            }
+          };
+        } catch (_txErr) {
+          done(null);
+        }
       });
     } catch (err) {
       return null;
@@ -339,6 +386,7 @@ class PlayerStorageEngine {
 
   /* --- RECENTS OPERATIONS --- */
   async saveRecent(item) {
+    if (!item) return false;
     try {
       const store = await this._getStore('recentHistory', 'readwrite');
       if (!store) return false;
@@ -394,10 +442,15 @@ class PlayerStorageEngine {
   }
 
   async deleteRecent(idOrFileKey) {
+    if (!idOrFileKey) return false;
     try {
       const store = await this._getStore('recentHistory', 'readwrite');
       if (store) {
-        store.delete(idOrFileKey);
+        await new Promise((resolve) => {
+          const req = store.delete(idOrFileKey);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => resolve(false);
+        });
       }
       // Also delete corresponding thumbnail from IDB and cache directory on disk
       await this.deleteThumbnail(idOrFileKey);
@@ -411,7 +464,11 @@ class PlayerStorageEngine {
     try {
       const store = await this._getStore('recentHistory', 'readwrite');
       if (store) {
-        store.clear();
+        await new Promise((resolve) => {
+          const req = store.clear();
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => resolve(false);
+        });
       }
       await this.clearThumbnails();
       if (typeof window !== 'undefined') {
@@ -429,6 +486,7 @@ class PlayerStorageEngine {
 
   /* --- LECTURE NOTES OPERATIONS --- */
   async saveNote(note) {
+    if (!note) return null;
     try {
       const store = await this._getStore('lectureNotes', 'readwrite');
       if (!store) return null;
@@ -532,12 +590,17 @@ class PlayerStorageEngine {
     try {
       if (!fileKey) return false;
       const store = await this._getStore('thumbnails', 'readwrite');
-      if (store) store.delete(fileKey);
+      if (store) {
+        await new Promise((resolve) => {
+          const req = store.delete(fileKey);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => resolve(false);
+        });
+      }
       if (typeof window !== 'undefined') {
         if (window.VLCEngine && typeof window.VLCEngine.deleteThumbnailDisk === 'function') {
           window.VLCEngine.deleteThumbnailDisk(fileKey).catch(() => {});
-        }
-        if (window.electronVLC && typeof window.electronVLC.deleteThumbnailDisk === 'function') {
+        } else if (window.electronVLC && typeof window.electronVLC.deleteThumbnailDisk === 'function') {
           window.electronVLC.deleteThumbnailDisk(fileKey).catch(() => {});
         }
       }
@@ -640,68 +703,52 @@ class PlayerStorageEngine {
       if (!db) return false;
 
       const keysToMatch = new Set([fileKey, mediaTitle].filter(Boolean));
+      if (keysToMatch.size === 0) return true;
 
-      // 1. Delete from mediaFiles
-      if (fileKey) await this.deleteMediaFile(fileKey);
-      if (mediaTitle && mediaTitle !== fileKey) await this.deleteMediaFile(mediaTitle);
-      const mediaStore = await this._getStore('mediaFiles', 'readwrite');
-      if (mediaStore) {
-        const mReq = mediaStore.openCursor();
-        mReq.onsuccess = (e) => {
-          const cursor = e.target.result;
-          if (cursor) {
-            if (keysToMatch.has(cursor.value.id) || keysToMatch.has(cursor.value.fileKey) || keysToMatch.has(cursor.value.name)) {
-              cursor.delete();
+      const deleteByCursor = (storeName, predicate) => {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(storeName, 'readwrite');
+            const store = tx.objectStore(storeName);
+            if (storeName === 'mediaFiles' || storeName === 'recentHistory' || storeName === 'thumbnails') {
+              if (fileKey) store.delete(fileKey);
+              if (mediaTitle && mediaTitle !== fileKey) store.delete(mediaTitle);
             }
-            cursor.continue();
-          }
-        };
-      }
-
-      // 2. Delete from recentHistory
-      const recentStore = await this._getStore('recentHistory', 'readwrite');
-      if (recentStore) {
-        if (fileKey) recentStore.delete(fileKey);
-        if (mediaTitle && mediaTitle !== fileKey) recentStore.delete(mediaTitle);
-        const req = recentStore.openCursor();
-        req.onsuccess = (e) => {
-          const cursor = e.target.result;
-          if (cursor) {
-            if (keysToMatch.has(cursor.value.fileKey) || keysToMatch.has(cursor.value.title) || keysToMatch.has(cursor.value.name) || keysToMatch.has(cursor.value.id)) {
-              cursor.delete();
+            if (predicate) {
+              const req = store.openCursor();
+              req.onsuccess = (e) => {
+                const cursor = e.target.result;
+                if (cursor) {
+                  if (predicate(cursor.value)) {
+                    try { cursor.delete(); } catch (_delErr) {}
+                  }
+                  try { cursor.continue(); } catch (_contErr) {}
+                }
+              };
+              req.onerror = () => resolve();
             }
-            cursor.continue();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+            tx.onabort = () => resolve();
+          } catch (_err) {
+            resolve();
           }
-        };
-      }
+        });
+      };
 
-      // 3. Delete from thumbnails in IDB and physical disk cache
-      const thumbStore = await this._getStore('thumbnails', 'readwrite');
-      if (thumbStore) {
-        if (fileKey) thumbStore.delete(fileKey);
-        if (mediaTitle && mediaTitle !== fileKey) thumbStore.delete(mediaTitle);
-      }
+      await Promise.all([
+        deleteByCursor('mediaFiles', (v) => v && (keysToMatch.has(v.id) || keysToMatch.has(v.fileKey) || keysToMatch.has(v.name))),
+        deleteByCursor('recentHistory', (v) => v && (keysToMatch.has(v.fileKey) || keysToMatch.has(v.title) || keysToMatch.has(v.name) || keysToMatch.has(v.id))),
+        deleteByCursor('thumbnails', null),
+        deleteByCursor('lectureNotes', (v) => v && (keysToMatch.has(v.fileKey) || keysToMatch.has(v.mediaTitle)))
+      ]);
+
       if (typeof window !== 'undefined' && window.VLCEngine && typeof window.VLCEngine.deleteThumbnailDisk === 'function') {
         if (fileKey) window.VLCEngine.deleteThumbnailDisk(fileKey).catch(() => {});
         if (mediaTitle) window.VLCEngine.deleteThumbnailDisk(mediaTitle).catch(() => {});
       } else if (typeof window !== 'undefined' && window.electronVLC && typeof window.electronVLC.deleteThumbnailDisk === 'function') {
         if (fileKey) window.electronVLC.deleteThumbnailDisk(fileKey).catch(() => {});
         if (mediaTitle) window.electronVLC.deleteThumbnailDisk(mediaTitle).catch(() => {});
-      }
-
-      // 4. Delete notes associated with this media
-      const notesStore = await this._getStore('lectureNotes', 'readwrite');
-      if (notesStore) {
-        const req = notesStore.openCursor();
-        req.onsuccess = (e) => {
-          const cursor = e.target.result;
-          if (cursor) {
-            if (keysToMatch.has(cursor.value.fileKey) || keysToMatch.has(cursor.value.mediaTitle)) {
-              cursor.delete();
-            }
-            cursor.continue();
-          }
-        };
       }
 
       return true;
@@ -713,5 +760,10 @@ class PlayerStorageEngine {
 }
 
 window.IDBStorage = new PlayerStorageEngine();
+if (typeof window.addEventListener === 'function') {
+  window.addEventListener('pagehide', () => {
+    try { window.IDBStorage.destroy(); } catch (e) {}
+  });
+}
 })(typeof window !== 'undefined' ? window : this);
 

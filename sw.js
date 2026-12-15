@@ -1,5 +1,5 @@
 /**
- * Adarsh's Media Player - Service Worker (v2.2.1)
+ * Adarsh's Media Player - Service Worker (v2.2.3)
  * Architecture: 3-Tier Cache Isolation, Chunked Blob-Streaming 206 Synthesizer (Zero-OOM),
  * Direct CDN Precache Resolution & Web Share Target POST Interceptor.
  */
@@ -7,8 +7,8 @@
 'use strict';
 
 const CACHE_APP_SHELL = 'media-app-shell-v2.2.3';
-const CACHE_THUMBNAILS = 'media-thumbnails-v2.2.1';
-const CACHE_OFFLINE_SUBS = 'media-offline-subs-v2.2.1';
+const CACHE_THUMBNAILS = 'media-thumbnails-v2.2.3';
+const CACHE_OFFLINE_SUBS = 'media-offline-subs-v2.2.3';
 
 const ALL_CACHES = [CACHE_APP_SHELL, CACHE_THUMBNAILS, CACHE_OFFLINE_SUBS];
 
@@ -18,6 +18,7 @@ const PRECACHE_ASSETS = [
   './manifest.json',
   './idb-storage.js',
   './vlc-engine.js',
+  './pdf-lib.min.js',
   './material-symbols-rounded.woff2',
   './am-icon.ico',
   './am-icon.png',
@@ -81,20 +82,22 @@ self.addEventListener('activate', (event) => {
    2. STREAMING HTTP 206 RANGE REQUEST SYNTHESIZER (ZERO ARRAYBUFFER ALLOCATION)
    -------------------------------------------------------------------------- */
 function parseRangeHeader(rangeHeader, totalLength) {
-  if (!rangeHeader || !rangeHeader.startsWith('bytes=')) return null;
-  const parts = rangeHeader.replace(/bytes=/, '').split('-');
+  if (!rangeHeader || !rangeHeader.startsWith('bytes=') || !Number.isFinite(totalLength) || totalLength <= 0) return null;
+  const parts = rangeHeader.replace(/^bytes=/, '').split('-');
   let start = parseInt(parts[0], 10);
   let end = parts[1] ? parseInt(parts[1], 10) : totalLength - 1;
 
   if (isNaN(start)) {
-    start = totalLength - parseInt(parts[1], 10);
+    const suffixLen = parseInt(parts[1], 10);
+    if (!Number.isFinite(suffixLen) || suffixLen <= 0) return null;
+    start = Math.max(0, totalLength - suffixLen);
     end = totalLength - 1;
   }
   if (isNaN(end) || end >= totalLength) {
     end = totalLength - 1;
   }
 
-  if (start > end || start < 0) return null;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start < 0 || start >= totalLength) return null;
   return { start, end };
 }
 
@@ -146,11 +149,12 @@ async function purgeThumbnailsCache() {
 }
 
 async function safeCachePut(cacheName, request, response) {
+  if (!response || (response.status !== 200 && response.type !== 'opaque')) return;
   try {
     const cache = await caches.open(cacheName);
     await cache.put(request, response);
   } catch (err) {
-    if (err.name === 'QuotaExceededError') {
+    if (err && err.name === 'QuotaExceededError') {
       await purgeThumbnailsCache();
       try {
         const cache = await caches.open(cacheName);
@@ -169,7 +173,7 @@ async function staleWhileRevalidate(request, cacheName) {
 
   const networkFetch = fetch(request)
     .then(async (networkResponse) => {
-      if (networkResponse && (networkResponse.ok || networkResponse.type === 'opaque')) {
+      if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
         await safeCachePut(cacheName, request, networkResponse.clone());
       }
       return networkResponse;
@@ -218,7 +222,7 @@ async function cacheFirst(request, cacheName) {
 
   try {
     const networkResponse = await fetch(request);
-    if (networkResponse && (networkResponse.ok || networkResponse.type === 'opaque')) {
+    if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
       await safeCachePut(cacheName, request, networkResponse.clone());
     }
     return networkResponse;
@@ -238,8 +242,20 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Intercept Web Share Target POST requests to prevent 405 Method Not Allowed
-  if (request.method === 'POST') {
+  // Always bypass local backend API calls (e.g. /api/fs/delete, /api/fs/write-pdf, /api/rust/status)
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Intercept Web Share Target POST requests only (never hijack unrelated POST APIs)
+  const contentType = request.headers.get('content-type') || '';
+  const isShareTargetPost =
+    request.method === 'POST' &&
+    url.origin === self.location.origin &&
+    (url.pathname === '/' || url.pathname.endsWith('/index.html')) &&
+    contentType.toLowerCase().includes('multipart/form-data');
+
+  if (isShareTargetPost) {
     event.respondWith(
       (async () => {
         try {
@@ -312,7 +328,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then(async (networkResponse) => {
-          if (networkResponse && networkResponse.ok) {
+          if (networkResponse && networkResponse.status === 200) {
             await safeCachePut(CACHE_APP_SHELL, request, networkResponse.clone());
           }
           return networkResponse;

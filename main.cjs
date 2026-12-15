@@ -18,7 +18,7 @@ const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const crypto = require('crypto');
-const { exec } = require('child_process');
+const { spawn } = require('child_process');
 
 // ============================================================================
 // 1. CONFIGURATION & CUSTOM STORAGE DIRECTORY MANAGEMENT
@@ -93,11 +93,25 @@ function saveAppConfig(cfg) {
 }
 
 function formatBytes(bytes) {
-  if (!bytes || bytes === 0) return '0 B';
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+  const i = Math.max(0, Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k))));
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function writeFileAtomically(targetPath, buffer) {
+  const dir = path.dirname(targetPath);
+  const tmpPath = path.join(dir, `.am_tmp_${process.pid}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+  try {
+    fs.writeFileSync(tmpPath, buffer);
+    fs.renameSync(tmpPath, targetPath);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch (_cleanupErr) {}
+    fs.writeFileSync(targetPath, buffer);
+  }
 }
 
 function getDirectoryMetrics(dirPath) {
@@ -287,6 +301,7 @@ let musicBackgroundMode = false;
 let internalStreamServer = null;
 let streamServerPort = 0;
 let pendingLaunchFile = null;
+let launchFileDispatched = false;
 let autoPurgeInterval = null;
 
 function clampPipAspectRatio(ratio) {
@@ -393,7 +408,7 @@ if (!gotTheSingleInstanceLock) {
   app.quit();
 } else {
   app.on('second-instance', (event, argv, workingDirectory) => {
-    if (mainWindow) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       if (!mainWindow.isVisible()) mainWindow.show();
       mainWindow.focus();
@@ -437,7 +452,7 @@ function prefetchSpeculativeChunk(filePath, start, chunkSize, fileSize) {
   inFlightPrefetches.add(cacheKey);
 
   fs.open(filePath, 'r', (err, fd) => {
-    if (err || !fd) {
+    if (err || typeof fd !== 'number') {
       inFlightPrefetches.delete(cacheKey);
       return;
     }
@@ -475,15 +490,21 @@ function startZeroCopyStreamServer() {
           }
 
           const urlObj = new URL(req.url, `http://127.0.0.1:${streamServerPort}`);
-          const filePath = decodeURIComponent(urlObj.searchParams.get('file') || '');
+          // searchParams.get() already percent-decodes once; calling decodeURIComponent again breaks filenames with '%'
+          const filePath = urlObj.searchParams.get('file') || '';
 
-          if (!filePath || !fs.existsSync(filePath)) {
+          if (!filePath || filePath.includes('\0') || !fs.existsSync(filePath)) {
             res.writeHead(404, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
             res.end('File Not Found');
             return;
           }
 
           const stat = fs.statSync(filePath);
+          if (!stat.isFile()) {
+            res.writeHead(404, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
+            res.end('Not a File');
+            return;
+          }
           const fileSize = stat.size;
           const range = req.headers.range;
 
@@ -597,7 +618,9 @@ function startZeroCopyStreamServer() {
           if (!res.headersSent) {
             res.writeHead(500, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
           }
-          res.end('Internal Server Error');
+          if (!res.writableEnded) {
+            res.end('Internal Server Error');
+          }
         }
       });
 
@@ -806,6 +829,22 @@ async function createMainWindow() {
         }, 40);
       });
 
+      // Prevent accidental navigation inside the PiP window (e.g. mouse Back button / Alt+Left)
+      childWin.webContents.on('will-navigate', (event) => {
+        event.preventDefault();
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          try { mainWindow.webContents.send('pip:back-pressed'); } catch (e) {}
+        }
+      });
+
+      childWin.on('app-command', (_event, cmd) => {
+        if (cmd === 'browser-backward' || cmd === 'browser-forward') {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            try { mainWindow.webContents.send('pip:back-pressed'); } catch (e) {}
+          }
+        }
+      });
+
       childWin.on('closed', () => {
         if (pipResizeVerifyTimer) {
           clearTimeout(pipResizeVerifyTimer);
@@ -814,7 +853,18 @@ async function createMainWindow() {
         if (pipWindow === childWin) {
           pipWindow = null;
         }
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          try { mainWindow.webContents.send('pip:window-closed'); } catch (e) {}
+        }
       });
+    }
+  });
+
+  mainWindow.on('app-command', (_event, cmd) => {
+    if (cmd === 'browser-backward' && pipWindow && !pipWindow.isDestroyed()) {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        try { mainWindow.webContents.send('pip:back-pressed'); } catch (e) {}
+      }
     }
   });
 
@@ -829,8 +879,10 @@ async function createMainWindow() {
 
   // Explicit window reveal when renderer is ready
   mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
-    mainWindow.focus();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.show();
+      mainWindow.focus();
+    }
   });
 
   // Mandatory Fail-Safe: Never allow window to stay permanently hidden in tray
@@ -842,14 +894,18 @@ async function createMainWindow() {
     }
   }, 1500);
 
-  // Handle direct file launch upon renderer completion
+  // Handle direct file launch upon renderer completion (single-dispatch to avoid double reload)
   mainWindow.webContents.on('did-finish-load', () => {
-    if (!pendingLaunchFile) {
+    if (!pendingLaunchFile && !launchFileDispatched) {
       pendingLaunchFile = parseMediaArg(process.argv);
     }
-    if (pendingLaunchFile) {
+    if (pendingLaunchFile && !launchFileDispatched) {
+      const payloadToSend = pendingLaunchFile;
+      launchFileDispatched = true;
       setTimeout(() => {
-        mainWindow?.webContents.send('app:open-file', pendingLaunchFile);
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('app:open-file', payloadToSend);
+        }
       }, 400);
     }
   });
@@ -893,11 +949,15 @@ async function createMainWindow() {
   });
 
   mainWindow.on('maximize', () => {
-    mainWindow?.webContents.send('window-state-changed', { isMaximized: true });
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('window-state-changed', { isMaximized: true });
+    }
   });
 
   mainWindow.on('unmaximize', () => {
-    mainWindow?.webContents.send('window-state-changed', { isMaximized: false });
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('window-state-changed', { isMaximized: false });
+    }
   });
 }
 
@@ -908,7 +968,7 @@ function updateTrayContextMenu() {
   if (!tray) return;
   const cfg = loadAppConfig();
   const restoreWindow = () => {
-    if (mainWindow) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       if (!mainWindow.isVisible()) mainWindow.show();
       mainWindow.focus();
@@ -924,19 +984,25 @@ function updateTrayContextMenu() {
     {
       label: "Play / Pause",
       click: () => {
-        mainWindow?.webContents.send('tray-media-action', 'toggle-play');
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('tray-media-action', 'toggle-play');
+        }
       }
     },
     {
       label: "Next Track",
       click: () => {
-        mainWindow?.webContents.send('tray-media-action', 'next');
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('tray-media-action', 'next');
+        }
       }
     },
     {
       label: "Previous Track",
       click: () => {
-        mainWindow?.webContents.send('tray-media-action', 'prev');
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('tray-media-action', 'prev');
+        }
       }
     },
     { type: 'separator' },
@@ -949,10 +1015,12 @@ function updateTrayContextMenu() {
         updated.autoStart = Boolean(menuItem.checked);
         saveAppConfig(updated);
         applyAutoStartSetting(updated.autoStart);
-        mainWindow?.webContents.send('system-config-updated', {
-          autoStart: updated.autoStart,
-          closeToTray: updated.closeToTray !== false
-        });
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('system-config-updated', {
+            autoStart: updated.autoStart,
+            closeToTray: updated.closeToTray !== false
+          });
+        }
       }
     },
     {
@@ -963,10 +1031,12 @@ function updateTrayContextMenu() {
         const updated = loadAppConfig();
         updated.closeToTray = Boolean(menuItem.checked);
         saveAppConfig(updated);
-        mainWindow?.webContents.send('system-config-updated', {
-          autoStart: updated.autoStart !== false,
-          closeToTray: updated.closeToTray
-        });
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('system-config-updated', {
+            autoStart: updated.autoStart !== false,
+            closeToTray: updated.closeToTray
+          });
+        }
       }
     },
     { type: 'separator' },
@@ -1004,7 +1074,7 @@ function setupSystemTray() {
   tray.setToolTip("Adarsh's Media Player");
 
   const restoreWindow = () => {
-    if (mainWindow) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       if (!mainWindow.isVisible()) mainWindow.show();
       mainWindow.focus();
@@ -1672,7 +1742,8 @@ function setupIpcHandlers() {
       { name: 'All Files (*.*)', extensions: ['*'] }
     ];
 
-    const result = await dialog.showOpenDialog(mainWindow, {
+    const dialogParent = (mainWindow && !mainWindow.isDestroyed()) ? mainWindow : undefined;
+    const result = await dialog.showOpenDialog(dialogParent, {
       title: options.title || 'Select Media File',
       properties: options.multiple ? ['openFile', 'multiSelections'] : ['openFile'],
       filters: options.filters || defaultFilters
@@ -1712,7 +1783,8 @@ function setupIpcHandlers() {
 
   // Native Open Folder Dialog
   ipcMain.handle('dialog:openFolder', async () => {
-    const result = await dialog.showOpenDialog(mainWindow, {
+    const dialogParent = (mainWindow && !mainWindow.isDestroyed()) ? mainWindow : undefined;
+    const result = await dialog.showOpenDialog(dialogParent, {
       title: 'Select Media Folder',
       properties: ['openDirectory']
     });
@@ -1842,46 +1914,63 @@ function setupIpcHandlers() {
     return scanDirectoryWithSubfolders(folderPath);
   });
 
-  // Shell Open External Link / Desktop Shortcut Handler
+  // Shell Open External Link / Desktop Shortcut Handler (safe launch without shell interpolation)
   ipcMain.handle('shell:openExternal', async (event, targetUrl) => {
     try {
       if (!targetUrl || typeof targetUrl !== 'string') return false;
       const trimmed = targetUrl.trim();
-      
-      // 1. Web or registered custom protocol URLs
+      if (!trimmed || /[\r\n\0]/.test(trimmed)) return false;
+
+      // 1. Web or registered custom protocol URLs (strict protocol allowlist)
       if (/^(https?|mailto|steam|spotify|discord|vlc):\/\//i.test(trimmed)) {
         await shell.openExternal(trimmed);
         return true;
       }
-      
-      // 2. Existing local file, directory, or executable path
+
+      // 2. Existing local file, directory, or executable path (launched safely via OS shell.openPath)
       if (fs.existsSync(trimmed)) {
-        await shell.openPath(trimmed);
-        return true;
+        const openErr = await shell.openPath(trimmed);
+        return !openErr;
       }
 
-      // 3. Known system application commands (Chrome, Notepad, Calc, etc.)
+      // 3. Known system application allowlist (spawned directly with shell: false)
       const lower = trimmed.toLowerCase();
-      const isKnownApp = ['chrome', 'google chrome', 'chrome.exe', 'notepad', 'notepad.exe', 'calc', 'calc.exe', 'explorer', 'explorer.exe', 'cmd', 'powershell', 'msedge'].includes(lower) || lower.endsWith('.exe') || lower.endsWith('.lnk');
-      if (isKnownApp) {
-        exec(`start "" "${trimmed}"`, { shell: true }, (err) => {
-          if (err) console.warn('[Shell] App exec notice:', err.message);
+      const SAFE_WIN_APPS = {
+        'chrome': 'chrome.exe',
+        'google chrome': 'chrome.exe',
+        'chrome.exe': 'chrome.exe',
+        'notepad': 'notepad.exe',
+        'notepad.exe': 'notepad.exe',
+        'calc': 'calc.exe',
+        'calc.exe': 'calc.exe',
+        'explorer': 'explorer.exe',
+        'explorer.exe': 'explorer.exe',
+        'msedge': 'msedge.exe',
+        'msedge.exe': 'msedge.exe'
+      };
+      if (Object.prototype.hasOwnProperty.call(SAFE_WIN_APPS, lower)) {
+        const exeName = SAFE_WIN_APPS[lower];
+        const child = spawn(exeName, [], {
+          shell: false,
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: false
         });
+        child.on('error', (err) => {
+          console.warn('[Shell] App launch notice:', err.message);
+        });
+        child.unref();
         return true;
       }
 
       // 4. Web URLs without protocol (e.g. youtube.com or www.google.com)
-      if (trimmed.includes('.') && !trimmed.includes(' ') && !trimmed.includes('\\')) {
-        const webUrl = trimmed.startsWith('www.') ? `https://${trimmed}` : (trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+      if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/[^\s]*)?$/.test(trimmed)) {
+        const webUrl = `https://${trimmed}`;
         await shell.openExternal(webUrl);
         return true;
       }
 
-      // 5. Fallback: Try launching via Windows Shell start
-      exec(`start "" "${trimmed}"`, { shell: true }, (err) => {
-        if (err) console.warn('[Shell] Fallback exec notice:', err.message);
-      });
-      return true;
+      return false;
     } catch (e) {
       console.error('[Shell] Failed to open external target:', e);
       return false;
@@ -1945,7 +2034,8 @@ function setupIpcHandlers() {
       ],
       streamPort: streamServerPort,
       zeroCopy: true,
-      hardwareDecoding: true
+      hardwareDecoding: true,
+      hardwareAcceleration: true
     };
   });
 
@@ -2302,7 +2392,7 @@ function setupIpcHandlers() {
         return { success: false, error: 'Missing capture data payload' };
       }
 
-      fs.writeFileSync(targetPath, fileBuffer);
+      writeFileAtomically(targetPath, fileBuffer);
       return {
         success: true,
         savedPath: targetPath,
@@ -2311,6 +2401,61 @@ function setupIpcHandlers() {
       };
     } catch (err) {
       console.error('[Main] saveCaptureInVideoFolder error:', err);
+      return { success: false, error: err.message };
+    }
+  });
+
+  // Overwrite Original Lecture PDF File in its Original Source Location/Folder
+  ipcMain.handle('media:overwritePdfFile', async (_event, payload = {}) => {
+    try {
+      const { filePath, videoFilePath, fileName, bytes, dataBase64 } = payload || {};
+      let targetPath = '';
+
+      if (filePath && typeof filePath === 'string' && filePath.trim() && !filePath.includes('\0')) {
+        const resolved = path.resolve(filePath.trim());
+        const dir = path.dirname(resolved);
+        if (dir && fs.existsSync(dir)) {
+          targetPath = resolved;
+        }
+      }
+
+      if (!targetPath && videoFilePath && typeof videoFilePath === 'string' && videoFilePath.trim() && !videoFilePath.includes('\0')) {
+        const videoDir = path.dirname(videoFilePath.trim());
+        if (videoDir && fs.existsSync(videoDir)) {
+          const safeName = path.basename(String(fileName || 'Lecture_Notes.pdf'))
+            .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+            .trim() || 'Lecture_Notes.pdf';
+          targetPath = path.join(videoDir, safeName.toLowerCase().endsWith('.pdf') ? safeName : `${safeName}.pdf`);
+        }
+      }
+
+      if (!targetPath || path.extname(targetPath).toLowerCase() !== '.pdf') {
+        return { success: false, error: 'Original PDF source path could not be resolved' };
+      }
+
+      let fileBuffer;
+      if (bytes) {
+        fileBuffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
+      } else if (typeof dataBase64 === 'string') {
+        const cleanB64 = dataBase64.replace(/^data:[^;]+;base64,/, '');
+        fileBuffer = Buffer.from(cleanB64, 'base64');
+      } else {
+        return { success: false, error: 'Missing PDF data payload' };
+      }
+
+      if (!fileBuffer || fileBuffer.length === 0) {
+        return { success: false, error: 'Decoded PDF payload is empty' };
+      }
+
+      writeFileAtomically(targetPath, fileBuffer);
+      return {
+        success: true,
+        savedPath: targetPath,
+        fileName: path.basename(targetPath),
+        folderPath: path.dirname(targetPath)
+      };
+    } catch (err) {
+      console.error('[Main] overwritePdfFile error:', err);
       return { success: false, error: err.message };
     }
   });
@@ -2336,7 +2481,8 @@ function setupIpcHandlers() {
   });
 
   ipcMain.handle('system:selectCacheDir', async () => {
-    const result = await dialog.showOpenDialog(mainWindow, {
+    const dialogParent = (mainWindow && !mainWindow.isDestroyed()) ? mainWindow : undefined;
+    const result = await dialog.showOpenDialog(dialogParent, {
       title: 'Select Custom Cache & Storage Folder',
       properties: ['openDirectory', 'createDirectory', 'promptToCreate']
     });
@@ -2500,24 +2646,32 @@ function setupIpcHandlers() {
     }
   });
 
-  // Direct Startup Launch Media
+  // Direct Startup Launch Media (consume once to avoid double launch)
   ipcMain.handle('app:getLaunchFile', async () => {
+    if (launchFileDispatched) return null;
     if (!pendingLaunchFile) {
       pendingLaunchFile = parseMediaArg(process.argv);
     }
-    return pendingLaunchFile;
+    if (pendingLaunchFile) {
+      launchFileDispatched = true;
+      const result = pendingLaunchFile;
+      pendingLaunchFile = null;
+      return result;
+    }
+    return null;
   });
 
   // Window Controls
   ipcMain.handle('window:minimize', () => {
-    mainWindow?.minimize();
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
   });
 
   ipcMain.handle('window:maximize', () => {
-    if (mainWindow?.isMaximized()) {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (mainWindow.isMaximized()) {
       mainWindow.unmaximize();
     } else {
-      mainWindow?.maximize();
+      mainWindow.maximize();
     }
   });
 
@@ -2525,7 +2679,7 @@ function setupIpcHandlers() {
     const cfg = loadAppConfig();
     if ((cfg.closeToTray !== false) || musicBackgroundMode) {
       setupSystemTray();
-      mainWindow?.hide();
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.hide();
       return { minimizedToTray: true };
     } else {
       isQuitting = true;
@@ -2540,7 +2694,7 @@ function setupIpcHandlers() {
   });
 
   ipcMain.handle('window:isMaximized', () => {
-    return mainWindow?.isMaximized() || false;
+    return (mainWindow && !mainWindow.isDestroyed()) ? mainWindow.isMaximized() : false;
   });
 
   // Custom Picture-in-Picture (PiP) Window Controls
@@ -2751,6 +2905,10 @@ app.on('before-quit', () => {
     clearInterval(autoPurgeInterval);
     autoPurgeInterval = null;
   }
+  if (pipResizeVerifyTimer) {
+    clearTimeout(pipResizeVerifyTimer);
+    pipResizeVerifyTimer = null;
+  }
   speculativeBufferCache.clear();
   inFlightPrefetches.clear();
   if (pipWindow && !pipWindow.isDestroyed()) {
@@ -2758,6 +2916,12 @@ app.on('before-quit', () => {
       pipWindow.close();
     } catch (e) {}
     pipWindow = null;
+  }
+  if (tray) {
+    try {
+      tray.destroy();
+    } catch (e) {}
+    tray = null;
   }
   if (internalStreamServer) {
     try {

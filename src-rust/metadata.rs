@@ -5,8 +5,6 @@
 //! - Native FLAC (METADATA_BLOCK_PICTURE [Type 6], VORBIS_COMMENT [Type 4])
 //! - MP4 / M4A ISO Base Media Atoms (moov/udta/meta/ilst/covr, ©nam, ©ART, ©alb)
 
-use std::fmt;
-
 /// Extracted track metadata with zero-copy byte slices for image payloads
 #[derive(Debug, Clone, Default)]
 pub struct MediaMetadata<'a> {
@@ -120,30 +118,38 @@ impl Id3v2Parser {
         if payload.len() < 5 {
             return None;
         }
+        let encoding = payload[0];
         let mut pos = 1; // skip encoding byte
 
         if version == 2 {
             // 3-byte format ('PNG' / 'JPG')
-            pos += 3;
+            pos = pos.checked_add(3)?;
         } else {
             // Null-terminated MIME string
             while pos < payload.len() && payload[pos] != 0 {
                 pos += 1;
             }
-            pos += 1; // skip null
+            pos = pos.checked_add(1)?; // skip null
         }
 
         if pos >= payload.len() {
             return None;
         }
 
-        pos += 1; // skip picture type byte
+        pos = pos.checked_add(1)?; // skip picture type byte
 
-        // Skip description string
-        while pos < payload.len() && payload[pos] != 0 {
-            pos += 1;
+        // Skip description string (UTF-16 uses 2-byte 0x00, 0x00 terminator)
+        if encoding == 1 || encoding == 2 {
+            while pos + 1 < payload.len() && !(payload[pos] == 0 && payload[pos + 1] == 0) {
+                pos += 2;
+            }
+            pos = pos.checked_add(2)?;
+        } else {
+            while pos < payload.len() && payload[pos] != 0 {
+                pos += 1;
+            }
+            pos = pos.checked_add(1)?;
         }
-        pos += 1;
 
         if pos < payload.len() {
             Some(&payload[pos..])
@@ -164,12 +170,21 @@ impl Id3v2Parser {
                 // ISO-8859-1 (Latin-1)
                 Some(content.iter().map(|&b| b as char).collect::<String>().trim_matches('\0').trim().to_string())
             }
-            1 => {
-                // UTF-16 with BOM
+            1 | 2 => {
+                // UTF-16 (encoding 1 = BOM-detected LE/BE, encoding 2 = UTF-16BE)
                 if content.len() >= 2 {
-                    let u16s: Vec<u16> = content
+                    let (is_be, slice) = if encoding == 2 {
+                        (true, content)
+                    } else if content[0] == 0xFE && content[1] == 0xFF {
+                        (true, &content[2..])
+                    } else if content[0] == 0xFF && content[1] == 0xFE {
+                        (false, &content[2..])
+                    } else {
+                        (false, content)
+                    };
+                    let u16s: Vec<u16> = slice
                         .chunks_exact(2)
-                        .map(|c| u16::from_le_bytes([c[0], c[1]]))
+                        .map(|c| if is_be { u16::from_be_bytes([c[0], c[1]]) } else { u16::from_le_bytes([c[0], c[1]]) })
                         .collect();
                     String::from_utf16(&u16s).ok().map(|s| s.trim_matches('\0').trim().to_string())
                 } else {
@@ -217,22 +232,28 @@ impl FlacParser {
 
             let block_slice = &data[offset..offset + block_len];
 
-            // Block Type 6: METADATA_BLOCK_PICTURE
+            // Block Type 6: METADATA_BLOCK_PICTURE (bounds-checked to avoid panics on corrupt streams)
             if block_type == 6 && block_slice.len() >= 32 {
-                let mut p = 4; // skip picture type (4 bytes)
-                let mime_len = u32::from_be_bytes([block_slice[p], block_slice[p + 1], block_slice[p + 2], block_slice[p + 3]]) as usize;
-                p += 4;
-                p += mime_len; // skip mime
-                let desc_len = u32::from_be_bytes([block_slice[p], block_slice[p + 1], block_slice[p + 2], block_slice[p + 3]]) as usize;
-                p += 4;
-                p += desc_len; // skip desc
-                p += 16; // skip width (4), height (4), depth (4), colors (4)
-
-                if p + 4 <= block_slice.len() {
-                    let pic_len = u32::from_be_bytes([block_slice[p], block_slice[p + 1], block_slice[p + 2], block_slice[p + 3]]) as usize;
-                    p += 4;
-                    if p + pic_len <= block_slice.len() {
-                        meta.picture_data = Some(&block_slice[p..p + pic_len]);
+                let mut p: usize = 4; // skip picture type (4 bytes)
+                if let Some(mime_end) = p.checked_add(4).filter(|&end| end <= block_slice.len()) {
+                    let mime_len = u32::from_be_bytes([block_slice[p], block_slice[p + 1], block_slice[p + 2], block_slice[p + 3]]) as usize;
+                    p = mime_end;
+                    if let Some(after_mime) = p.checked_add(mime_len).and_then(|v| v.checked_add(4)).filter(|&end| end <= block_slice.len()) {
+                        let desc_pos = after_mime - 4;
+                        let desc_len = u32::from_be_bytes([block_slice[desc_pos], block_slice[desc_pos + 1], block_slice[desc_pos + 2], block_slice[desc_pos + 3]]) as usize;
+                        if let Some(pic_len_pos) = after_mime.checked_add(desc_len).and_then(|v| v.checked_add(16)) {
+                            if let Some(pic_data_start) = pic_len_pos.checked_add(4).filter(|&end| end <= block_slice.len()) {
+                                let pic_len = u32::from_be_bytes([
+                                    block_slice[pic_len_pos],
+                                    block_slice[pic_len_pos + 1],
+                                    block_slice[pic_len_pos + 2],
+                                    block_slice[pic_len_pos + 3],
+                                ]) as usize;
+                                if let Some(pic_end) = pic_data_start.checked_add(pic_len).filter(|&end| end <= block_slice.len()) {
+                                    meta.picture_data = Some(&block_slice[pic_data_start..pic_end]);
+                                }
+                            }
+                        }
                     }
                 }
             } else if block_type == 4 && block_slice.len() >= 8 {
@@ -254,24 +275,25 @@ impl FlacParser {
             return;
         }
         let vendor_len = u32::from_le_bytes([block[0], block[1], block[2], block[3]]) as usize;
-        let mut p = 4 + vendor_len;
-        if p + 4 > block.len() {
-            return;
-        }
+        let mut p = match 4usize.checked_add(vendor_len) {
+            Some(v) if v.checked_add(4).map_or(false, |end| end <= block.len()) => v,
+            _ => return,
+        };
 
         let user_comment_count = u32::from_le_bytes([block[p], block[p + 1], block[p + 2], block[p + 3]]) as usize;
         p += 4;
 
-        for _ in 0..user_comment_count {
-            if p + 4 > block.len() {
+        for _ in 0..user_comment_count.min(4096) {
+            if p.checked_add(4).map_or(true, |end| end > block.len()) {
                 break;
             }
             let comment_len = u32::from_le_bytes([block[p], block[p + 1], block[p + 2], block[p + 3]]) as usize;
             p += 4;
-            if p + comment_len > block.len() {
-                break;
-            }
-            if let Ok(comment_str) = std::str::from_utf8(&block[p..p + comment_len]) {
+            let comment_end = match p.checked_add(comment_len) {
+                Some(end) if end <= block.len() => end,
+                _ => break,
+            };
+            if let Ok(comment_str) = std::str::from_utf8(&block[p..comment_end]) {
                 if let Some((k, v)) = comment_str.split_once('=') {
                     let key = k.to_ascii_uppercase();
                     match key.as_str() {
@@ -283,7 +305,7 @@ impl FlacParser {
                     }
                 }
             }
-            p += comment_len;
+            p = comment_end;
         }
     }
 }
@@ -306,13 +328,16 @@ impl Mp4Parser {
             ..Default::default()
         };
 
-        // Recursively walk ISO atoms
-        Self::walk_atoms(data, &mut offset, data.len(), &mut meta);
+        // Recursively walk ISO atoms (bounded recursion depth to prevent stack overflow)
+        Self::walk_atoms(data, &mut offset, data.len(), &mut meta, 0);
 
         Some(meta)
     }
 
-    fn walk_atoms<'a>(data: &'a [u8], offset: &mut usize, limit: usize, meta: &mut MediaMetadata<'a>) {
+    fn walk_atoms<'a>(data: &'a [u8], offset: &mut usize, limit: usize, meta: &mut MediaMetadata<'a>, depth: u8) {
+        if depth > 16 {
+            return;
+        }
         while *offset + 8 <= limit {
             let start = *offset;
             let size = u32::from_be_bytes([data[start], data[start + 1], data[start + 2], data[start + 3]]) as usize;
@@ -323,30 +348,33 @@ impl Mp4Parser {
                 let sz64 = u64::from_be_bytes([
                     data[start + 8], data[start + 9], data[start + 10], data[start + 11],
                     data[start + 12], data[start + 13], data[start + 14], data[start + 15],
-                ]) as usize;
-                (sz64, 16)
+                ]);
+                let sz_usize = match usize::try_from(sz64) {
+                    Ok(v) => v,
+                    Err(_) => break,
+                };
+                (sz_usize, 16)
             } else if size == 0 {
                 (limit - start, 8)
             } else {
                 (size, 8)
             };
 
-            if atom_size < header_len || start + atom_size > limit {
-                break;
-            }
-
-            let atom_end = start + atom_size;
+            let atom_end = match start.checked_add(atom_size) {
+                Some(end) if atom_size >= header_len && end <= limit => end,
+                _ => break,
+            };
 
             match fourcc {
                 b"moov" | b"udta" => {
                     let mut inner_offset = start + header_len;
-                    Self::walk_atoms(data, &mut inner_offset, atom_end, meta);
+                    Self::walk_atoms(data, &mut inner_offset, atom_end, meta, depth + 1);
                 }
                 b"meta" => {
                     // meta atom has 4 extra bytes for version and flags
                     let mut inner_offset = start + header_len + 4;
                     if inner_offset < atom_end {
-                        Self::walk_atoms(data, &mut inner_offset, atom_end, meta);
+                        Self::walk_atoms(data, &mut inner_offset, atom_end, meta, depth + 1);
                     }
                 }
                 b"ilst" => {
@@ -366,11 +394,10 @@ impl Mp4Parser {
             let atom_size = u32::from_be_bytes([data[start], data[start + 1], data[start + 2], data[start + 3]]) as usize;
             let fourcc = &data[start + 4..start + 8];
 
-            if atom_size < 8 || start + atom_size > limit {
-                break;
-            }
-
-            let atom_end = start + atom_size;
+            let atom_end = match start.checked_add(atom_size) {
+                Some(end) if atom_size >= 8 && end <= limit => end,
+                _ => break,
+            };
 
             // Extract cover art (`covr`)
             if fourcc == b"covr" {

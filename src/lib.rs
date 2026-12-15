@@ -75,7 +75,7 @@ pub struct VlcStatusResult {
 pub fn am_get_engine_status() -> EngineTelemetry {
     EngineTelemetry {
         status: "online".into(),
-        version: "2.2.1".into(),
+        version: "2.2.3".into(),
         engine: "AM Player Rust Native Core (Tauri Desktop)".into(),
         modules: vec!["dsp".into(), "metadata".into(), "vlc_bridge".into()],
         hardware_acceleration: "Direct3D11 / DXVA2 / Vulkan Video Decode".into(),
@@ -92,7 +92,7 @@ pub fn am_dsp_compute_16d_trajectory(
     speed: Option<f32>,
     base_radius: Option<f32>,
 ) -> SpatialTrajectoryResult {
-    let mut traj = state.spatial_16d.lock().unwrap();
+    let mut traj = state.spatial_16d.lock().unwrap_or_else(|e| e.into_inner());
     let speed_val = speed.unwrap_or(0.034);
     let radius_val = base_radius.unwrap_or(2.5);
     let pos = traj.next_position(speed_val, radius_val);
@@ -112,7 +112,7 @@ pub fn am_dsp_compute_16d_trajectory(
 
 #[tauri::command]
 pub fn am_dsp_toggle_ear_swap(state: State<AppState>, enabled: bool) -> bool {
-    let mut processor = state.ear_swap.lock().unwrap();
+    let mut processor = state.ear_swap.lock().unwrap_or_else(|e| e.into_inner());
     processor.set_enabled(enabled);
     processor.enabled
 }
@@ -132,7 +132,7 @@ pub fn am_extract_metadata_bytes(data: Vec<u8>) -> Option<ExtractedMetadataResul
 
 #[tauri::command]
 pub fn am_vlc_get_hw_status(state: State<AppState>) -> VlcStatusResult {
-    let controller = state.vlc_controller.lock().unwrap();
+    let controller = state.vlc_controller.lock().unwrap_or_else(|e| e.into_inner());
     let status = controller.get_status();
 
     let backend_str = match status.backend {
@@ -170,19 +170,19 @@ pub fn am_vlc_calculate_seek(target_time_s: f64, duration_s: f64) -> f64 {
 
 #[tauri::command]
 pub fn am_vlc_get_startup_args(state: State<AppState>) -> Vec<String> {
-    let controller = state.vlc_controller.lock().unwrap();
+    let controller = state.vlc_controller.lock().unwrap_or_else(|e| e.into_inner());
     controller.get_vlc_argv().into_iter().map(String::from).collect()
 }
 
 #[tauri::command]
 pub fn am_vlc_set_audio_delay(state: State<AppState>, delay_ms: i64) -> i64 {
-    let controller = state.vlc_controller.lock().unwrap();
+    let controller = state.vlc_controller.lock().unwrap_or_else(|e| e.into_inner());
     controller.set_audio_delay(delay_ms)
 }
 
 #[tauri::command]
 pub fn am_vlc_set_sub_delay(state: State<AppState>, delay_ms: i64) -> i64 {
-    let controller = state.vlc_controller.lock().unwrap();
+    let controller = state.vlc_controller.lock().unwrap_or_else(|e| e.into_inner());
     controller.set_subtitle_delay(delay_ms)
 }
 
@@ -289,6 +289,7 @@ pub fn am_open_native_file_dialog(filter_type: Option<String>) -> Result<Option<
             Some("audio") => "Audio Files (*.mp3;*.wav;*.flac;*.m4a;*.aac;*.ogg)|*.mp3;*.wav;*.flac;*.m4a;*.aac;*.ogg|All Files (*.*)|*.*",
             Some("video") => "Video Files (*.mp4;*.mkv;*.webm;*.avi;*.flv;*.mov;*.ts)|*.mp4;*.mkv;*.webm;*.avi;*.flv;*.mov;*.ts|All Files (*.*)|*.*",
             Some("sub") => "Subtitle Files (*.srt;*.vtt;*.ass;*.ssa)|*.srt;*.vtt;*.ass;*.ssa|All Files (*.*)|*.*",
+            Some("pdf") => "PDF Documents (*.pdf)|*.pdf|All Files (*.*)|*.*",
             _ => "Media Files (*.mp4;*.mkv;*.webm;*.avi;*.flv;*.mov;*.ts;*.mp3;*.wav;*.flac)|*.mp4;*.mkv;*.webm;*.avi;*.flv;*.mov;*.ts;*.mp3;*.wav;*.flac|All Files (*.*)|*.*",
         };
         let script = format!(

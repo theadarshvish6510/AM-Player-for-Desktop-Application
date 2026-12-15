@@ -163,7 +163,8 @@
           b0 = 1; b1 = 0; b2 = 0; a0 = 1; a1 = 0; a2 = 0;
         }
 
-        const invA0 = 1.0 / a0;
+        const safeA0 = (Number.isFinite(a0) && Math.abs(a0) > 1e-12) ? a0 : 1.0;
+        const invA0 = 1.0 / safeA0;
         return {
           b0: b0 * invA0,
           b1: b1 * invA0,
@@ -190,10 +191,11 @@
        * 10-Band Equalizer Filter Bank
        */
       create10BandEQ(sampleRate = 48000) {
+        const self = this;
         const centerFreqs = [31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
         const bands = centerFreqs.map((freq, idx) => {
           const type = idx === 0 ? 'lowshelf' : (idx === 9 ? 'highshelf' : 'peaking');
-          return this.createBiquadFilter(type, freq, 0, 1.414, sampleRate);
+          return self.createBiquadFilter(type, freq, 0, 1.414, sampleRate);
         });
 
         return {
@@ -202,7 +204,7 @@
           setGain(bandIndex, gainDb) {
             if (bandIndex >= 0 && bandIndex < 10) {
               const type = bandIndex === 0 ? 'lowshelf' : (bandIndex === 9 ? 'highshelf' : 'peaking');
-              bands[bandIndex] = RustEngine.dsp.createBiquadFilter(type, centerFreqs[bandIndex], gainDb, 1.414, sampleRate);
+              bands[bandIndex] = self.createBiquadFilter(type, centerFreqs[bandIndex], gainDb, 1.414, sampleRate);
             }
           },
           processChannels(left, right) {
@@ -227,17 +229,20 @@
        * Guarantees 0% UI frame drops & locked 60/120 FPS
        */
       computeFFTAndBins(dataArray, barCount = 48, visPeaks = null) {
-        const bufferLength = dataArray ? dataArray.length : 128;
         const bars = Math.max(16, barCount);
         const bins = new Float32Array(bars);
         const peaks = (visPeaks && visPeaks.length === bars) ? visPeaks : new Float32Array(bars);
+        if (!dataArray || dataArray.length === 0) {
+          return { bins, peaks };
+        }
+        const bufferLength = dataArray.length;
 
         const minFreq = 1;
         const maxFreq = Math.max(minFreq + 1, bufferLength - 4);
 
         for (let i = 0; i < bars; i++) {
           const logPos = Math.pow(i / (bars - 1), 1.55);
-          const binIdx = Math.floor(logPos * (maxFreq - minFreq) + minFreq);
+          const binIdx = Math.min(bufferLength - 1, Math.floor(logPos * (maxFreq - minFreq) + minFreq));
           const nextBinIdx = Math.min(bufferLength - 1, Math.floor(Math.pow((i + 1) / (bars - 1), 1.55) * (maxFreq - minFreq) + minFreq));
 
           let sum = 0, count = 0;
@@ -349,33 +354,48 @@
             } else {
               frameId = String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
               if (version === 4) {
-                frameSize = ((bytes[offset + 4] & 0x7F) << 21) | ((bytes[offset + 5] & 0x7F) << 14) | ((bytes[offset + 6] & 0x7F) << 7) | (bytes[offset + 7] & 0x7F);
+                frameSize = (((bytes[offset + 4] & 0x7F) << 21) | ((bytes[offset + 5] & 0x7F) << 14) | ((bytes[offset + 6] & 0x7F) << 7) | (bytes[offset + 7] & 0x7F)) >>> 0;
               } else {
-                frameSize = (bytes[offset + 4] << 24) | (bytes[offset + 5] << 16) | (bytes[offset + 6] << 8) | bytes[offset + 7];
+                frameSize = ((bytes[offset + 4] << 24) | (bytes[offset + 5] << 16) | (bytes[offset + 6] << 8) | bytes[offset + 7]) >>> 0;
               }
               offset += 10;
             }
 
             if (!frameId || frameId.charCodeAt(0) === 0 || frameSize <= 0 || offset + frameSize > bytes.length) break;
 
-            if ((frameId === 'APIC' || frameId === 'PIC') && !coverDataUrl) {
+            if ((frameId === 'APIC' || frameId === 'PIC') && !coverDataUrl && frameSize >= 5) {
               const frameBytes = bytes.subarray(offset, offset + frameSize);
+              const textEnc = frameBytes[0];
               let pos = 1;
               let mime = 'image/jpeg';
               if (version === 2) {
-                const fmt = String.fromCharCode(frameBytes[pos], frameBytes[pos + 1], frameBytes[pos + 2]).toLowerCase();
-                mime = fmt === 'png' ? 'image/png' : 'image/jpeg';
-                pos += 3;
+                if (pos + 3 <= frameBytes.length) {
+                  const fmt = String.fromCharCode(frameBytes[pos], frameBytes[pos + 1], frameBytes[pos + 2]).toLowerCase();
+                  mime = fmt === 'png' ? 'image/png' : 'image/jpeg';
+                  pos += 3;
+                }
               } else {
                 let mimeEnd = pos;
                 while (mimeEnd < frameBytes.length && frameBytes[mimeEnd] !== 0) mimeEnd++;
-                const parsedMime = String.fromCharCode(...frameBytes.subarray(pos, mimeEnd));
+                const mimeSliceLen = Math.min(128, Math.max(0, mimeEnd - pos));
+                let parsedMime = '';
+                for (let m = 0; m < mimeSliceLen; m++) {
+                  parsedMime += String.fromCharCode(frameBytes[pos + m]);
+                }
                 if (parsedMime.includes('/')) mime = parsedMime;
                 pos = mimeEnd + 1;
               }
               pos++; // Skip pic type byte
-              while (pos < frameBytes.length && frameBytes[pos] !== 0) pos++; // Skip description
-              pos++;
+              // Skip description string (UTF-16 uses 2-byte 0x00 0x00 terminator)
+              if (textEnc === 1 || textEnc === 2) {
+                while (pos + 1 < frameBytes.length && !(frameBytes[pos] === 0 && frameBytes[pos + 1] === 0)) {
+                  pos += 2;
+                }
+                pos += 2;
+              } else {
+                while (pos < frameBytes.length && frameBytes[pos] !== 0) pos++;
+                pos++;
+              }
 
               if (pos < frameBytes.length) {
                 const imgBytes = frameBytes.subarray(pos);
@@ -412,29 +432,42 @@
           while (offset < bytes.length - 4) {
             const isLast = (bytes[offset] & 0x80) !== 0;
             const blockType = bytes[offset] & 0x7F;
-            const blockLength = (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3];
+            const blockLength = ((bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
             offset += 4;
 
             if (offset + blockLength > bytes.length) break;
 
-            if (blockType === 6 && !coverDataUrl) { // METADATA_BLOCK_PICTURE
+            if (blockType === 6 && !coverDataUrl && blockLength >= 32) { // METADATA_BLOCK_PICTURE
               const block = bytes.subarray(offset, offset + blockLength);
               let p = 4; // Skip type
-              const mimeLen = (block[p] << 24) | (block[p + 1] << 16) | (block[p + 2] << 8) | block[p + 3]; p += 4;
-              const mime = String.fromCharCode(...block.subarray(p, p + mimeLen)) || 'image/jpeg'; p += mimeLen;
-              const descLen = (block[p] << 24) | (block[p + 1] << 16) | (block[p + 2] << 8) | block[p + 3]; p += 4;
-              p += descLen; // Skip desc
-              p += 16; // Skip dimensions, bit depth, colors
-
-              const picLen = (block[p] << 24) | (block[p + 1] << 16) | (block[p + 2] << 8) | block[p + 3]; p += 4;
-              if (p + picLen <= block.length) {
-                const imgBytes = block.subarray(p, p + picLen);
-                let binary = '';
-                const chunk = 8192;
-                for (let c = 0; c < imgBytes.length; c += chunk) {
-                  binary += String.fromCharCode.apply(null, imgBytes.subarray(c, Math.min(imgBytes.length, c + chunk)));
+              if (p + 4 <= block.length) {
+                const mimeLen = ((block[p] << 24) | (block[p + 1] << 16) | (block[p + 2] << 8) | block[p + 3]) >>> 0;
+                p += 4;
+                if (mimeLen <= 128 && p + mimeLen + 4 <= block.length) {
+                  let parsedMime = '';
+                  for (let m = 0; m < mimeLen; m++) {
+                    parsedMime += String.fromCharCode(block[p + m]);
+                  }
+                  const mime = parsedMime.includes('/') ? parsedMime : 'image/jpeg';
+                  p += mimeLen;
+                  const descLen = ((block[p] << 24) | (block[p + 1] << 16) | (block[p + 2] << 8) | block[p + 3]) >>> 0;
+                  p += 4;
+                  if (p + descLen + 20 <= block.length) {
+                    p += descLen; // Skip desc
+                    p += 16; // Skip dimensions, bit depth, colors
+                    const picLen = ((block[p] << 24) | (block[p + 1] << 16) | (block[p + 2] << 8) | block[p + 3]) >>> 0;
+                    p += 4;
+                    if (picLen > 0 && p + picLen <= block.length) {
+                      const imgBytes = block.subarray(p, p + picLen);
+                      let binary = '';
+                      const chunk = 8192;
+                      for (let c = 0; c < imgBytes.length; c += chunk) {
+                        binary += String.fromCharCode.apply(null, imgBytes.subarray(c, Math.min(imgBytes.length, c + chunk)));
+                      }
+                      coverDataUrl = `data:${mime};base64,${btoa(binary)}`;
+                    }
+                  }
                 }
-                coverDataUrl = `data:${mime};base64,${btoa(binary)}`;
               }
             }
 
@@ -450,30 +483,31 @@
 
       _parseMP4(bytes) {
         try {
-          let offset = 0;
           let coverDataUrl = null;
           let title = null, artist = null, album = null;
 
-          const walk = (start, limit) => {
+          const walk = (start, limit, depth = 0) => {
+            if (depth > 16) return;
             let p = start;
             while (p + 8 <= limit) {
-              const sz = (bytes[p] << 24) | (bytes[p + 1] << 16) | (bytes[p + 2] << 8) | bytes[p + 3];
+              const sz = ((bytes[p] << 24) | (bytes[p + 1] << 16) | (bytes[p + 2] << 8) | bytes[p + 3]) >>> 0;
               const fourcc = String.fromCharCode(bytes[p + 4], bytes[p + 5], bytes[p + 6], bytes[p + 7]);
               if (sz < 8 || p + sz > limit) break;
 
               if (fourcc === 'moov' || fourcc === 'udta' || fourcc === 'ilst') {
-                walk(p + 8, p + sz);
+                walk(p + 8, p + sz, depth + 1);
               } else if (fourcc === 'meta') {
-                walk(p + 12, p + sz); // skip 4 bytes version/flags
+                walk(p + 12, p + sz, depth + 1); // skip 4 bytes version/flags
               } else if (fourcc === 'covr' && !coverDataUrl) {
                 // Extract image payload from data child atom
                 let dp = p + 8;
                 while (dp + 16 <= p + sz) {
-                  const dsz = (bytes[dp] << 24) | (bytes[dp + 1] << 16) | (bytes[dp + 2] << 8) | bytes[dp + 3];
+                  const dsz = ((bytes[dp] << 24) | (bytes[dp + 1] << 16) | (bytes[dp + 2] << 8) | bytes[dp + 3]) >>> 0;
+                  if (dsz < 16 || dp + dsz > p + sz) break;
                   const dfourcc = String.fromCharCode(bytes[dp + 4], bytes[dp + 5], bytes[dp + 6], bytes[dp + 7]);
-                  if (dfourcc === 'data' && dp + dsz <= p + sz) {
+                  if (dfourcc === 'data') {
                     const imgBytes = bytes.subarray(dp + 16, dp + dsz);
-                    const isPng = imgBytes[0] === 0x89 && imgBytes[1] === 0x50;
+                    const isPng = imgBytes.length >= 2 && imgBytes[0] === 0x89 && imgBytes[1] === 0x50;
                     const mime = isPng ? 'image/png' : 'image/jpeg';
                     let binary = '';
                     const chunk = 8192;
@@ -491,7 +525,7 @@
             }
           };
 
-          walk(0, bytes.length);
+          walk(0, bytes.length, 0);
           return { coverDataUrl, title, artist, album };
         } catch (e) {
           return null;
@@ -503,10 +537,21 @@
         const enc = frameBytes[0];
         const raw = frameBytes.subarray(1);
         if (enc === 1 || enc === 2) {
-          // UTF-16
+          // UTF-16 (detect BOM for BE vs LE; enc === 2 is always UTF-16BE)
+          let isBigEndian = enc === 2;
+          let startIdx = 0;
+          if (enc === 1 && raw.length >= 2) {
+            if (raw[0] === 0xFE && raw[1] === 0xFF) {
+              isBigEndian = true;
+              startIdx = 2;
+            } else if (raw[0] === 0xFF && raw[1] === 0xFE) {
+              isBigEndian = false;
+              startIdx = 2;
+            }
+          }
           let str = '';
-          for (let i = 0; i < raw.length - 1; i += 2) {
-            const code = raw[i] | (raw[i + 1] << 8);
+          for (let i = startIdx; i < raw.length - 1; i += 2) {
+            const code = isBigEndian ? ((raw[i] << 8) | raw[i + 1]) : (raw[i] | (raw[i + 1] << 8));
             if (code !== 0 && code !== 0xFEFF && code !== 0xFFFE) {
               str += String.fromCharCode(code);
             }
@@ -554,7 +599,7 @@
           this._cachedGlRenderer = glRenderer;
         }
 
-        const isHardware = Boolean(isElectron && vlcConfig && vlcConfig.hardwareAcceleration);
+        const isHardware = Boolean(isElectron && vlcConfig && (vlcConfig.hardwareAcceleration || vlcConfig.hardwareDecoding));
 
         return {
           enabled: true,
@@ -565,7 +610,7 @@
           isElectron: Boolean(isElectron),
           rustCore: {
             active: true,
-            version: '2.2.1',
+            version: '2.2.3',
             ramFootprint: `${this.memoryFootprintMb.toFixed(1)} MB (< 35MB)`,
             targetFrameRate: '120 FPS / 4K Ultra HD',
             zeroCopyPointers: true
@@ -649,13 +694,14 @@
     // 1. BACKGROUND PLAYBACK & MODE SWITCH COORDINATION
     // =========================================================================
     setupSmartAutoPause() {
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          if (this.currentMode === 'music') {
-            console.log('[VLCEngine] Music Mode active: Preserving background audio playback.');
-          }
+      if (this._visibilityBound) return;
+      this._visibilityBound = true;
+      this._onVisibilityChange = () => {
+        if (document.hidden && this.currentMode === 'music') {
+          console.log('[VLCEngine] Music Mode active: Preserving background audio playback.');
         }
-      });
+      };
+      document.addEventListener('visibilitychange', this._onVisibilityChange);
     }
 
     setPlayerMode(newMode) {
@@ -719,8 +765,10 @@
     // 3. SYSTEM TRAY INTEGRATION (FOR ELECTRON RUNTIME)
     // =========================================================================
     setupElectronTrayListeners() {
+      if (this._trayListenersBound) return;
       if (this.isElectron && window.electronVLC && window.electronVLC.onTrayMediaAction) {
-        window.electronVLC.onTrayMediaAction((action) => {
+        this._trayListenersBound = true;
+        this._unsubTray = window.electronVLC.onTrayMediaAction((action) => {
           const vid = this.activeVideoElement || document.getElementById('video');
           if (!vid) return;
 
@@ -1064,15 +1112,6 @@
         } catch (e) {}
       }
 
-      // Native Electron LibVLC IPC bridge seek
-      if (this.isElectron && window.electronVLC && window.electronVLC.seekMedia) {
-        try {
-          window.electronVLC.seekMedia(clampedTime);
-        } catch (e) {
-          console.debug('[VLCEngine] Native IPC seek notice:', e);
-        }
-      }
-
       const wasPlaying = vid && !vid.paused && !vid.ended;
 
       // Direct hardware-accelerated timestamp assignment for zero-latency seeking
@@ -1237,16 +1276,19 @@
       }
       if (window.amCompressorNode) {
         try {
+          const now = (window.amCompressorNode.context && Number.isFinite(window.amCompressorNode.context.currentTime))
+            ? window.amCompressorNode.context.currentTime
+            : 0;
           if (this.nightModeActive) {
-            window.amCompressorNode.threshold.setValueAtTime(-28, 0);
-            window.amCompressorNode.knee.setValueAtTime(30, 0);
-            window.amCompressorNode.ratio.setValueAtTime(12, 0);
-            window.amCompressorNode.attack.setValueAtTime(0.003, 0);
-            window.amCompressorNode.release.setValueAtTime(0.25, 0);
+            window.amCompressorNode.threshold.setValueAtTime(-28, now);
+            window.amCompressorNode.knee.setValueAtTime(30, now);
+            window.amCompressorNode.ratio.setValueAtTime(12, now);
+            window.amCompressorNode.attack.setValueAtTime(0.003, now);
+            window.amCompressorNode.release.setValueAtTime(0.25, now);
           } else {
             // Bypass/transparent
-            window.amCompressorNode.threshold.setValueAtTime(0, 0);
-            window.amCompressorNode.ratio.setValueAtTime(1, 0);
+            window.amCompressorNode.threshold.setValueAtTime(0, now);
+            window.amCompressorNode.ratio.setValueAtTime(1, now);
           }
         } catch (e) {}
       }
@@ -1266,12 +1308,13 @@
         dropped = q.droppedVideoFrames || 0;
         total = q.totalVideoFrames || 0;
       }
+      const validTime = Boolean(vid && Number.isFinite(vid.currentTime) && vid.currentTime > 0);
       return {
         videoWidth: vid ? vid.videoWidth : 0,
         videoHeight: vid ? vid.videoHeight : 0,
         droppedFrames: dropped,
         totalFrames: total,
-        currentFps: (total > 0 && vid && vid.currentTime > 0) ? Math.round(total / vid.currentTime) : 60,
+        currentFps: (total > 0 && validTime) ? Math.round(total / vid.currentTime) : 60,
         aspectRatio: this.getAspectRatio(),
         audioDelayMs: this.getAudioDelay(),
         subtitleDelayMs: this.getSubtitleDelay(),
